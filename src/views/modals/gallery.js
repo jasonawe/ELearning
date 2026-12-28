@@ -126,14 +126,14 @@ export function openGalleryModal() {
            ${items
              .map(
                (item, idx) => `
-             <div class="keychain-card" data-preview-3d="${idx}">
+             <div class="keychain-card" data-preview-idx="${idx}">
                <div class="keychain-ring"></div>
                ${renderMiniPatternHtml(item.patternId, item.placed, true, item.customGrid, item.size)}
                <div style="font-weight:800; font-size:0.95rem;">${escapeHtml(item.title)}</div>
                <div style="font-size:0.78rem; color:var(--muted); margin-bottom:6px;">${escapeHtml(item.sub)}</div>
                <div style="display:flex; gap:6px; justify-content:center; width:100%;">
-                 <button class="btn btn-primary btn-sm" data-preview-3d="${idx}" style="font-size:0.74rem; padding:4px 10px;">🧊 3D 放大</button>
-                 <button class="btn btn-ghost btn-sm" data-fullscreen-3d="${idx}" style="font-size:0.74rem; padding:4px 10px;">⛶ 全屏</button>
+                 <button class="btn btn-primary btn-sm" data-preview-idx="${idx}" style="font-size:0.74rem; padding:4px 10px;">🧊 3D 放大</button>
+                 <button class="btn btn-ghost btn-sm" data-fullscreen-idx="${idx}" style="font-size:0.74rem; padding:4px 10px;">⛶ 全屏</button>
                </div>
              </div>
            `
@@ -149,21 +149,21 @@ export function openGalleryModal() {
   openModal("🎨 我的拼豆作品墙", html);
 
   const body = document.getElementById("modal-body");
-  body.querySelectorAll("[data-preview-3d]").forEach((el) => {
+  body.querySelectorAll("[data-preview-idx]").forEach((el) => {
     el.addEventListener("click", (e) => {
-      if (e.target.closest("[data-fullscreen-3d]")) return;
+      if (e.target.closest("[data-fullscreen-idx]")) return;
       e.stopPropagation();
-      const item = items[Number(el.dataset.preview3d)];
+      const item = items[Number(el.dataset.previewIdx)];
       if (!item) return;
       store.setUi({ autoSpin3d: true, zoom3d: 1 });
       openGallery3dPreview(item);
     });
   });
 
-  body.querySelectorAll("[data-fullscreen-3d]").forEach((btn) => {
+  body.querySelectorAll("[data-fullscreen-idx]").forEach((btn) => {
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
-      const item = items[Number(btn.dataset.fullscreen3d)];
+      const item = items[Number(btn.dataset.fullscreenIdx)];
       if (!item) return;
       closeModal();
       store.setUi({
