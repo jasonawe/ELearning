@@ -48,57 +48,69 @@ export function playSfx(type) {
   }
 }
 
-let cachedFemaleVoice = null;
-let cachedMaleVoice = null;
+const voiceCache = {};
 
-const MALE_PATTERNS = [
-  /Google UK English Male/i,
-  /Daniel|Arthur|Oliver|Ryan|Guy|George/i,
-  /Alex|Aaron|Fred|David|Mark|Male/i
-];
+const NOVELTY_EXCLUDE =
+  /Bubbles|Boing|Bahh|Bells|Wobble|Trinoids|Zarvox|Whisper|Cellos|Organ|Bad News|Good News|Jester|Superstar|Kathy|Albert|Ralph|Fred|Junior|Reed|Rocko|Eddy|Grandpa|Grandma|Shelley|Sandy|Flo/i;
 
-const FEMALE_PATTERNS = [
-  /Google UK English Female/i,
-  /Sonia|Libby|Aria|Jenny|Michelle|Ana/i,
-  /Serena|Martha|Kate|Stephanie/i,
-  /Samantha|Ava|Zoe|Nicky|Allison|Susan|Victoria/i,
-  /Karen|Moira|Tessa|Fiona|Veena|Zira/i,
-  /Female|Woman/i
-];
+const ROLE_VOICE_PATTERNS = {
+  female: [
+    /Google UK English Female/i,
+    /Samantha/i,
+    /Sonia|Libby|Aria|Jenny|Serena|Martha|Kate/i,
+    /Karen|Moira|Tessa|Fiona|Victoria|Zira/i
+  ],
+  girl: [
+    /Karen/i,
+    /Moira/i,
+    /Google US English/i,
+    /Samantha/i,
+    /Tessa|Fiona|Libby|Aria|Ana/i
+  ],
+  male: [
+    /Google UK English Male/i,
+    /Daniel/i,
+    /Arthur|Oliver|Ryan|Guy|George|Alex|Aaron|David/i
+  ],
+  boy: [
+    /Daniel/i,
+    /Google UK English Male/i,
+    /Alex|Aaron|Oliver|Ryan/i
+  ]
+};
 
-const MALE_EXCLUDE = /Daniel|Alex|Fred|Aaron|Arthur|Oliver|Gordon|Ralph|Albert|Bruce|Junior|Reed|Rocko|Eddy|Grandpa|Guy|Ryan|George|David|Mark|Male/i;
+const MALE_EXCLUDE = /Daniel|Alex|Aaron|Arthur|Oliver|Gordon|Guy|Ryan|George|David|Mark|Rishi|Male/i;
 
-function pickVoiceByGender(gender = "female") {
+function pickVoiceForRole(role = "female") {
   if (!("speechSynthesis" in window)) return null;
+  if (voiceCache[role]) return voiceCache[role];
+
   const voices = window.speechSynthesis.getVoices() || [];
   if (!voices.length) return null;
 
-  const enVoices = voices.filter((v) => /^en([-_]|$)/i.test(v.lang));
-  if (!enVoices.length) return null;
+  const cleanEnVoices = voices.filter(
+    (v) => /^en([-_]|$)/i.test(v.lang) && !NOVELTY_EXCLUDE.test(v.name)
+  );
+  if (!cleanEnVoices.length) return null;
 
-  if (gender === "male") {
-    for (const pattern of MALE_PATTERNS) {
-      const match = enVoices.find((v) => pattern.test(v.name));
-      if (match) {
-        cachedMaleVoice = match;
-        return match;
-      }
-    }
-    cachedMaleVoice = enVoices[0];
-    return cachedMaleVoice;
-  }
+  const patterns = ROLE_VOICE_PATTERNS[role] || ROLE_VOICE_PATTERNS.female;
+  const isFemaleRole = role === "female" || role === "girl";
 
-  for (const pattern of FEMALE_PATTERNS) {
-    const match = enVoices.find((v) => pattern.test(v.name) && !MALE_EXCLUDE.test(v.name));
+  for (const pattern of patterns) {
+    const match = cleanEnVoices.find(
+      (v) => pattern.test(v.name) && (!isFemaleRole || !MALE_EXCLUDE.test(v.name))
+    );
     if (match) {
-      cachedFemaleVoice = match;
+      voiceCache[role] = match;
       return match;
     }
   }
 
-  const nonMale = enVoices.find((v) => !MALE_EXCLUDE.test(v.name));
-  cachedFemaleVoice = nonMale || enVoices[0];
-  return cachedFemaleVoice;
+  const fallback = isFemaleRole
+    ? cleanEnVoices.find((v) => !MALE_EXCLUDE.test(v.name)) || cleanEnVoices[0]
+    : cleanEnVoices[0];
+  voiceCache[role] = fallback;
+  return fallback;
 }
 
 function inferVoiceProfile({ avatar = "", speaker = "" } = {}) {
@@ -106,26 +118,26 @@ function inferVoiceProfile({ avatar = "", speaker = "" } = {}) {
   const sp = String(speaker).toLowerCase();
 
   if (av.includes("👦") || /\b(boy|xiaoliang|jinjin|adam|joe|tom|ben)\b/.test(sp)) {
-    return { gender: "male", pitch: 1.18, rateBoost: 0.02 };
+    return { role: "boy", pitch: 1.04, rateBoost: 0.01 };
   }
   if (av.includes("👨") || /\b(dad|father|mr\b|uncle)\b/.test(sp)) {
-    return { gender: "male", pitch: 0.92, rateBoost: -0.02 };
+    return { role: "male", pitch: 0.96, rateBoost: -0.02 };
   }
   if (av.includes("👧") || /\b(girl|xiaoyue|tingting|xiaowen|shasha|li na|lisa|kitty|alice|lily|katie)\b/.test(sp)) {
-    return { gender: "female", pitch: 1.16, rateBoost: 0.02 };
+    return { role: "girl", pitch: 1.03, rateBoost: 0.01 };
   }
   if (av.includes("👩") || av.includes("👱") || /\b(mum|mom|mother|ms\b|mrs\b|teacher|aunt)\b/.test(sp)) {
-    return { gender: "female", pitch: 1.04, rateBoost: 0 };
+    return { role: "female", pitch: 1.0, rateBoost: 0 };
   }
-  return { gender: "female", pitch: 1.06, rateBoost: 0 };
+  return { role: "female", pitch: 1.0, rateBoost: 0 };
 }
 
 if (typeof window !== "undefined" && "speechSynthesis" in window) {
   window.speechSynthesis.onvoiceschanged = () => {
-    cachedFemaleVoice = null;
-    cachedMaleVoice = null;
-    pickVoiceByGender("female");
-    pickVoiceByGender("male");
+    Object.keys(voiceCache).forEach((k) => delete voiceCache[k]);
+    pickVoiceForRole("female");
+    pickVoiceForRole("girl");
+    pickVoiceForRole("male");
   };
 }
 
@@ -137,13 +149,11 @@ export function speak(text, options = {}) {
   window.speechSynthesis.cancel();
   const utter = new SpeechSynthesisUtterance(text);
   const profile = inferVoiceProfile(options);
-  const enVoice =
-    (profile.gender === "male" ? cachedMaleVoice : cachedFemaleVoice) ||
-    pickVoiceByGender(profile.gender);
+  const enVoice = pickVoiceForRole(profile.role);
   if (enVoice) utter.voice = enVoice;
-  utter.lang = enVoice ? enVoice.lang : "en-GB";
+  utter.lang = enVoice ? enVoice.lang : "en-US";
   const baseRate = store.getState().slowSpeech ? 0.72 : 0.9;
-  utter.rate = Math.max(0.65, Math.min(1.05, baseRate + profile.rateBoost));
+  utter.rate = Math.max(0.65, Math.min(1.02, baseRate + profile.rateBoost));
   utter.pitch = profile.pitch;
   window.speechSynthesis.speak(utter);
 }
