@@ -58,8 +58,9 @@ export function evaluatePronunciation(targetText, alternatives, peakVolume = 0.5
       const heardWords = heardNorm.split(" ").filter(Boolean);
 
       const diffs = targetWords.map((tw) => {
+        const maxDist = tw.length >= 7 ? 2 : tw.length >= 3 ? 1 : 0;
         const hit = heardWords.some(
-          (hw) => hw === tw || (tw.length >= 4 && levenshtein(hw, tw) <= 1)
+          (hw) => hw === tw || (maxDist > 0 && levenshtein(hw, tw) <= maxDist)
         );
         return { word: tw, hit };
       });
@@ -71,17 +72,18 @@ export function evaluatePronunciation(targetText, alternatives, peakVolume = 0.5
       const maxLen = Math.max(targetNorm.length, heardNorm.length, 1);
       const charRatio = Math.max(0, 1 - dist / maxLen);
 
-      const acc = Math.round(Math.min(100, (wordRatio * 0.72 + charRatio * 0.28) * 100));
-      const confVal = typeof confidence === "number" && confidence > 0 ? confidence : 0.78;
+      const acc = Math.round(Math.min(100, (wordRatio * 0.7 + charRatio * 0.3) * 100));
+      const confVal = typeof confidence === "number" && confidence > 0 ? confidence : 0.82;
       let fluency = Math.round(
-        Math.min(100, Math.max(30, confVal * 95 + (heardNorm === targetNorm ? 6 : 0)))
+        Math.min(100, Math.max(42, confVal * 98 + (heardNorm === targetNorm ? 6 : 0)))
       );
-      if (wordRatio === 0 && acc < 35) {
+      if (wordRatio === 0 && acc < 25) {
         fluency = Math.round(fluency * (acc / 100));
       }
 
-      let rawScore = Math.round(acc * 0.75 + fluency * 0.25);
+      let rawScore = Math.round(acc * 0.66 + fluency * 0.34);
       if (heardNorm === targetNorm) rawScore = Math.max(rawScore, 96);
+      else if (wordRatio === 1) rawScore = Math.max(rawScore, 88);
       rawScore = Math.max(0, Math.min(100, rawScore));
 
       if (rawScore >= bestScore) {
@@ -105,13 +107,13 @@ export function evaluatePronunciation(targetText, alternatives, peakVolume = 0.5
       : "声音偏小或未授权麦克风，靠近再大声读一遍哦";
   }
 
-  const loudness = Math.round(Math.min(100, Math.max(45, 50 + peakVolume * 75)));
+  const loudness = Math.round(Math.min(100, Math.max(48, 52 + peakVolume * 75)));
   let finalScore = hasTranscript
-    ? Math.round(Math.min(100, bestScore * 0.88 + (bestAcc >= 35 ? loudness * 0.12 : 0)))
+    ? Math.round(Math.min(100, bestScore * 0.84 + (bestAcc >= 25 ? loudness * 0.16 : 0)))
     : Math.round(Math.min(88, bestScore * 0.8 + loudness * 0.2));
 
   if (hasTranscript && bestAcc < 25) {
-    finalScore = Math.min(finalScore, 22);
+    finalScore = Math.min(finalScore, 24);
   }
 
   let rank = "B";
