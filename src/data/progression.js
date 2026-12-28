@@ -70,7 +70,11 @@ export const DEFAULT_PRIZES = [
 export const THEMES = [
   { id: "sakura", label: "🌸 樱花粉", cls: "theme-sakura" },
   { id: "taro", label: "💜 香芋紫", cls: "theme-taro" },
-  { id: "matcha", label: "🍵 薄荷绿", cls: "theme-matcha" }
+  { id: "matcha", label: "🍵 薄荷绿", cls: "theme-matcha" },
+  { id: "sky", label: "☁️ 天空蓝", cls: "theme-sky" },
+  { id: "lemon", label: "🍋 柠檬黄", cls: "theme-lemon" },
+  { id: "orange", label: "🍊 橘子汽水", cls: "theme-orange" },
+  { id: "dopamine", label: "🌈 多巴胺彩虹", cls: "theme-dopamine" }
 ];
 
 export const CHARM_STYLES = ["🎀", "🌸", "⭐", "👑"];

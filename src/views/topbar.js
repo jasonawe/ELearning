@@ -6,7 +6,7 @@ import { showToast } from "../utils/dom.js";
 
 export function applyTheme() {
   const state = store.getState();
-  document.body.classList.remove("theme-sakura", "theme-taro", "theme-matcha");
+  THEMES.forEach((item) => document.body.classList.remove(item.cls));
   const t = THEMES.find((x) => x.id === state.theme) || THEMES[0];
   document.body.classList.add(t.cls);
   const btn = document.getElementById("btn-theme");

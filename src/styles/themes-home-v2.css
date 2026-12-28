@@ -30,6 +30,43 @@ body.theme-matcha {
     radial-gradient(at 15% 86%, rgba(209, 250, 229, 0.55) 0px, transparent 52%);
 }
 
+/* 新增多巴胺活力主题：☁️ 天空蓝 / 🍋 柠檬黄 / 🍊 橘子汽水 / 🌈 多巴胺彩虹 */
+body.theme-sky {
+  background-color: #EFF8FF;
+  background-image:
+    radial-gradient(at 10% 10%, rgba(77, 184, 255, 0.58) 0px, transparent 54%),
+    radial-gradient(at 88% 12%, rgba(125, 226, 252, 0.54) 0px, transparent 52%),
+    radial-gradient(at 84% 88%, rgba(255, 234, 130, 0.42) 0px, transparent 52%),
+    radial-gradient(at 14% 86%, rgba(147, 197, 253, 0.55) 0px, transparent 54%);
+}
+
+body.theme-lemon {
+  background-color: #FFFDF0;
+  background-image:
+    radial-gradient(at 12% 10%, rgba(255, 224, 66, 0.62) 0px, transparent 54%),
+    radial-gradient(at 88% 14%, rgba(255, 190, 118, 0.48) 0px, transparent 52%),
+    radial-gradient(at 82% 86%, rgba(163, 247, 191, 0.46) 0px, transparent 52%),
+    radial-gradient(at 16% 88%, rgba(254, 240, 138, 0.65) 0px, transparent 54%);
+}
+
+body.theme-orange {
+  background-color: #FFF7F0;
+  background-image:
+    radial-gradient(at 10% 12%, rgba(255, 159, 67, 0.58) 0px, transparent 54%),
+    radial-gradient(at 88% 12%, rgba(255, 118, 168, 0.48) 0px, transparent 52%),
+    radial-gradient(at 84% 86%, rgba(255, 217, 61, 0.52) 0px, transparent 54%),
+    radial-gradient(at 14% 86%, rgba(255, 196, 138, 0.55) 0px, transparent 52%);
+}
+
+body.theme-dopamine {
+  background-color: #F7FAFF;
+  background-image:
+    radial-gradient(at 10% 10%, rgba(77, 184, 255, 0.58) 0px, transparent 50%),
+    radial-gradient(at 90% 12%, rgba(255, 221, 64, 0.58) 0px, transparent 50%),
+    radial-gradient(at 86% 88%, rgba(255, 107, 157, 0.52) 0px, transparent 52%),
+    radial-gradient(at 12% 88%, rgba(56, 239, 175, 0.50) 0px, transparent 52%);
+}
+
 .pill-prize {
   background: linear-gradient(135deg, #FFF0F6, #FFF7DF);
   border-color: rgba(255, 107, 157, 0.35);

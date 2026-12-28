@@ -50,7 +50,7 @@ describe("src/data 静态数据完整性", () => {
   it("成长与奖励常量完整", () => {
     expect(WORKSHOP_LEVELS.length).toBeGreaterThanOrEqual(5);
     expect(DEFAULT_PRIZES.length).toBeGreaterThanOrEqual(4);
-    expect(THEMES).toHaveLength(3);
+    expect(THEMES).toHaveLength(7);
     expect(CHARM_STYLES).toHaveLength(4);
     expect(BEAD_COLORS).toHaveLength(8);
     expect(DAILY_GOAL).toBe(15);
