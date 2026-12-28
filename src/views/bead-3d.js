@@ -37,6 +37,35 @@ export function renderMiniPatternHtml(patternId, placedMap, isIroned, customGrid
   return html;
 }
 
+function renderCharmClaspSvg(charmObj) {
+  const id = typeof charmObj === "string" ? "ring" : charmObj?.id || "ring";
+  const color = typeof charmObj === "string" ? "#F4B400" : charmObj?.color || "#F4B400";
+
+  const shapes = {
+    ring: `<circle cx="32" cy="32" r="21" fill="none" stroke="${color}" stroke-width="8"/>
+           <circle cx="32" cy="32" r="21" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="2.5" stroke-dasharray="18 50"/>`,
+    star: `<polygon points="32,6 39.5,22 57,24.2 44,36.5 47.4,54 32,45.5 16.6,54 20,36.5 7,24.2 24.5,22" fill="none" stroke="${color}" stroke-width="6.5" stroke-linejoin="round"/>
+           <polygon points="32,12 37.5,24 50,25.6 40.8,34.4 43.2,47 32,40.8 20.8,47 23.2,34.4 14,25.6 26.5,24" fill="rgba(255,255,255,0.28)"/>`,
+    heart: `<path d="M32 54 C14 42 7 31 7 21 C7 13 13.5 8 20.5 8 C25.5 8 29.6 10.8 32 15 C34.4 10.8 38.5 8 43.5 8 C50.5 8 57 13 57 21 C57 31 50 42 32 54 Z" fill="none" stroke="${color}" stroke-width="7" stroke-linejoin="round"/>`,
+    flower: `<g fill="none" stroke="${color}" stroke-width="5.5">
+               <circle cx="32" cy="15" r="9"/><circle cx="48" cy="26" r="9"/><circle cx="42" cy="45" r="9"/>
+               <circle cx="22" cy="45" r="9"/><circle cx="16" cy="26" r="9"/>
+             </g>
+             <circle cx="32" cy="31" r="7" fill="#FFF7DF" stroke="${color}" stroke-width="3.5"/>`,
+    diamond: `<polygon points="32,5 56,32 32,59 8,32" fill="none" stroke="${color}" stroke-width="7" stroke-linejoin="round"/>
+              <polygon points="32,14 47,32 32,50 17,32" fill="rgba(255,255,255,0.28)"/>`,
+    cat: `<path d="M15 26 L13 9 L26 18 A19 19 0 0 1 38 18 L51 9 L49 26 A20 20 0 1 1 15 26 Z" fill="none" stroke="${color}" stroke-width="6.5" stroke-linejoin="round"/>`
+  };
+
+  return `
+    <div class="keychain-3d-clasp" title="${escapeHtml(charmObj?.name || "挂扣")}">
+      <svg viewBox="0 0 64 64" class="clasp-svg" aria-hidden="true">
+        ${shapes[id] || shapes.ring}
+      </svg>
+    </div>
+  `;
+}
+
 export function buildHero3dShowcaseHtml(patternId) {
   const ui = store.getUi();
   const pat = BEAD_PATTERNS[patternId] || BEAD_PATTERNS.bunny;
@@ -66,15 +95,14 @@ export function buildHero3dShowcaseHtml(patternId) {
   return `
     <div class="hero-3d-stage ${ui.heroNightGlow ? "night-glow" : ""}" id="hero-3d-stage" title="拖动可 360° 旋转看立体拼豆">
       <div class="stage-3d-badge">${pat.ssr ? "🌟 SSR 萌系限定 · " : "🧊 3D 挂件 · "}${pat.emoji} ${pat.name}</div>
-      <div class="board-3d-pivot is-ironed ${ui.autoSpin3d ? "auto-spin" : ""}" id="hero-3d-pivot"
+      <div class="board-3d-pivot is-ironed has-custom-clasp ${ui.autoSpin3d ? "auto-spin" : ""}" id="hero-3d-pivot"
            style="transform: rotateX(${ui.rotX}deg) rotateY(${ui.rotY}deg);">
-        <div class="keychain-3d-ring"></div>
-        <div class="charm-top-icon">${charm}</div>
+        ${renderCharmClaspSvg(charm)}
         <div class="grid-3d">${cells}</div>
       </div>
       <div class="hero-3d-toolbar">
         <button class="glass-mini-btn" id="btn-hero-next-pat">🎲 换挂件</button>
-        <button class="glass-mini-btn" id="btn-hero-charm">${charm} 换挂扣</button>
+        <button class="glass-mini-btn" id="btn-hero-charm">${charm.icon} ${charm.name}</button>
         <button class="glass-mini-btn" id="btn-hero-glow">${ui.heroNightGlow ? "☀️ 开灯" : "🌙 夜光"}</button>
       </div>
     </div>
@@ -114,12 +142,11 @@ export function build3dBoardHtml(placedMap, isIroned, titleText, options = {}) {
   return `
     <div class="scene-3d-stage ${nightGlow ? "night-glow" : ""} ${size > 9 ? "size-12" : ""}" id="scene-3d-stage">
       <div class="stage-3d-badge">🧊 拖动可 360° 旋转看立体厚度 · ${escapeHtml(titleText)}</div>
-      <div class="board-3d-pivot ${isIroned ? "is-ironed" : ""} ${ui.autoSpin3d ? "auto-spin" : ""}"
+      <div class="board-3d-pivot ${isIroned ? "is-ironed" : ""} ${charm ? "has-custom-clasp" : ""} ${ui.autoSpin3d ? "auto-spin" : ""}"
            id="board-3d-pivot"
            style="transform: rotateX(${ui.rotX}deg) rotateY(${ui.rotY}deg);">
         <div class="board-3d-base"></div>
-        <div class="keychain-3d-ring"></div>
-        ${charm ? `<div class="charm-top-icon">${charm}</div>` : ""}
+        ${charm ? renderCharmClaspSvg(charm) : `<div class="keychain-3d-ring"></div>`}
         <div class="grid-3d" style="grid-template-columns: repeat(${size}, 1fr); grid-template-rows: repeat(${size}, 1fr);">${cells3d}</div>
       </div>
       <div class="controls-3d-bar">

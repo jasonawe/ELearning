@@ -77,7 +77,14 @@ export const THEMES = [
   { id: "dopamine", label: "🌈 多巴胺彩虹", cls: "theme-dopamine" }
 ];
 
-export const CHARM_STYLES = ["🎀", "🌸", "⭐", "👑"];
+export const CHARM_STYLES = [
+  { id: "ring", icon: "⭕", name: "金色圆环扣", color: "#F4B400" },
+  { id: "star", icon: "⭐", name: "闪亮星星扣", color: "#FFCA28" },
+  { id: "heart", icon: "💖", name: "甜心爱心扣", color: "#FF5C8A" },
+  { id: "flower", icon: "🌸", name: "樱花花朵扣", color: "#FF85B3" },
+  { id: "diamond", icon: "💎", name: "水晶菱形扣", color: "#38BDF8" },
+  { id: "cat", icon: "🐱", name: "萌系猫耳扣", color: "#A78BFA" }
+];
 
 export const BEAD_COLORS = [
   "#FF5C77", "#FF9F43", "#F5B700", "#2ECC71",

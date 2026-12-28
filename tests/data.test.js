@@ -52,7 +52,7 @@ describe("src/data 静态数据完整性", () => {
     expect(WORKSHOP_LEVELS.length).toBeGreaterThanOrEqual(5);
     expect(DEFAULT_PRIZES.length).toBeGreaterThanOrEqual(4);
     expect(THEMES).toHaveLength(7);
-    expect(CHARM_STYLES).toHaveLength(4);
+    expect(CHARM_STYLES).toHaveLength(6);
     expect(BEAD_COLORS).toHaveLength(8);
     expect(DAILY_GOAL).toBe(15);
     expect(REVIEW_DAYS).toEqual([1, 3, 7, 15]);

@@ -179,6 +179,32 @@
   display: block;
 }
 
+/* 多种造型立体挂扣（圆环 / 星星 / 爱心 / 樱花 / 菱形 / 猫耳） */
+.keychain-3d-clasp {
+  position: absolute;
+  top: -48px;
+  left: 50%;
+  width: 52px;
+  height: 52px;
+  margin-left: -26px;
+  transform: translateZ(5px);
+  display: none;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.22));
+}
+
+.board-3d-pivot.is-ironed .keychain-3d-clasp {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.clasp-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
 .grid-3d {
   display: grid;
   grid-template-columns: repeat(9, 1fr);

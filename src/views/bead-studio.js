@@ -214,7 +214,7 @@ export function renderBeadStudio(main, scope) {
         <h4>🧊 3D 挂件装饰台</h4>
         <p style="font-size:0.84rem; color:var(--muted); margin-bottom:10px;">鼠标拖动左侧 360° 欣赏立体拼豆厚度！</p>
         <div class="studio-btn-row">
-          <button class="btn btn-ghost btn-sm" id="btn-studio-charm">${charm} 换挂扣</button>
+          <button class="btn btn-ghost btn-sm" id="btn-studio-charm">${charm.icon} ${charm.name}</button>
           <button class="btn ${ui.studioNightGlow ? "btn-primary" : "btn-ghost"} btn-sm" id="btn-studio-glow">${ui.studioNightGlow ? "☀️ 开灯模式" : "🌙 夜光展台"}</button>
         </div>
         <div class="studio-btn-row" style="margin-top:10px;">
@@ -331,7 +331,7 @@ export function renderBeadStudio(main, scope) {
       grid: gridToExport,
       size: exportSize,
       title,
-      charm,
+      charm: charm.icon,
       nightGlow: ui.studioNightGlow
     });
     playSfx("correct");
