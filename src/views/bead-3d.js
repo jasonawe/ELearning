@@ -96,7 +96,7 @@ export function buildHero3dShowcaseHtml(patternId) {
     <div class="hero-3d-stage ${ui.heroNightGlow ? "night-glow" : ""}" id="hero-3d-stage" title="拖动可 360° 旋转看立体拼豆">
       <div class="stage-3d-badge">${pat.ssr ? "🌟 SSR 萌系限定 · " : "🧊 3D 挂件 · "}${pat.emoji} ${pat.name}</div>
       <div class="board-3d-pivot is-ironed has-custom-clasp ${ui.autoSpin3d ? "auto-spin" : ""}" id="hero-3d-pivot"
-           style="transform: rotateX(${ui.rotX}deg) rotateY(${ui.rotY}deg);">
+           style="transform: scale(${(ui.zoom3d || 1).toFixed(2)}) rotateX(${ui.rotX}deg) rotateY(${ui.rotY}deg);">
         ${renderCharmClaspSvg(charm)}
         <div class="grid-3d">${cells}</div>
       </div>
@@ -104,6 +104,7 @@ export function buildHero3dShowcaseHtml(patternId) {
         <button class="glass-mini-btn" id="btn-hero-next-pat">🎲 换挂件</button>
         <button class="glass-mini-btn" id="btn-hero-charm">${charm.icon} ${charm.name}</button>
         <button class="glass-mini-btn" id="btn-hero-glow">${ui.heroNightGlow ? "☀️ 开灯" : "🌙 夜光"}</button>
+        <button class="glass-mini-btn" id="btn-hero-fullscreen-3d" title="全屏放大并手势旋转缩放">⛶ 全屏放大</button>
       </div>
     </div>
   `;
@@ -141,16 +142,18 @@ export function build3dBoardHtml(placedMap, isIroned, titleText, options = {}) {
 
   return `
     <div class="scene-3d-stage ${nightGlow ? "night-glow" : ""} ${size > 9 ? "size-12" : ""}" id="scene-3d-stage">
-      <div class="stage-3d-badge">🧊 拖动可 360° 旋转看立体厚度 · ${escapeHtml(titleText)}</div>
+      <div class="stage-3d-badge">🧊 拖动360°旋转 · 滚轮/双指缩放 · ${escapeHtml(titleText)}</div>
       <div class="board-3d-pivot ${isIroned ? "is-ironed" : ""} ${charm ? "has-custom-clasp" : ""} ${ui.autoSpin3d ? "auto-spin" : ""}"
            id="board-3d-pivot"
-           style="transform: rotateX(${ui.rotX}deg) rotateY(${ui.rotY}deg);">
+           style="transform: scale(${(ui.zoom3d || 1).toFixed(2)}) rotateX(${ui.rotX}deg) rotateY(${ui.rotY}deg);">
         <div class="board-3d-base"></div>
         ${charm ? renderCharmClaspSvg(charm) : `<div class="keychain-3d-ring"></div>`}
         <div class="grid-3d" style="grid-template-columns: repeat(${size}, 1fr); grid-template-rows: repeat(${size}, 1fr);">${cells3d}</div>
       </div>
       <div class="controls-3d-bar">
-        <button class="btn btn-ghost btn-sm" id="btn-3d-spin">${ui.autoSpin3d ? "⏸️ 暂停自动旋转" : "🔄 开启自动旋转"}</button>
+        <button class="btn btn-ghost btn-sm" id="btn-3d-zoom-in">🔍 放大</button>
+        <button class="btn btn-ghost btn-sm" id="btn-3d-zoom-out">🔎 缩小</button>
+        <button class="btn btn-ghost btn-sm" id="btn-3d-spin">${ui.autoSpin3d ? "⏸️ 暂停旋转" : "🔄 自动旋转"}</button>
         <button class="btn btn-ghost btn-sm" id="btn-3d-reset">🎯 重置视角</button>
       </div>
     </div>
@@ -167,17 +170,34 @@ export function bind3dStageEvents(container, scope) {
   let dragging = false;
   let lastX = 0;
   let lastY = 0;
+  let pinchStartDist = 0;
+  let pinchStartZoom = ui.zoom3d || 1;
+
+  const applyTransform = () => {
+    const z = (ui.zoom3d || 1).toFixed(2);
+    pivot.style.transform = `scale(${z}) rotateX(${ui.rotX.toFixed(1)}deg) rotateY(${ui.rotY.toFixed(1)}deg)`;
+  };
+
+  const pauseAutoSpin = () => {
+    if (ui.autoSpin3d) {
+      ui.autoSpin3d = false;
+      pivot.classList.remove("auto-spin");
+      const spinBtn = container.querySelector("#btn-3d-spin");
+      if (spinBtn) spinBtn.textContent = "🔄 自动旋转";
+    }
+  };
+
+  const setZoom = (nextZoom) => {
+    pauseAutoSpin();
+    ui.zoom3d = Math.max(0.6, Math.min(2.2, nextZoom));
+    applyTransform();
+  };
 
   const onDown = (clientX, clientY) => {
     dragging = true;
     lastX = clientX;
     lastY = clientY;
-    if (ui.autoSpin3d) {
-      ui.autoSpin3d = false;
-      pivot.classList.remove("auto-spin");
-      const spinBtn = container.querySelector("#btn-3d-spin");
-      if (spinBtn) spinBtn.textContent = "🔄 开启自动旋转";
-    }
+    pauseAutoSpin();
   };
 
   const onMove = (clientX, clientY) => {
@@ -188,7 +208,7 @@ export function bind3dStageEvents(container, scope) {
     lastY = clientY;
     ui.rotY += dx * 0.75;
     ui.rotX = Math.max(-75, Math.min(75, ui.rotX - dy * 0.75));
-    pivot.style.transform = `rotateX(${ui.rotX.toFixed(1)}deg) rotateY(${ui.rotY.toFixed(1)}deg)`;
+    applyTransform();
   };
 
   stage.addEventListener("mousedown", (e) => {
@@ -200,24 +220,58 @@ export function bind3dStageEvents(container, scope) {
     dragging = false;
   }, listenerOpts);
 
+  // 鼠标滚轮缩放
+  stage.addEventListener(
+    "wheel",
+    (e) => {
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.12 : -0.12;
+      setZoom((ui.zoom3d || 1) + delta);
+    },
+    { passive: false }
+  );
+
+  // 单指旋转 + 双指捏合缩放
+  const getTouchDist = (t1, t2) => Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY);
+
   stage.addEventListener(
     "touchstart",
     (e) => {
-      if (e.target.closest("button") || !e.touches[0]) return;
-      onDown(e.touches[0].clientX, e.touches[0].clientY);
+      if (e.target.closest("button")) return;
+      if (e.touches.length === 2) {
+        dragging = false;
+        pinchStartDist = getTouchDist(e.touches[0], e.touches[1]);
+        pinchStartZoom = ui.zoom3d || 1;
+        pauseAutoSpin();
+      } else if (e.touches[0]) {
+        onDown(e.touches[0].clientX, e.touches[0].clientY);
+      }
     },
     { passive: true }
   );
   stage.addEventListener(
     "touchmove",
     (e) => {
-      if (!dragging || !e.touches[0]) return;
-      onMove(e.touches[0].clientX, e.touches[0].clientY);
+      if (e.touches.length === 2 && pinchStartDist > 0) {
+        e.preventDefault();
+        const dist = getTouchDist(e.touches[0], e.touches[1]);
+        setZoom(pinchStartZoom * (dist / pinchStartDist));
+      } else if (dragging && e.touches[0]) {
+        onMove(e.touches[0].clientX, e.touches[0].clientY);
+      }
     },
-    { passive: true }
+    { passive: false }
   );
   stage.addEventListener("touchend", () => {
     dragging = false;
+    pinchStartDist = 0;
+  });
+
+  container.querySelector("#btn-3d-zoom-in")?.addEventListener("click", () => {
+    setZoom((ui.zoom3d || 1) + 0.2);
+  });
+  container.querySelector("#btn-3d-zoom-out")?.addEventListener("click", () => {
+    setZoom((ui.zoom3d || 1) - 0.2);
   });
 
   const spinBtn = container.querySelector("#btn-3d-spin");
@@ -225,10 +279,8 @@ export function bind3dStageEvents(container, scope) {
     spinBtn.addEventListener("click", () => {
       ui.autoSpin3d = !ui.autoSpin3d;
       pivot.classList.toggle("auto-spin", ui.autoSpin3d);
-      if (!ui.autoSpin3d) {
-        pivot.style.transform = `rotateX(${ui.rotX}deg) rotateY(${ui.rotY}deg)`;
-      }
-      spinBtn.textContent = ui.autoSpin3d ? "⏸️ 暂停自动旋转" : "🔄 开启自动旋转";
+      if (!ui.autoSpin3d) applyTransform();
+      spinBtn.textContent = ui.autoSpin3d ? "⏸️ 暂停旋转" : "🔄 自动旋转";
     });
   }
 
@@ -237,10 +289,11 @@ export function bind3dStageEvents(container, scope) {
     resetBtn.addEventListener("click", () => {
       ui.rotX = 28;
       ui.rotY = -24;
+      ui.zoom3d = 1;
       ui.autoSpin3d = false;
       pivot.classList.remove("auto-spin");
-      pivot.style.transform = `rotateX(${ui.rotX}deg) rotateY(${ui.rotY}deg)`;
-      if (spinBtn) spinBtn.textContent = "🔄 开启自动旋转";
+      applyTransform();
+      if (spinBtn) spinBtn.textContent = "🔄 自动旋转";
     });
   }
 }

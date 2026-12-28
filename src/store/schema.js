@@ -73,6 +73,7 @@ export function defaultUiState() {
     openTiers: { 0: true, 1: false, 2: false },
     rotX: 24,
     rotY: -22,
+    zoom3d: 1,
     autoSpin3d: true,
     // 详情页 1080p 紧凑布局 & 顶栏收起
     topbarCollapsed: false,

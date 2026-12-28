@@ -11,6 +11,7 @@ import { playSfx } from "../services/audio.js";
 import { escapeHtml } from "../utils/dom.js";
 import { getPatternRequiredCells } from "../utils/helpers.js";
 import { buildHero3dShowcaseHtml, renderMiniPatternHtml } from "./bead-3d.js";
+import { openBeadStudio } from "./bead-studio.js";
 
 const SHOWCASE_LIST = ["bunny", "boba", "ribbon", "lantern", "apple", "kite", "earth", "smile"];
 
@@ -197,6 +198,12 @@ export function renderHome(
     let dragging = false;
     let lx = 0;
     let ly = 0;
+    let pinchDist = 0;
+    let pinchZoom = ui.zoom3d || 1;
+    const applyHeroTransform = () => {
+      const z = (ui.zoom3d || 1).toFixed(2);
+      heroPivot.style.transform = `scale(${z}) rotateX(${ui.rotX.toFixed(1)}deg) rotateY(${ui.rotY.toFixed(1)}deg)`;
+    };
     const startDrag = (cx, cy) => {
       dragging = true;
       lx = cx;
@@ -210,7 +217,7 @@ export function renderHome(
       ui.rotX = Math.max(-70, Math.min(70, ui.rotX - (cy - ly) * 0.75));
       lx = cx;
       ly = cy;
-      heroPivot.style.transform = `rotateX(${ui.rotX.toFixed(1)}deg) rotateY(${ui.rotY.toFixed(1)}deg)`;
+      applyHeroTransform();
     };
     heroStage.addEventListener("mousedown", (e) => {
       if (e.target.closest("button")) return;
@@ -221,25 +228,67 @@ export function renderHome(
       dragging = false;
     }, { signal: scope.signal });
     heroStage.addEventListener(
+      "wheel",
+      (e) => {
+        e.preventDefault();
+        ui.autoSpin3d = false;
+        heroPivot.classList.remove("auto-spin");
+        ui.zoom3d = Math.max(0.65, Math.min(1.85, (ui.zoom3d || 1) + (e.deltaY < 0 ? 0.1 : -0.1)));
+        applyHeroTransform();
+      },
+      { passive: false }
+    );
+    heroStage.addEventListener(
       "touchstart",
       (e) => {
-        if (e.target.closest("button") || !e.touches[0]) return;
-        startDrag(e.touches[0].clientX, e.touches[0].clientY);
+        if (e.target.closest("button")) return;
+        if (e.touches.length === 2) {
+          dragging = false;
+          pinchDist = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+          pinchZoom = ui.zoom3d || 1;
+          ui.autoSpin3d = false;
+          heroPivot.classList.remove("auto-spin");
+        } else if (e.touches[0]) {
+          startDrag(e.touches[0].clientX, e.touches[0].clientY);
+        }
       },
       { passive: true }
     );
     heroStage.addEventListener(
       "touchmove",
       (e) => {
-        if (!dragging || !e.touches[0]) return;
-        moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+        if (e.touches.length === 2 && pinchDist > 0) {
+          e.preventDefault();
+          const d = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+          ui.zoom3d = Math.max(0.65, Math.min(1.85, pinchZoom * (d / pinchDist)));
+          applyHeroTransform();
+        } else if (dragging && e.touches[0]) {
+          moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+        }
       },
-      { passive: true }
+      { passive: false }
     );
     heroStage.addEventListener("touchend", () => {
       dragging = false;
+      pinchDist = 0;
     });
   }
+
+  document.getElementById("btn-hero-fullscreen-3d")?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    store.setUi({
+      studioNightGlow: ui.heroNightGlow,
+      zoom3d: 1.35,
+      autoSpin3d: false
+    });
+    openBeadStudio({ patternId: curPatId, mode: "3d", returnPage: "home" });
+  });
 
   document.getElementById("btn-hero-next-pat").addEventListener("click", (e) => {
     e.stopPropagation();
