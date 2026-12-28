@@ -1,0 +1,163 @@
+/* ========== 第 5 关：拼豆创作台 (Perler Bead Workbench) ========== */
+.workbench-layout {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 26px;
+  align-items: start;
+}
+
+.pegboard-frame {
+  background: #F4EDE0;
+  border: 4px solid #E2D4BC;
+  border-radius: 26px;
+  padding: 20px;
+  position: relative;
+  box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.06);
+}
+
+.pegboard-grid {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 6px;
+  max-width: 390px;
+  margin: 0 auto;
+  user-select: none;
+  touch-action: none;
+}
+
+.peg-cell {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #E8DEC9;
+  position: relative;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.12s ease;
+}
+
+/* 底板上的小塑料钉 */
+.peg-cell::before {
+  content: "";
+  width: 28%;
+  height: 28%;
+  border-radius: 50%;
+  background: #CFC2A8;
+  box-shadow: 0 1px 2px rgba(255, 255, 255, 0.6);
+}
+
+/* 图纸幽灵提示色（还没放豆子时的浅色底） */
+.peg-cell.has-guide {
+  outline: 2.5px dashed rgba(0, 0, 0, 0.15);
+  outline-offset: -2px;
+}
+
+.peg-cell:hover {
+  transform: scale(1.1);
+}
+
+/* 放上去的真实拼豆（立体圆环 + 中间小孔 + 高光） */
+.peg-cell.placed {
+  outline: none;
+  box-shadow: inset -3px -3px 6px rgba(0, 0, 0, 0.24), inset 2px 2px 5px rgba(255, 255, 255, 0.48), 0 2px 5px rgba(0, 0, 0, 0.15);
+  animation: beadPop 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.peg-cell.placed::before {
+  width: 34%;
+  height: 34%;
+  background: #F4EDE0;
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.28);
+}
+
+/* 熨烫定型后的效果：豆孔轻微融合缩小 + 亮泽光晕 */
+.pegboard-grid.ironed .peg-cell.placed {
+  border-radius: 36%;
+  box-shadow: inset -2px -2px 4px rgba(0, 0, 0, 0.18), inset 2px 2px 6px rgba(255, 255, 255, 0.6);
+}
+
+.pegboard-grid.ironed .peg-cell.placed::before {
+  width: 16%;
+  height: 16%;
+  opacity: 0.55;
+}
+
+/* 熨斗滑过动画遮罩 */
+.iron-overlay {
+  position: absolute;
+  inset: 0;
+  border-radius: 22px;
+  background: rgba(255, 248, 225, 0.72);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 900;
+  color: #B45309;
+  font-size: 1.2rem;
+  pointer-events: none;
+  animation: ironGlow 1.5s ease forwards;
+}
+
+@keyframes beadPop {
+  0% { transform: scale(0.4); }
+  100% { transform: scale(1); }
+}
+
+@keyframes ironGlow {
+  0% { opacity: 0; }
+  25% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.workbench-side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.workbench-card {
+  background: #FFFDF9;
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  padding: 16px;
+}
+
+.workbench-card h3 {
+  font-size: 1.05rem;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.palette-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.swatch-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  position: relative;
+}
+
+.swatch-btn::after {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.swatch-btn.active {
+  transform: scale(1.18);
+  outline: 3px solid var(--ink);
+}
+

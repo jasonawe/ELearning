@@ -1,0 +1,200 @@
+/* ========================================================
+   重点可视化强化：重点黑板报 + 易错红绿灯 + 荧光高亮 + 记忆公式
+   ======================================================== */
+
+.focus-dashboard {
+  display: grid;
+  grid-template-columns: 1.25fr 1.15fr 0.9fr;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.focus-card {
+  border-radius: 18px;
+  padding: 14px 16px;
+  border: 2px solid var(--border);
+  background: #fff;
+  box-shadow: var(--shadow-soft);
+}
+
+.focus-card-title {
+  font-size: 0.84rem;
+  font-weight: 900;
+  letter-spacing: 0.3px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.focus-patterns-card {
+  background: linear-gradient(160deg, #F0F7FF 0%, #FFFFFF 100%);
+  border-color: #BFDBFE;
+}
+
+.focus-patterns-card .focus-card-title {
+  color: #1D4ED8;
+}
+
+.pattern-line {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 6px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.85);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.pattern-line:hover {
+  background: #E0EEFF;
+}
+
+.pattern-slot {
+  display: inline-block;
+  background: #FFE58F;
+  color: #7A3E00;
+  padding: 1px 8px;
+  border-radius: 8px;
+  font-weight: 900;
+  border-bottom: 2px solid #F59E0B;
+}
+
+/* 易错红绿灯对比卡 */
+.focus-trap-card {
+  background: linear-gradient(160deg, #FFF5F5 0%, #FFFFFF 55%, #F0FDF4 100%);
+  border-color: #FECACA;
+}
+
+.focus-trap-card .focus-card-title {
+  color: #B91C1C;
+}
+
+.trap-compare {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 6px;
+}
+
+.trap-wrong {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: #DC2626;
+  background: #FEE2E2;
+  padding: 4px 9px;
+  border-radius: 8px;
+  text-decoration: line-through;
+}
+
+.trap-right {
+  font-size: 0.88rem;
+  font-weight: 900;
+  color: #15803D;
+  background: #DCFCE7;
+  padding: 4px 9px;
+  border-radius: 8px;
+}
+
+.trap-why {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #5B5568;
+}
+
+/* 2026 新教材 Project 任务卡 */
+.focus-project-card {
+  background: linear-gradient(160deg, #FFF8E6 0%, #FFFFFF 100%);
+  border-color: #FDE68A;
+}
+
+.focus-project-card .focus-card-title {
+  color: #B45309;
+}
+
+.focus-project-text {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #78350F;
+  line-height: 1.55;
+}
+
+/* 单词卡：重点字母荧光高亮 + 核心必考徽章 + 形象公式 */
+.key-star-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: linear-gradient(135deg, #F59E0B, #FF6B8B);
+  color: #fff;
+  font-size: 0.76rem;
+  font-weight: 900;
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+  box-shadow: 0 3px 8px rgba(245, 158, 11, 0.3);
+}
+
+.hl-letter {
+  background: linear-gradient(180deg, transparent 42%, #FFE066 42%, #FFE066 92%, transparent 92%);
+  color: #D92652;
+  padding: 0 3px;
+  border-radius: 4px;
+}
+
+.formula-banner {
+  background: linear-gradient(135deg, #EEF6FF, #F5F0FF);
+  border: 2px solid #C7D2FE;
+  border-radius: 14px;
+  padding: 9px 14px;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #3730A3;
+  margin-top: 8px;
+  max-width: 100%;
+}
+
+.example-hl {
+  background: #FFE58F;
+  color: #7A3E00;
+  padding: 0 4px;
+  border-radius: 5px;
+  font-weight: 900;
+}
+
+/* 本单元重点词速记墙 */
+.quick-wall-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px;
+  text-align: left;
+  margin-top: 12px;
+}
+
+.quick-word-tile {
+  background: #FFFDF9;
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 12px 14px;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.15s ease;
+}
+
+.quick-word-tile:hover {
+  transform: translateY(-2px);
+  border-color: var(--primary);
+}
+
+.quick-word-tile.is-key {
+  border-color: #FCD34D;
+  background: #FFFDF2;
+}
+
+@media (max-width: 900px) {
+  .focus-dashboard {
+    grid-template-columns: 1fr;
+  }
+}
+
+

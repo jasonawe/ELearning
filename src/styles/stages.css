@@ -1,0 +1,418 @@
+/* ========== 第 1 关：单词豆豆卡 ========== */
+.flashcard-wrap {
+  max-width: 640px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.card-counter {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--muted);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.word-stage-card {
+  background: linear-gradient(180deg, #FFFFFF 0%, #FFFDF8 100%);
+  border: 3px solid var(--border);
+  border-radius: 28px;
+  padding: 28px 24px;
+  box-shadow: 0 10px 26px rgba(85, 65, 40, 0.08);
+  margin-bottom: 20px;
+}
+
+.word-emoji {
+  font-size: 3.4rem;
+  margin-bottom: 6px;
+  display: inline-block;
+}
+
+.word-en {
+  font-size: 2.5rem;
+  font-weight: 900;
+  color: var(--ink);
+  letter-spacing: 0.5px;
+}
+
+.word-chunks {
+  display: inline-block;
+  margin: 6px 0 8px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: #EEF5FF;
+  color: #2B72D6;
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.word-ipa-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.word-zh {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #D9486B;
+  margin-bottom: 16px;
+}
+
+.word-example-box {
+  background: #F9F6F0;
+  border-radius: 16px;
+  padding: 14px 16px;
+  text-align: left;
+  margin-bottom: 12px;
+  cursor: pointer;
+  border: 1.5px solid #EDE3D2;
+}
+
+.word-example-box:hover {
+  border-color: var(--secondary);
+}
+
+.word-example-en {
+  font-weight: 800;
+  font-size: 1.02rem;
+  color: var(--ink);
+  margin-bottom: 3px;
+}
+
+.word-example-zh {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.word-tip {
+  background: #FFF7DF;
+  border-radius: 14px;
+  padding: 10px 14px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #8A5A00;
+  text-align: left;
+}
+
+.flashcard-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+/* ========== 第 2 关：听音抓豆豆 ========== */
+.quiz-wrap {
+  max-width: 620px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.quiz-top-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.combo-badge {
+  background: linear-gradient(135deg, #FF9F43, #FF5C77);
+  color: #fff;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.88rem;
+}
+
+.listen-hero-btn {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  border: 4px solid #FFE0E7;
+  background: linear-gradient(135deg, #FF6B8B, #FF8E6E);
+  color: #fff;
+  font-size: 2.8rem;
+  box-shadow: 0 10px 24px rgba(255, 107, 139, 0.35);
+  margin: 10px auto 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.12s ease;
+}
+
+.listen-hero-btn:active {
+  transform: scale(0.94);
+}
+
+.quiz-hint-text {
+  color: var(--muted);
+  font-weight: 700;
+  margin-bottom: 22px;
+}
+
+.options-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.option-btn {
+  background: #FFFDF9;
+  border: 2.5px solid var(--border);
+  border-bottom-width: 5px;
+  border-radius: 18px;
+  padding: 18px 14px;
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.15s ease;
+}
+
+.option-btn:hover:not(:disabled) {
+  border-color: var(--secondary);
+  background: #F4F9FF;
+}
+
+.option-btn.correct {
+  background: #E8FBF0;
+  border-color: var(--success);
+  color: #147A40;
+}
+
+.option-btn.wrong {
+  background: #FFF0F2;
+  border-color: #FF5C77;
+  color: #C92A46;
+}
+
+/* ========== 第 3 关：字母拼豆板（串字母豆） ========== */
+.spell-wrap {
+  max-width: 680px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.spell-prompt {
+  margin-bottom: 18px;
+}
+
+.spell-zh {
+  font-size: 1.65rem;
+  font-weight: 900;
+  color: var(--ink);
+  margin: 6px 0;
+}
+
+.spell-slots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  min-height: 66px;
+  padding: 14px;
+  background: #F8F3E8;
+  border: 2.5px dashed #DFD0B5;
+  border-radius: 20px;
+  margin-bottom: 20px;
+  align-items: center;
+}
+
+.letter-slot {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #EFE7D8;
+  border: 2px solid #DDD0B8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 1.25rem;
+  color: var(--ink);
+  position: relative;
+}
+
+.letter-slot.space-slot {
+  width: 22px;
+  background: transparent;
+  border: none;
+}
+
+.letter-slot.filled {
+  cursor: pointer;
+  color: #fff;
+  border: none;
+  box-shadow: inset -3px -3px 6px rgba(0, 0, 0, 0.2), 0 3px 8px rgba(0, 0, 0, 0.12);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.bead-tray {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.letter-bead {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: none;
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset -3px -4px 7px rgba(0, 0, 0, 0.22), 0 4px 10px rgba(0, 0, 0, 0.14);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  transition: transform 0.12s ease, opacity 0.15s ease;
+  position: relative;
+}
+
+.letter-bead::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: 10px;
+  width: 12px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.42);
+  transform: rotate(-20deg);
+}
+
+.letter-bead:hover:not(:disabled) {
+  transform: translateY(-3px) scale(1.06);
+}
+
+.letter-bead:disabled {
+  opacity: 0.22;
+  transform: scale(0.9);
+  cursor: default;
+}
+
+/* ========== 第 4 关：情景小剧场 & 句型拼豆链 ========== */
+.theatre-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+}
+
+.theatre-box {
+  background: #FFFDF9;
+  border: 2px solid var(--border);
+  border-radius: 20px;
+  padding: 18px;
+}
+
+.theatre-box h3 {
+  font-size: 1.08rem;
+  font-weight: 800;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dialogue-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.chat-bubble {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: #F6F2EA;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.chat-bubble:hover {
+  border-color: var(--secondary);
+  background: #F0F7FF;
+}
+
+.chat-avatar {
+  font-size: 1.8rem;
+  flex-shrink: 0;
+}
+
+.chat-speaker {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.chat-en {
+  font-weight: 800;
+  font-size: 0.98rem;
+  color: var(--ink);
+}
+
+.chat-zh {
+  font-size: 0.86rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.chat-zh.hidden-zh {
+  filter: blur(5px);
+  user-select: none;
+}
+
+.sentence-dropzone {
+  min-height: 70px;
+  background: #F8F3E8;
+  border: 2px dashed #DAC9AA;
+  border-radius: 16px;
+  padding: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 16px;
+  align-items: center;
+}
+
+.word-chip {
+  background: #fff;
+  border: 2px solid #D9C9AE;
+  border-bottom-width: 4px;
+  border-radius: 12px;
+  padding: 8px 14px;
+  font-weight: 800;
+  font-size: 0.96rem;
+  color: var(--ink);
+  transition: transform 0.1s ease;
+}
+
+.word-chip.selected-chip {
+  background: #4D96FF;
+  border-color: #2B72D6;
+  color: #fff;
+}
+
+.word-chip:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+

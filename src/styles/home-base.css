@@ -1,0 +1,175 @@
+/* ========== 首页：欢迎横幅 + 单元地图 ========== */
+.hero-banner {
+  background: linear-gradient(135deg, #FFF0F5 0%, #FFF8E7 50%, #EEF6FF 100%);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 22px 26px;
+  margin-bottom: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  box-shadow: var(--shadow-card);
+}
+
+.hero-text h2 {
+  font-size: 1.45rem;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.hero-text p {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.hero-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.stat-chip {
+  background: #fff;
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 10px 16px;
+  text-align: center;
+  min-width: 100px;
+}
+
+.stat-chip .num {
+  font-size: 1.35rem;
+  font-weight: 900;
+  color: var(--ink);
+  display: block;
+}
+
+.stat-chip .lbl {
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.unit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 18px;
+}
+
+.unit-card {
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-bottom-width: 5px;
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.unit-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(85, 65, 40, 0.12);
+}
+
+.unit-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.unit-tag {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #fff;
+  margin-bottom: 6px;
+}
+
+.unit-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.unit-zh {
+  font-size: 0.88rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* 迷你拼豆预览缩略图 */
+.mini-pattern {
+  display: grid;
+  grid-template-columns: repeat(9, 6px);
+  grid-template-rows: repeat(9, 6px);
+  gap: 1px;
+  padding: 5px;
+  background: #F6F1E7;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  flex-shrink: 0;
+}
+
+.mini-pattern.ironed {
+  background: #FFF9E6;
+  border-color: #F4C430;
+  box-shadow: 0 0 0 2px rgba(244, 196, 48, 0.25);
+}
+
+.mini-px {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.unit-progress-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.progress-bar {
+  flex: 1;
+  height: 10px;
+  background: #F2ECE1;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+.progress-text {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--muted);
+}
+
+.unit-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  color: var(--muted);
+  padding-top: 4px;
+  border-top: 1.5px dashed #EFE6D5;
+}
+
+.ironed-stamp {
+  color: #D97706;
+  font-weight: 800;
+}
+

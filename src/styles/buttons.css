@@ -1,0 +1,62 @@
+/* ========== 通用 3D 按钮 ========== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: none;
+  border-radius: 16px;
+  padding: 12px 22px;
+  font-size: 1rem;
+  font-weight: 800;
+  transition: transform 0.1s ease, filter 0.15s ease;
+  user-select: none;
+}
+
+.btn:active {
+  transform: translateY(3px);
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: #fff;
+  border-bottom: 4px solid var(--primary-dark);
+}
+
+.btn-secondary {
+  background: var(--secondary);
+  color: #fff;
+  border-bottom: 4px solid var(--secondary-dark);
+}
+
+.btn-success {
+  background: var(--success);
+  color: #fff;
+  border-bottom: 4px solid var(--success-dark);
+}
+
+.btn-warning {
+  background: var(--warning);
+  color: #fff;
+  border-bottom: 4px solid var(--warning-dark);
+}
+
+.btn-ghost {
+  background: #F4EFE6;
+  color: var(--ink);
+  border: 2px solid var(--border);
+  border-bottom-width: 4px;
+}
+
+.btn-sm {
+  padding: 8px 14px;
+  font-size: 0.88rem;
+  border-radius: 12px;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+

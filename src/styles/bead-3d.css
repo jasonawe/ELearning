@@ -1,0 +1,273 @@
+/* ========================================================
+   炫酷 3D 视觉升级：3D 立体拼豆板 + 3D 翻转单词卡 + 粒子画布
+   ======================================================== */
+
+/* 全屏 3D 彩豆粒子特效层 */
+.fx-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 180;
+}
+
+/* 首页单元卡片 3D 悬浮倾斜 */
+.unit-grid {
+  perspective: 1100px;
+}
+
+.unit-card {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+/* 第 1 关：3D 翻转单词魔法卡 */
+.flip-scene {
+  perspective: 1100px;
+  margin-bottom: 20px;
+}
+
+.flip-card-3d {
+  position: relative;
+  width: 100%;
+  min-height: 330px;
+  transform-style: preserve-3d;
+  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+  cursor: pointer;
+}
+
+.flip-card-3d.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.flip-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background: linear-gradient(165deg, #FFFFFF 0%, #FFFBF2 100%);
+  border: 3px solid var(--border);
+  border-bottom-width: 6px;
+  border-radius: 28px;
+  padding: 26px 24px;
+  box-shadow: 0 14px 32px rgba(85, 65, 40, 0.1);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.flip-face-back {
+  transform: rotateY(180deg);
+  background: linear-gradient(165deg, #FFFDF8 0%, #FFF3F7 100%);
+  border-color: #F8C6D4;
+}
+
+.flip-hint-pill {
+  margin-top: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: #F4EFE6;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+/* 第 5 关：真实 3D 立体拼豆旋转展台 */
+.scene-3d-stage {
+  perspective: 1050px;
+  min-height: 390px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 40%, #FFFDF7 0%, #F1E8D8 100%);
+  border: 4px solid #E2D4BC;
+  border-radius: 26px;
+  padding: 22px 16px;
+  position: relative;
+  overflow: hidden;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  box-shadow: inset 0 6px 18px rgba(85, 65, 40, 0.08);
+}
+
+.scene-3d-stage:active {
+  cursor: grabbing;
+}
+
+.stage-3d-badge {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1.5px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--ink);
+  pointer-events: none;
+  z-index: 5;
+}
+
+.board-3d-pivot {
+  transform-style: preserve-3d;
+  transition: transform 0.08s linear;
+  position: relative;
+  width: 288px;
+  height: 288px;
+}
+
+.board-3d-pivot.auto-spin {
+  animation: spin3dShowcase 9s linear infinite;
+}
+
+@keyframes spin3dShowcase {
+  0%   { transform: rotateX(24deg) rotateY(0deg); }
+  50%  { transform: rotateX(18deg) rotateY(180deg); }
+  100% { transform: rotateX(24deg) rotateY(360deg); }
+}
+
+/* 3D 透明拼豆底板（未熨烫时显示，带立体厚度与投影） */
+.board-3d-base {
+  position: absolute;
+  inset: -12px;
+  border-radius: 20px;
+  background: rgba(246, 239, 224, 0.82);
+  border: 3px solid rgba(212, 196, 168, 0.9);
+  transform: translateZ(-8px);
+  box-shadow: 0 26px 36px rgba(60, 45, 20, 0.22);
+  transform-style: preserve-3d;
+}
+
+.board-3d-base::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  background: rgba(210, 195, 168, 0.65);
+  transform: translateZ(-6px);
+}
+
+/* 熨烫后：隐藏底板，顶部挂上 3D 金色钥匙扣环 */
+.board-3d-pivot.is-ironed .board-3d-base {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.keychain-3d-ring {
+  position: absolute;
+  top: -32px;
+  left: 50%;
+  width: 34px;
+  height: 34px;
+  margin-left: -17px;
+  border-radius: 50%;
+  border: 5px solid #E5B43B;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25), inset 0 2px 3px rgba(255, 255, 255, 0.7);
+  transform: translateZ(6px);
+  display: none;
+}
+
+.board-3d-pivot.is-ironed .keychain-3d-ring {
+  display: block;
+}
+
+.grid-3d {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  grid-template-rows: repeat(9, 1fr);
+  gap: 3px;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+.cell-3d {
+  position: relative;
+  transform-style: preserve-3d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 未放豆子的底板小钉 */
+.peg-pin-3d {
+  width: 32%;
+  height: 32%;
+  border-radius: 50%;
+  background: #D1C3A7;
+  transform: translateZ(1px);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.14);
+}
+
+/* 真正的 3D 圆柱拼豆：多层 Z 轴堆叠形成立体厚度！ */
+.bead-3d-stack {
+  position: relative;
+  width: 96%;
+  height: 96%;
+  transform-style: preserve-3d;
+}
+
+.bead-3d-layer {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bead-3d-layer::after {
+  content: "";
+  width: 36%;
+  height: 36%;
+  border-radius: 50%;
+  background: rgba(35, 25, 18, 0.32);
+}
+
+.board-3d-pivot.is-ironed .bead-3d-layer {
+  border-radius: 36%;
+}
+
+.board-3d-pivot.is-ironed .bead-3d-layer::after {
+  width: 16%;
+  height: 16%;
+  background: rgba(35, 25, 18, 0.22);
+}
+
+.bead-3d-layer.l0 { transform: translateZ(0px);  filter: brightness(0.68); }
+.bead-3d-layer.l1 { transform: translateZ(4px);  filter: brightness(0.78); }
+.bead-3d-layer.l2 { transform: translateZ(8px);  filter: brightness(0.88); }
+.bead-3d-layer.l3 { transform: translateZ(12px); filter: brightness(0.95); }
+.bead-3d-layer.l4 {
+  transform: translateZ(16px);
+  box-shadow: inset 2px 2px 5px rgba(255, 255, 255, 0.55), inset -2px -2px 5px rgba(0, 0, 0, 0.2);
+}
+
+.controls-3d-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 14px;
+  z-index: 5;
+}
+
+.keychain-card {
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.keychain-card:hover {
+  transform: translateY(-4px) scale(1.02);
+  box-shadow: 0 10px 20px rgba(180, 120, 20, 0.16);
+}
+
+

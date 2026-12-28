@@ -1,0 +1,53 @@
+/* ========== 打印默写纸 ========== */
+.print-sheet {
+  display: none;
+}
+
+@media print {
+  body {
+    background: #fff;
+  }
+  .app-shell, .modal-overlay, .toast-container {
+    display: none !important;
+  }
+  .print-sheet {
+    display: block !important;
+    padding: 16px;
+    color: #000;
+  }
+  .print-sheet h2 {
+    margin-bottom: 6px;
+  }
+  .print-meta {
+    margin-bottom: 18px;
+    font-size: 0.95rem;
+  }
+  .print-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px 28px;
+  }
+  .print-row {
+    border-bottom: 1.5px solid #444;
+    padding-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 1rem;
+  }
+}
+
+/* ========== 移动端 / 平板适配 ========== */
+@media (max-width: 820px) {
+  .stage-tabs {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .theatre-split,
+  .workbench-layout {
+    grid-template-columns: 1fr;
+  }
+  .options-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+

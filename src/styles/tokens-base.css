@@ -1,0 +1,52 @@
+/* 拼豆英语工坊 · 温暖手作绘本风 + 真实拼豆质感样式 */
+:root {
+  --bg: #FFFBF2;
+  --bg-dot: #EFE5D1;
+  --card: #FFFFFF;
+  --ink: #2C2A35;
+  --muted: #6E6A7C;
+  --border: #EAE0CE;
+  --primary: #FF6B8B;
+  --primary-dark: #E04B6C;
+  --secondary: #4D96FF;
+  --secondary-dark: #2B72D6;
+  --success: #2ECC71;
+  --success-dark: #20A358;
+  --warning: #FF9F43;
+  --warning-dark: #D97A1E;
+  --purple: #9B6BFF;
+  --radius-lg: 24px;
+  --radius-md: 16px;
+  --radius-sm: 12px;
+  --shadow-card: 0 8px 24px rgba(85, 65, 40, 0.08);
+  --shadow-soft: 0 4px 12px rgba(85, 65, 40, 0.06);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Rounded Mplus 1c", system-ui, -apple-system, sans-serif;
+  background-color: var(--bg);
+  background-image: radial-gradient(var(--bg-dot) 1.5px, transparent 1.5px);
+  background-size: 22px 22px;
+  color: var(--ink);
+  min-height: 100vh;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, select {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.app-shell {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 16px 20px 64px;
+}
+
