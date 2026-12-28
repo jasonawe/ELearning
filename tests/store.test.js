@@ -1,0 +1,184 @@
+import { describe, it, expect, vi } from "vitest";
+import { createStore } from "../src/store/index.js";
+import { createStorage, STORAGE_KEY } from "../src/store/storage.js";
+import { migrateState, SCHEMA_VERSION } from "../src/store/schema.js";
+import {
+  getCurrentBook,
+  getCurrentUnit,
+  getDueReviewWords,
+  getCurrentLevelInfo,
+  countIronedTotal
+} from "../src/store/selectors.js";
+
+function createMemoryBackend(initial = {}) {
+  const map = new Map(Object.entries(initial));
+  return {
+    getItem: (k) => (map.has(k) ? map.get(k) : null),
+    setItem: (k, v) => map.set(k, String(v)),
+    dump: () => Object.fromEntries(map)
+  };
+}
+
+describe("src/store 集中式状态管理", () => {
+  it("损坏 JSON、未知 bookId 或缺失字段的旧存档能安全回退并补齐默认值", () => {
+    const brokenBackend = createMemoryBackend({ [STORAGE_KEY]: "{not-valid-json" });
+    const store1 = createStore({ storage: createStorage(brokenBackend), today: () => "2026-12-28" });
+    expect(store1.getState().bookId).toBe("shenzhen_2026_5a");
+    expect(store1.getState().beads).toBe(12);
+    expect(store1.getState().rareBeads).toBe(1);
+    expect(store1.getState().schemaVersion).toBe(SCHEMA_VERSION);
+
+    const legacy = migrateState(
+      { bookId: "non_existent", beads: 50, mastered: { "sz26_u1:hobby": true } },
+      "2026-12-28"
+    );
+    expect(legacy.bookId).toBe("shenzhen_2026_5a");
+    expect(legacy.beads).toBe(50);
+    expect(legacy.rareBeads).toBe(1);
+    expect(legacy.vouchers).toEqual([]);
+    expect(legacy.wordReviews).toEqual({});
+    expect(legacy.theme).toBe("sakura");
+  });
+
+  it("跨日加载时自动清零当日豆数并重置 dailyBonusClaimed，同时保留连胜天数", () => {
+    const backend = createMemoryBackend({
+      [STORAGE_KEY]: JSON.stringify({
+        dailyDate: "2026-12-27",
+        dailyBeads: 18,
+        dailyBonusClaimed: true,
+        streakDays: 4
+      })
+    });
+    const store = createStore({ storage: createStorage(backend), today: () => "2026-12-28" });
+    expect(store.getState().dailyDate).toBe("2026-12-28");
+    expect(store.getState().dailyBeads).toBe(0);
+    expect(store.getState().dailyBonusClaimed).toBe(false);
+    expect(store.getState().streakDays).toBe(4);
+  });
+
+  it("addBeads 达到每日目标时仅触发一次连胜与额外奖励，并自动持久化", () => {
+    const backend = createMemoryBackend();
+    const store = createStore({ storage: createStorage(backend), today: () => "2026-12-28" });
+
+    const r1 = store.actions.addBeads(10, 0);
+    expect(r1.dailyJustFinished).toBe(false);
+    expect(store.getState().beads).toBe(22);
+    expect(store.getState().xp).toBe(20);
+    expect(store.getState().dailyBeads).toBe(10);
+
+    const r2 = store.actions.addBeads(5, 1);
+    expect(r2.dailyJustFinished).toBe(true);
+    expect(store.getState().streakDays).toBe(2);
+    // 22 + 5 + 5(bonus) = 32; rare: 1 + 1 + 1(bonus) = 3
+    expect(store.getState().beads).toBe(32);
+    expect(store.getState().rareBeads).toBe(3);
+    expect(store.getState().dailyBonusClaimed).toBe(true);
+
+    // 同日再次加豆不应重复触发每日奖励
+    const r3 = store.actions.addBeads(10, 0);
+    expect(r3.dailyJustFinished).toBe(false);
+    expect(store.getState().streakDays).toBe(2);
+    expect(store.getState().beads).toBe(42);
+
+    // 验证已持久化到 storage
+    const saved = JSON.parse(backend.getItem(STORAGE_KEY));
+    expect(saved.beads).toBe(42);
+    expect(saved.streakDays).toBe(2);
+  });
+
+  it("艾宾浩斯遗忘曲线：markWordMastered、getDueReviewWords 与 completeReviewWord 正确调度", () => {
+    let fakeNow = 1_700_000_000_000;
+    const store = createStore({
+      storage: createStorage(createMemoryBackend()),
+      now: () => fakeNow,
+      today: () => "2026-12-28"
+    });
+
+    store.actions.markWordMastered("sz26_u1", "hobby");
+    expect(store.getState().mastered["sz26_u1:hobby"]).toBe(true);
+    expect(store.getState().wordReviews["sz26_u1:hobby"].stage).toBe(0);
+
+    // 未到期时作为最近已学词回退展示
+    const recent = getDueReviewWords(store.getState(), fakeNow);
+    expect(recent).toHaveLength(1);
+    expect(recent[0].key).toBe("sz26_u1:hobby");
+
+    // 推进 2 天后到期
+    fakeNow += 2 * 24 * 3600 * 1000;
+    const due = getDueReviewWords(store.getState(), fakeNow);
+    expect(due).toHaveLength(1);
+
+    const res = store.actions.completeReviewWord("sz26_u1:hobby", 0);
+    expect(res.nextStage).toBe(1);
+    expect(res.nextDays).toBe(3);
+    expect(store.getState().wordReviews["sz26_u1:hobby"].stage).toBe(1);
+  });
+
+  it("recordMistake 去重写入，removeMistake 移除并自动持久化", () => {
+    const backend = createMemoryBackend();
+    const store = createStore({ storage: createStorage(backend), today: () => "2026-12-28" });
+    const wordObj = { word: "hobby", zh: "爱好", ipa: "/ˈhɒbi/", example: "My hobby is..." };
+
+    expect(store.actions.recordMistake("sz26_u1", wordObj)).toBe(true);
+    expect(store.actions.recordMistake("sz26_u1", wordObj)).toBe(false);
+    expect(store.getState().mistakes).toHaveLength(1);
+
+    const removed = store.actions.removeMistake(0);
+    expect(removed.word).toBe("hobby");
+    expect(store.getState().mistakes).toHaveLength(0);
+    expect(JSON.parse(backend.getItem(STORAGE_KEY)).mistakes).toHaveLength(0);
+  });
+
+  it("拼豆落豆、熨烫与自由创作正确更新库存与挂件计数", () => {
+    const store = createStore({ storage: createStorage(createMemoryBackend()), today: () => "2026-12-28" });
+
+    // 初始 12 豆，落 1 颗扣 1 豆
+    expect(store.actions.placeBead("sz26_u1", "0,4", "R")).toEqual({ ok: true, remainingBeads: 11 });
+    expect(store.getState().unitBoards.sz26_u1.placed["0,4"]).toBe("R");
+    // 同一格重复落豆不扣豆
+    expect(store.actions.placeBead("sz26_u1", "0,4", "R")).toEqual({ ok: false, reason: "already_placed" });
+
+    expect(store.actions.ironUnitBoard("sz26_u1")).toBe(true);
+    expect(countIronedTotal(store.getState())).toBe(1);
+
+    store.actions.saveFreeArtwork("小花", { "0,0": "R" }, "2026/12/28");
+    expect(countIronedTotal(store.getState())).toBe(2);
+  });
+
+  it("redeemPrize 余额或挂件不足时拒绝兑换，满足条件时扣减稀有豆并生成兑换券", () => {
+    const store = createStore({ storage: createStorage(createMemoryBackend()), today: () => "2026-12-28" });
+    // p2 需要 2 枚挂件 + 2 稀有豆，当前 0 挂件 + 1 稀有豆
+    expect(store.actions.redeemPrize("p2")).toEqual({ ok: false, reason: "insufficient" });
+    expect(store.getState().rareBeads).toBe(1);
+    expect(store.getState().vouchers).toHaveLength(0);
+
+    // 满足条件：2 枚挂件 + 2 稀有豆
+    store.actions.ironUnitBoard("sz26_u1");
+    store.actions.ironUnitBoard("sz26_u2");
+    store.actions.addBeads(1, 2, true); // rareBeads = 3
+    const ok = store.actions.redeemPrize("p2", "2026/12/28");
+    expect(ok.ok).toBe(true);
+    expect(store.getState().rareBeads).toBe(1);
+    expect(store.getState().vouchers).toHaveLength(1);
+    expect(store.getState().vouchers[0].name).toContain("奶茶");
+  });
+
+  it("订阅机制按 topbar / view 频道触发，selectors 返回正确当前教材与等级", () => {
+    const store = createStore({ storage: createStorage(createMemoryBackend()), today: () => "2026-12-28" });
+    const onTopbar = vi.fn();
+    const onView = vi.fn();
+    store.subscribe("topbar", onTopbar);
+    store.subscribe("view", onView);
+
+    store.actions.toggleSlowSpeech();
+    expect(onTopbar).toHaveBeenCalledTimes(1);
+    expect(onView).toHaveBeenCalledTimes(0);
+
+    store.actions.setBook("shenzhen_old_5a");
+    expect(getCurrentBook(store.getState()).id).toBe("shenzhen_old_5a");
+    expect(getCurrentUnit(store.getState(), store.getUi()).id).toBe("szold_u1");
+    expect(onView).toHaveBeenCalledTimes(1);
+
+    expect(getCurrentLevelInfo(store.getState()).cur.level).toBe(1);
+  });
+});
