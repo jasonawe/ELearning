@@ -7,6 +7,7 @@ import { burstBeadParticles } from "../../services/fx-canvas.js";
 import { showToast } from "../../utils/dom.js";
 import { getPatternRequiredCells } from "../../utils/helpers.js";
 import { bind3dStageEvents, build3dBoardHtml } from "../bead-3d.js";
+import { openBeadStudio } from "../bead-studio.js";
 
 function placePatternBead(unit, key) {
   const state = store.getState();
@@ -104,6 +105,9 @@ export function renderStageBead(panel, unit, { scope, switchStage }) {
           <button class="btn ${ui.beadMode === "free" ? "btn-secondary" : "btn-ghost"} btn-sm" id="btn-mode-free">
             🎨 自由画板
           </button>
+          <button class="btn btn-primary btn-sm" id="btn-open-fullscreen-bead">
+            ⛶ 全屏拼豆工坊
+          </button>
         </div>
 
         ${
@@ -177,6 +181,9 @@ export function renderStageBead(panel, unit, { scope, switchStage }) {
   });
   document.getElementById("btn-mode-free").addEventListener("click", () => {
     store.setUi({ beadMode: "free" }, "view");
+  });
+  document.getElementById("btn-open-fullscreen-bead")?.addEventListener("click", () => {
+    openBeadStudio({ patternId: unit.patternId, mode: ui.beadMode, returnPage: "unit" });
   });
 
   if (ui.beadMode === "3d") {

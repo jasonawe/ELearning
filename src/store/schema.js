@@ -73,7 +73,18 @@ export function defaultUiState() {
     openTiers: { 0: true, 1: false, 2: false },
     rotX: 24,
     rotY: -22,
-    autoSpin3d: true
+    autoSpin3d: true,
+    // 详情页 1080p 紧凑布局 & 顶栏收起
+    topbarCollapsed: false,
+    focusDrawerOpen: false,
+    // 独立全屏拼豆工坊状态
+    studioPatternId: "bunny",
+    studioMode: "free", // "pattern" | "free" | "3d"
+    studioSize: 9, // 9 | 12
+    studioTool: "brush", // "brush" | "fill" | "eraser"
+    studioMirror: false,
+    studioNightGlow: false,
+    studioReturnPage: "home"
   };
 }
 

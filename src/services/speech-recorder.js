@@ -2,10 +2,11 @@ import { store } from "../store/index.js";
 import { escapeHtml, showToast } from "../utils/dom.js";
 import { getAudioCtx, playSfx } from "./audio.js";
 import { burstBeadParticles } from "./fx-canvas.js";
-import { evaluatePronunciation } from "./speech-scoring.js";
+import { computeSpeakDurationMs, evaluatePronunciation } from "./speech-scoring.js";
 
 let activeRecognition = null;
 let activeMicCleanup = null;
+let lastAudioObjectUrl = null;
 
 export function stopActiveSpeech() {
   if (activeRecognition) {
@@ -106,22 +107,38 @@ export function startSpeakCheck(targetText, btnEl, onResult) {
   btnEl.classList.add("listening");
   btnEl.textContent = "🎙️ 录音中…";
 
+  const maxDuration = computeSpeakDurationMs(targetText);
+  const wordCount = String(targetText || "")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean).length;
+  const isSentence = wordCount >= 2;
+
   let finished = false;
   const startedAt = Date.now();
   let peakVolume = 0.04;
   const recAlternatives = [];
+  const finalSegments = [];
+  let latestInterim = "";
   let recordedAudioUrl = null;
   let mediaRecorder = null;
   const audioChunks = [];
   let micStream = null;
   let rafId = null;
   let autoStopTimer = null;
+  let countdownTimer = null;
 
   const waveHost = document.getElementById("mic-wave-host");
   if (waveHost) {
     waveHost.innerHTML = `
       <div class="mic-live-wave">
-        <div style="font-size:0.88rem; font-weight:900; color:#BE185D;">🎙️ 请大声读出「${escapeHtml(targetText)}」</div>
+        <div style="font-size:0.88rem; font-weight:900; color:#BE185D;">
+          🎙️ 请大声读出「${escapeHtml(targetText)}」
+        </div>
+        <div style="font-size:0.78rem; color:var(--muted); font-weight:700;">
+          ⏱️ 剩余 <b id="mic-countdown-sec">${Math.ceil(maxDuration / 1000)}</b> 秒 · 慢慢读，读完点下方按钮立即打分
+        </div>
+        <div id="mic-live-transcript" style="font-size:0.82rem; color:#4338CA; font-weight:700; min-height:18px;"></div>
         <div class="wave-bars" id="live-wave-bars">
           ${Array.from({ length: 12 }, () => `<span class="wave-bar"></span>`).join("")}
         </div>
@@ -130,10 +147,18 @@ export function startSpeakCheck(targetText, btnEl, onResult) {
     `;
   }
 
+  countdownTimer = setInterval(() => {
+    if (finished) return;
+    const remainSec = Math.max(0, Math.ceil((maxDuration - (Date.now() - startedAt)) / 1000));
+    const el = document.getElementById("mic-countdown-sec");
+    if (el) el.textContent = String(remainSec);
+  }, 250);
+
   const stopMediaAndGetUrl = () =>
     new Promise((resolve) => {
       if (rafId) cancelAnimationFrame(rafId);
       if (autoStopTimer) clearTimeout(autoStopTimer);
+      if (countdownTimer) clearInterval(countdownTimer);
       if (waveHost) waveHost.innerHTML = "";
       const finishTracks = () => {
         if (micStream) micStream.getTracks().forEach((t) => t.stop());
@@ -142,8 +167,16 @@ export function startSpeakCheck(targetText, btnEl, onResult) {
       if (mediaRecorder && mediaRecorder.state !== "inactive") {
         mediaRecorder.onstop = () => {
           if (audioChunks.length > 0) {
+            if (lastAudioObjectUrl) {
+              try {
+                URL.revokeObjectURL(lastAudioObjectUrl);
+              } catch {
+                // ignore
+              }
+            }
             const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
             recordedAudioUrl = URL.createObjectURL(blob);
+            lastAudioObjectUrl = recordedAudioUrl;
           }
           finishTracks();
           resolve(recordedAudioUrl);
@@ -174,6 +207,15 @@ export function startSpeakCheck(targetText, btnEl, onResult) {
       }
       activeRecognition = null;
     }
+
+    // 句子连续识别模式下汇总所有已说片段
+    const combinedTranscript = [...finalSegments, latestInterim].join(" ").trim();
+    if (combinedTranscript && recAlternatives.length === 0) {
+      recAlternatives.push({ transcript: combinedTranscript, confidence: 0.85 });
+    } else if (isSentence && combinedTranscript) {
+      recAlternatives.unshift({ transcript: combinedTranscript, confidence: 0.88 });
+    }
+
     const spokenMs = Date.now() - startedAt;
     const audioUrl = await stopMediaAndGetUrl();
     const result = evaluatePronunciation(targetText, recAlternatives, peakVolume, spokenMs);
@@ -203,6 +245,7 @@ export function startSpeakCheck(targetText, btnEl, onResult) {
     finished = true;
     if (rafId) cancelAnimationFrame(rafId);
     if (autoStopTimer) clearTimeout(autoStopTimer);
+    if (countdownTimer) clearInterval(countdownTimer);
     if (waveHost) waveHost.innerHTML = "";
     if (mediaRecorder) {
       mediaRecorder.onstop = null;
@@ -266,22 +309,42 @@ export function startSpeakCheck(targetText, btnEl, onResult) {
       });
   }
 
-  // 2. 并行尝试浏览器语音转文字
+  // 2. 并行尝试浏览器语音转文字（句子模式开启 continuous + interimResults，不因中途换气/停顿打断）
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (SpeechRec) {
     const rec = new SpeechRec();
     activeRecognition = rec;
     rec.lang = "en-US";
-    rec.interimResults = false;
+    rec.continuous = isSentence;
+    rec.interimResults = isSentence;
     rec.maxAlternatives = 5;
     rec.onresult = (event) => {
-      for (let i = 0; i < event.results[0].length; i++) {
-        recAlternatives.push({
-          transcript: event.results[0][i].transcript,
-          confidence: event.results[0][i].confidence
-        });
+      if (isSentence) {
+        finalSegments.length = 0;
+        let interim = "";
+        for (let i = 0; i < event.results.length; i++) {
+          const r = event.results[i];
+          if (r.isFinal) {
+            finalSegments.push(r[0].transcript);
+          } else {
+            interim += r[0].transcript;
+          }
+        }
+        latestInterim = interim.trim();
+        const preview = [...finalSegments, latestInterim].join(" ").trim();
+        const liveEl = document.getElementById("mic-live-transcript");
+        if (liveEl && preview) {
+          liveEl.textContent = `👂 已识别：${preview}`;
+        }
+      } else {
+        for (let i = 0; i < event.results[0].length; i++) {
+          recAlternatives.push({
+            transcript: event.results[0][i].transcript,
+            confidence: event.results[0][i].confidence
+          });
+        }
+        finalizeEvaluation();
       }
-      finalizeEvaluation();
     };
     rec.onerror = () => {
       // 国内网络访问谷歌语音失败时不中断录音
@@ -293,6 +356,5 @@ export function startSpeakCheck(targetText, btnEl, onResult) {
     }
   }
 
-  const maxDuration = Math.min(6500, Math.max(3800, targetText.length * 260));
   autoStopTimer = setTimeout(() => finalizeEvaluation(), maxDuration);
 }

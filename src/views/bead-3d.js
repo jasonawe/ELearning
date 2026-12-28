@@ -81,11 +81,14 @@ export function buildHero3dShowcaseHtml(patternId) {
   `;
 }
 
-export function build3dBoardHtml(placedMap, isIroned, titleText) {
+export function build3dBoardHtml(placedMap, isIroned, titleText, options = {}) {
   const ui = store.getUi();
+  const size = options.size || 9;
+  const charm = options.charm || "";
+  const nightGlow = Boolean(options.nightGlow);
   let cells3d = "";
-  for (let r = 0; r < 9; r++) {
-    for (let c = 0; c < 9; c++) {
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
       const key = `${r},${c}`;
       const code = placedMap[key];
       const colorInfo = code ? BEAD_PALETTE[code] : null;
@@ -98,7 +101,7 @@ export function build3dBoardHtml(placedMap, isIroned, titleText) {
               <div class="bead-3d-layer l1" style="background:${hex}"></div>
               <div class="bead-3d-layer l2" style="background:${hex}"></div>
               <div class="bead-3d-layer l3" style="background:${hex}"></div>
-              <div class="bead-3d-layer l4" style="background:${hex}"></div>
+              <div class="bead-3d-layer l4" style="background:${hex}; color:${hex}"></div>
             </div>
           </div>
         `;
@@ -109,14 +112,15 @@ export function build3dBoardHtml(placedMap, isIroned, titleText) {
   }
 
   return `
-    <div class="scene-3d-stage" id="scene-3d-stage">
+    <div class="scene-3d-stage ${nightGlow ? "night-glow" : ""} ${size > 9 ? "size-12" : ""}" id="scene-3d-stage">
       <div class="stage-3d-badge">🧊 拖动可 360° 旋转看立体厚度 · ${escapeHtml(titleText)}</div>
       <div class="board-3d-pivot ${isIroned ? "is-ironed" : ""} ${ui.autoSpin3d ? "auto-spin" : ""}"
            id="board-3d-pivot"
            style="transform: rotateX(${ui.rotX}deg) rotateY(${ui.rotY}deg);">
         <div class="board-3d-base"></div>
         <div class="keychain-3d-ring"></div>
-        <div class="grid-3d">${cells3d}</div>
+        ${charm ? `<div class="charm-top-icon">${charm}</div>` : ""}
+        <div class="grid-3d" style="grid-template-columns: repeat(${size}, 1fr);">${cells3d}</div>
       </div>
       <div class="controls-3d-bar">
         <button class="btn btn-ghost btn-sm" id="btn-3d-spin">${ui.autoSpin3d ? "⏸️ 暂停自动旋转" : "🔄 开启自动旋转"}</button>

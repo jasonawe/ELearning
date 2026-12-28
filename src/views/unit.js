@@ -84,16 +84,32 @@ export function renderUnit(main, scope) {
     `;
   }).join("");
 
+  const firstPattern = (unit.focusPatterns || [])[0];
+  const summaryPreview = firstPattern
+    ? `${firstPattern.pre} ${firstPattern.key} ${firstPattern.post || ""}`
+    : `${unit.zhTitle} 核心重点`;
+
   main.innerHTML = `
     <div class="unit-header-bar">
       <div class="unit-header-info">
-        <button class="btn btn-ghost btn-sm" id="btn-back-home">⬅️ 返回单元地图</button>
+        <button class="btn btn-ghost btn-sm" id="btn-back-home">⬅️ 返回地图</button>
         <h2>${unit.emoji} ${unit.number} · ${escapeHtml(unit.title)}（${escapeHtml(unit.zhTitle)}）</h2>
       </div>
-      <button class="btn btn-ghost btn-sm" id="btn-print-unit">🖨️ 打印本单元默写纸</button>
+      <div class="unit-header-actions">
+        <button class="btn btn-ghost btn-sm" id="btn-toggle-unit-topbar">
+          ${ui.topbarCollapsed ? "🔽 展开顶栏" : "🔼 收起顶栏"}
+        </button>
+        <button class="btn btn-ghost btn-sm" id="btn-print-unit">🖨️ 打印默写纸</button>
+      </div>
     </div>
 
-    <section class="focus-dashboard">
+    <div class="focus-summary-bar" id="btn-toggle-focus">
+      <span class="focus-summary-badge">🔑 本单元重点</span>
+      <span class="focus-summary-text">${escapeHtml(summaryPreview)}</span>
+      <span class="focus-summary-toggle">${ui.focusDrawerOpen ? "收起详情 ▲" : "展开句型 / 易错点 / 任务 ▼"}</span>
+    </div>
+
+    <section class="focus-dashboard ${ui.focusDrawerOpen ? "" : "collapsed"}">
       <div class="focus-card focus-patterns-card">
         <div class="focus-card-title">🔑 本单元必背核心句型（点句子朗读）</div>
         ${patternsHtml}
@@ -108,7 +124,15 @@ export function renderUnit(main, scope) {
   `;
 
   document.getElementById("btn-back-home").addEventListener("click", () => {
-    store.setUi({ page: "home" }, "view");
+    store.setUi({ page: "home", topbarCollapsed: false }, "view");
+  });
+
+  document.getElementById("btn-toggle-unit-topbar").addEventListener("click", () => {
+    store.setUi({ topbarCollapsed: !ui.topbarCollapsed }, "view");
+  });
+
+  document.getElementById("btn-toggle-focus").addEventListener("click", () => {
+    store.setUi({ focusDrawerOpen: !ui.focusDrawerOpen }, "view");
   });
 
   document.getElementById("btn-print-unit").addEventListener("click", () => printUnitSheet(unit));

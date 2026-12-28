@@ -7,6 +7,7 @@ import { createScope } from "./utils/lifecycle.js";
 import { bindTopbarEvents, updateTopbar } from "./views/topbar.js";
 import { renderHome } from "./views/home.js";
 import { openUnit, renderUnit } from "./views/unit.js";
+import { openBeadStudio, renderBeadStudio } from "./views/bead-studio.js";
 import {
   openGalleryModal,
   openMistakesModal,
@@ -35,6 +36,8 @@ function renderMain() {
       openMistakesModal,
       openGalleryModal
     });
+  } else if (ui.page === "bead-studio") {
+    renderBeadStudio(main, currentViewScope);
   } else {
     renderUnit(main, currentViewScope);
   }
@@ -45,7 +48,8 @@ bindModalCloseEvents();
 bindTopbarEvents({
   openPrizesModal,
   openGalleryModal,
-  openMistakesModal
+  openMistakesModal,
+  openBeadStudio
 });
 
 store.subscribe("topbar", updateTopbar);

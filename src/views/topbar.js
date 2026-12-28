@@ -16,6 +16,7 @@ export function applyTheme() {
 export function updateTopbar() {
   applyTheme();
   const state = store.getState();
+  const ui = store.getUi();
   const book = getCurrentBook(state);
   document.getElementById("book-select").value = state.bookId;
   document.getElementById("book-subtitle").textContent = book.subtitle;
@@ -26,11 +27,27 @@ export function updateTopbar() {
   document.getElementById("gallery-count").textContent = countIronedTotal(state);
   document.getElementById("speed-icon").textContent = state.slowSpeech ? "🐢" : "🐇";
   document.getElementById("speed-label").textContent = state.slowSpeech ? "慢速" : "正常";
+
+  const isStudio = ui.page === "bead-studio";
+  const isCollapsed = ui.page === "unit" && ui.topbarCollapsed;
+  document.body.classList.toggle("page-bead-studio", isStudio);
+  document.body.classList.toggle("page-unit", ui.page === "unit");
+  document.body.classList.toggle("topbar-collapsed", isCollapsed);
+
+  const restoreBtn = document.getElementById("btn-topbar-restore");
+  if (restoreBtn) {
+    restoreBtn.classList.toggle("hidden", !isCollapsed);
+  }
 }
 
-export function bindTopbarEvents({ openPrizesModal, openGalleryModal, openMistakesModal }) {
+export function bindTopbarEvents({
+  openPrizesModal,
+  openGalleryModal,
+  openMistakesModal,
+  openBeadStudio
+}) {
   document.getElementById("btn-go-home")?.addEventListener("click", () => {
-    store.setUi({ page: "home" }, "view");
+    store.setUi({ page: "home", topbarCollapsed: false }, "view");
   });
 
   document.getElementById("book-select")?.addEventListener("change", (e) => {
@@ -48,6 +65,15 @@ export function bindTopbarEvents({ openPrizesModal, openGalleryModal, openMistak
     const next = store.actions.cycleTheme();
     playSfx("pop");
     showToast(`已切换柔雾主题：${next.label}`);
+  });
+
+  document.getElementById("btn-bead-studio")?.addEventListener("click", () => {
+    openBeadStudio({ mode: "free" });
+  });
+
+  document.getElementById("btn-topbar-restore")?.addEventListener("click", () => {
+    store.setUi({ topbarCollapsed: false }, "topbar");
+    playSfx("pop");
   });
 
   document.getElementById("btn-prizes")?.addEventListener("click", openPrizesModal);

@@ -1,0 +1,455 @@
+import { BEAD_PALETTE } from "../data/palette.js";
+import { BEAD_PATTERNS } from "../data/patterns.js";
+import { CHARM_STYLES } from "../data/progression.js";
+import { store } from "../store/index.js";
+import { getCurrentBook, getUnitBoard } from "../store/selectors.js";
+import { playSfx } from "../services/audio.js";
+import { burstBeadParticles } from "../services/fx-canvas.js";
+import {
+  applyBeadStroke,
+  createHistory,
+  exportBeadCardPng,
+  floodFillGrid,
+  importPatternToGrid
+} from "../utils/bead-canvas.js";
+import { escapeHtml, showToast } from "../utils/dom.js";
+import { getPatternRequiredCells } from "../utils/helpers.js";
+import { bind3dStageEvents, build3dBoardHtml, renderMiniPatternHtml } from "./bead-3d.js";
+
+const studioHistory = createHistory({});
+
+export function openBeadStudio({ patternId = null, mode = null, returnPage = null } = {}) {
+  const ui = store.getUi();
+  const nextReturn = returnPage || (ui.page === "bead-studio" ? ui.studioReturnPage : ui.page);
+  store.setUi(
+    {
+      page: "bead-studio",
+      studioReturnPage: nextReturn,
+      studioPatternId: patternId || ui.studioPatternId || "bunny",
+      studioMode: mode || ui.studioMode || "free"
+    },
+    "view"
+  );
+}
+
+function findUnitIdForPattern(patternId) {
+  const book = getCurrentBook(store.getState());
+  const found = book.units.find((u) => u.patternId === patternId);
+  return found ? found.id : `studio_${patternId}`;
+}
+
+export function renderBeadStudio(main, scope) {
+  const state = store.getState();
+  const ui = store.getUi();
+  const patternIds = Object.keys(BEAD_PATTERNS);
+  const activePatId = BEAD_PATTERNS[ui.studioPatternId] ? ui.studioPatternId : patternIds[0];
+  const pat = BEAD_PATTERNS[activePatId];
+  const boardKey = findUnitIdForPattern(activePatId);
+  const board = getUnitBoard(state, boardKey);
+  const requiredCells = getPatternRequiredCells(activePatId);
+  const placedCount = requiredCells.filter((c) => board.placed[c.key]).length;
+  const isComplete = placedCount === requiredCells.length && requiredCells.length > 0;
+  const charm = CHARM_STYLES[ui.charmIdx % CHARM_STYLES.length];
+  const size = ui.studioMode === "free" ? ui.studioSize : 9;
+
+  // 左侧图鉴列表
+  const patternListHtml = patternIds
+    .map((pid) => {
+      const p = BEAD_PATTERNS[pid];
+      const uKey = findUnitIdForPattern(pid);
+      const b = state.unitBoards[uKey];
+      const isSelected = pid === activePatId;
+      return `
+        <button class="studio-pat-item ${isSelected ? "active" : ""}" data-studio-pat="${pid}">
+          ${renderMiniPatternHtml(pid, b ? b.placed : null, b ? b.ironed : false)}
+          <div class="studio-pat-meta">
+            <div class="studio-pat-name">${p.emoji} ${escapeHtml(p.name)}</div>
+            <div class="studio-pat-sub">${p.ssr ? "🌟 SSR限定" : b && b.ironed ? "🔥 已熨烫" : "📐 9×9 图纸"}</div>
+          </div>
+        </button>
+      `;
+    })
+    .join("");
+
+  // 中央主画布 / 3D 展台
+  let centerHtml = "";
+  if (ui.studioMode === "3d") {
+    const hasFree = Object.keys(ui.freeGrid || {}).length > 0;
+    const displayGrid = hasFree ? ui.freeGrid : Object.keys(board.placed).length > 0 ? board.placed : importPatternToGrid(activePatId, 9);
+    const displaySize = hasFree ? ui.studioSize : 9;
+    const displayTitle = hasFree ? "我的自由拼豆作品" : `${pat.emoji} ${pat.name}`;
+    centerHtml = build3dBoardHtml(displayGrid, hasFree || board.ironed || Object.keys(board.placed).length === 0, displayTitle, {
+      size: displaySize,
+      charm,
+      nightGlow: ui.studioNightGlow
+    });
+  } else {
+    let cellsHtml = "";
+    for (let r = 0; r < size; r++) {
+      for (let c = 0; c < size; c++) {
+        const key = `${r},${c}`;
+        if (ui.studioMode === "pattern") {
+          const guideCode = pat.grid[r][c];
+          const placedCode = board.placed[key];
+          if (placedCode && BEAD_PALETTE[placedCode]) {
+            cellsHtml += `<div class="peg-cell placed" data-studio-cell="${key}" style="background:${BEAD_PALETTE[placedCode].hex}"></div>`;
+          } else if (guideCode !== "." && BEAD_PALETTE[guideCode]) {
+            const hex = BEAD_PALETTE[guideCode].hex;
+            cellsHtml += `<div class="peg-cell has-guide" data-studio-cell="${key}" style="background:${hex}33" title="点这里放一颗${BEAD_PALETTE[guideCode].name}"></div>`;
+          } else {
+            cellsHtml += `<div class="peg-cell" data-studio-cell="${key}"></div>`;
+          }
+        } else {
+          const code = ui.freeGrid[key];
+          if (code && BEAD_PALETTE[code]) {
+            cellsHtml += `<div class="peg-cell placed" data-studio-free="${key}" style="background:${BEAD_PALETTE[code].hex}"></div>`;
+          } else {
+            cellsHtml += `<div class="peg-cell" data-studio-free="${key}"></div>`;
+          }
+        }
+      }
+    }
+    centerHtml = `
+      <div class="pegboard-frame studio-board-frame" id="studio-board-frame">
+        <div class="pegboard-grid studio-grid-${size} ${ui.studioMode === "pattern" && board.ironed ? "ironed" : ""}"
+             id="studio-pegboard-grid"
+             style="grid-template-columns: repeat(${size}, 1fr);">
+          ${cellsHtml}
+        </div>
+      </div>
+    `;
+  }
+
+  // 20 色调色盘
+  const paletteButtons = Object.entries(BEAD_PALETTE)
+    .filter(([code]) => code !== ".")
+    .map(
+      ([code, info]) => `
+      <button class="swatch-btn ${ui.freeColor === code && ui.studioTool !== "eraser" ? "active" : ""}"
+              style="background:${info.hex}"
+              data-studio-swatch="${code}"
+              title="${info.name}"></button>
+    `
+    )
+    .join("");
+
+  // 右侧工具面板
+  let rightPanelHtml = "";
+  if (ui.studioMode === "free") {
+    rightPanelHtml = `
+      <div class="studio-card">
+        <h4>📐 画布尺寸</h4>
+        <div class="studio-btn-row">
+          <button class="btn ${ui.studioSize === 9 ? "btn-primary" : "btn-ghost"} btn-sm" data-studio-size="9">9 × 9 经典</button>
+          <button class="btn ${ui.studioSize === 12 ? "btn-primary" : "btn-ghost"} btn-sm" data-studio-size="12">12 × 12 进阶</button>
+        </div>
+      </div>
+
+      <div class="studio-card">
+        <h4>🛠️ 创作工具</h4>
+        <div class="studio-btn-row">
+          <button class="btn ${ui.studioTool === "brush" ? "btn-primary" : "btn-ghost"} btn-sm" data-studio-tool="brush">🖌️ 画笔</button>
+          <button class="btn ${ui.studioTool === "fill" ? "btn-warning" : "btn-ghost"} btn-sm" data-studio-tool="fill">🪣 填色桶</button>
+          <button class="btn ${ui.studioTool === "eraser" ? "btn-secondary" : "btn-ghost"} btn-sm" data-studio-tool="eraser">🧽 橡皮</button>
+        </div>
+        <div class="studio-btn-row" style="margin-top:8px;">
+          <button class="btn ${ui.studioMirror ? "btn-success" : "btn-ghost"} btn-sm" id="btn-studio-mirror">🪞 左右对称${ui.studioMirror ? "：开" : "：关"}</button>
+          <button class="btn btn-ghost btn-sm" id="btn-studio-undo" ${studioHistory.canUndo() ? "" : "disabled"}>↩️ 撤销</button>
+          <button class="btn btn-ghost btn-sm" id="btn-studio-redo" ${studioHistory.canRedo() ? "" : "disabled"}>↪️ 重做</button>
+        </div>
+      </div>
+
+      <div class="studio-card">
+        <h4>🎨 20 色拼豆盒（含马卡龙 & 夜光色）</h4>
+        <div class="studio-palette-grid">${paletteButtons}</div>
+      </div>
+
+      <div class="studio-card">
+        <h4>✨ 图纸导入 & 保存</h4>
+        <div class="studio-btn-row">
+          <button class="btn btn-ghost btn-sm" id="btn-studio-import">📥 导入当前图纸改色</button>
+          <button class="btn btn-ghost btn-sm" id="btn-studio-clear">🧹 清空画板</button>
+        </div>
+        <div class="studio-btn-row" style="margin-top:8px;">
+          <button class="btn btn-primary btn-sm" id="btn-studio-save">🔥 熨烫收藏到作品墙</button>
+          <button class="btn btn-warning btn-sm" id="btn-studio-export">📸 导出 PNG 卡</button>
+        </div>
+      </div>
+    `;
+  } else if (ui.studioMode === "pattern") {
+    rightPanelHtml = `
+      <div class="studio-card">
+        <h4>${pat.emoji} ${escapeHtml(pat.name)}</h4>
+        <div style="font-size:0.86rem; color:var(--muted); margin:6px 0;">进度：<b>${placedCount} / ${requiredCells.length}</b> 颗豆 · 库存：<b>${state.beads}</b> 颗</div>
+        <div class="progress-bar" style="margin-bottom:12px;">
+          <div class="progress-fill" style="width:${Math.round((placedCount / Math.max(1, requiredCells.length)) * 100)}%; background:linear-gradient(90deg,#FF6B9D,#9B6BFF)"></div>
+        </div>
+        <div class="studio-btn-row">
+          ${!isComplete ? `<button class="btn btn-warning btn-sm" id="btn-studio-auto5" ${state.beads <= 0 ? "disabled" : ""}>✨ 一键撒 5 颗豆</button>` : ""}
+          ${isComplete && !board.ironed ? `<button class="btn btn-primary btn-sm" id="btn-studio-iron">🔥 垫纸熨烫定型</button>` : ""}
+          <button class="btn btn-ghost btn-sm" id="btn-studio-import">🎨 导入自由画板改色</button>
+        </div>
+      </div>
+
+      <div class="studio-card" style="background:#FFF8E8;">
+        <p style="font-size:0.84rem; color:#7A5100; font-weight:700; line-height:1.6;">
+          💡 点击左侧图鉴可随时切换全部 14 套官方/SSR 拼豆图纸；消耗学英语攒下的拼豆即可完成并熨烫！
+        </p>
+      </div>
+    `;
+  } else {
+    rightPanelHtml = `
+      <div class="studio-card">
+        <h4>🧊 3D 挂件装饰台</h4>
+        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:10px;">鼠标拖动左侧 360° 欣赏立体拼豆厚度！</p>
+        <div class="studio-btn-row">
+          <button class="btn btn-ghost btn-sm" id="btn-studio-charm">${charm} 换挂扣</button>
+          <button class="btn ${ui.studioNightGlow ? "btn-primary" : "btn-ghost"} btn-sm" id="btn-studio-glow">${ui.studioNightGlow ? "☀️ 开灯模式" : "🌙 夜光展台"}</button>
+        </div>
+        <div class="studio-btn-row" style="margin-top:10px;">
+          <button class="btn btn-warning btn-sm" id="btn-studio-export">📸 导出高清 PNG 纪念卡</button>
+        </div>
+      </div>
+    `;
+  }
+
+  main.innerHTML = `
+    <div class="bead-studio-shell">
+      <header class="studio-topbar">
+        <div class="studio-topbar-left">
+          <button class="btn btn-ghost btn-sm" id="btn-studio-exit">⬅️ 退出工坊</button>
+          <h2 class="studio-heading">🫧 全屏拼豆创作工坊</h2>
+        </div>
+
+        <div class="studio-mode-tabs">
+          <button class="btn ${ui.studioMode === "pattern" ? "btn-primary" : "btn-ghost"} btn-sm" data-studio-mode="pattern">📐 按图纸拼豆</button>
+          <button class="btn ${ui.studioMode === "free" ? "btn-secondary" : "btn-ghost"} btn-sm" data-studio-mode="free">🎨 自由画板</button>
+          <button class="btn ${ui.studioMode === "3d" ? "btn-warning" : "btn-ghost"} btn-sm" data-studio-mode="3d">🧊 3D 立体挂件</button>
+        </div>
+
+        <div class="studio-topbar-right">
+          <span class="studio-bead-chip">🫧 ${state.beads} · ✨${state.rareBeads}</span>
+          <button class="btn btn-ghost btn-sm" id="btn-studio-fullscreen">⛶ ${document.fullscreenElement ? "退出全屏" : "浏览器全屏"}</button>
+        </div>
+      </header>
+
+      <div class="studio-body">
+        <aside class="studio-sidebar">
+          <div class="studio-sidebar-title">📚 全部图纸图鉴（${patternIds.length} 款）</div>
+          <div class="studio-pat-list">${patternListHtml}</div>
+        </aside>
+
+        <section class="studio-stage-center">${centerHtml}</section>
+
+        <aside class="studio-inspector">${rightPanelHtml}</aside>
+      </div>
+    </div>
+  `;
+
+  // 顶栏事件
+  document.getElementById("btn-studio-exit").addEventListener("click", () => {
+    if (document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {});
+    }
+    store.setUi({ page: ui.studioReturnPage || "home" }, "view");
+  });
+
+  document.getElementById("btn-studio-fullscreen").addEventListener("click", () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.().catch(() => showToast("当前浏览器不支持原生全屏"));
+    } else {
+      document.exitFullscreen?.().catch(() => {});
+    }
+  });
+
+  main.querySelectorAll("[data-studio-mode]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      store.setUi({ studioMode: btn.dataset.studioMode }, "view");
+    });
+  });
+
+  // 图鉴切换
+  main.querySelectorAll("[data-studio-pat]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      store.setUi({ studioPatternId: btn.dataset.studioPat }, "view");
+      playSfx("pop");
+    });
+  });
+
+  if (ui.studioMode === "3d") {
+    bind3dStageEvents(main, scope);
+    document.getElementById("btn-studio-charm")?.addEventListener("click", () => {
+      store.setUi({ charmIdx: (ui.charmIdx + 1) % CHARM_STYLES.length }, "view");
+      playSfx("pop");
+    });
+    document.getElementById("btn-studio-glow")?.addEventListener("click", () => {
+      store.setUi({ studioNightGlow: !ui.studioNightGlow }, "view");
+      playSfx("pop");
+    });
+  }
+
+  // 导出 PNG 纪念卡
+  document.getElementById("btn-studio-export")?.addEventListener("click", () => {
+    const hasFree = Object.keys(ui.freeGrid || {}).length > 0;
+    const gridToExport =
+      ui.studioMode === "free" || (ui.studioMode === "3d" && hasFree)
+        ? ui.freeGrid
+        : Object.keys(board.placed).length > 0
+        ? board.placed
+        : importPatternToGrid(activePatId, 9);
+    const exportSize = ui.studioMode === "free" || (ui.studioMode === "3d" && hasFree) ? ui.studioSize : 9;
+    const title = ui.studioMode === "free" || hasFree ? "我的拼豆作品" : pat.name;
+    exportBeadCardPng({
+      grid: gridToExport,
+      size: exportSize,
+      title,
+      charm,
+      nightGlow: ui.studioNightGlow
+    });
+    playSfx("correct");
+    showToast("📸 已导出高清 PNG 拼豆纪念卡！");
+  });
+
+  // 导入当前图纸到自由画板
+  document.getElementById("btn-studio-import")?.addEventListener("click", () => {
+    const imported = importPatternToGrid(activePatId, ui.studioSize);
+    studioHistory.push(imported);
+    store.setUi({ studioMode: "free", freeGrid: imported }, "view");
+    playSfx("correct");
+    showToast(`📥 已将「${pat.name}」导入 ${ui.studioSize}×${ui.studioSize} 自由画板，可随意改色！`);
+  });
+
+  if (ui.studioMode === "pattern") {
+    main.querySelectorAll("[data-studio-cell]").forEach((cell) => {
+      cell.addEventListener("click", () => {
+        if (board.ironed) return;
+        const [r, c] = cell.dataset.studioCell.split(",").map(Number);
+        const guideCode = pat.grid[r][c];
+        if (guideCode === ".") return;
+        const res = store.actions.placeBead(boardKey, cell.dataset.studioCell, guideCode);
+        if (!res.ok && res.reason === "no_beads") {
+          playSfx("wrong");
+          showToast("库存拼豆用完啦！先回去学英语赚豆吧～");
+          return;
+        }
+        if (res.ok) {
+          playSfx("pop");
+          store.notify("view");
+        }
+      });
+    });
+
+    document.getElementById("btn-studio-auto5")?.addEventListener("click", () => {
+      const remaining = requiredCells.filter((c) => !board.placed[c.key]);
+      const count = Math.min(5, remaining.length, store.getState().beads);
+      if (count <= 0) return;
+      for (let i = 0; i < count; i++) {
+        store.actions.placeBead(boardKey, remaining[i].key, remaining[i].code);
+      }
+      playSfx("pop");
+      burstBeadParticles(16);
+      store.notify("view");
+    });
+
+    document.getElementById("btn-studio-iron")?.addEventListener("click", () => {
+      store.actions.ironUnitBoard(boardKey);
+      playSfx("iron");
+      burstBeadParticles(42);
+      store.setUi({ studioMode: "3d", autoSpin3d: true }, "view");
+      showToast(`🔥 恭喜！「${pat.name}」已熨烫定型并收入作品墙！`);
+    });
+  }
+
+  if (ui.studioMode === "free") {
+    main.querySelectorAll("[data-studio-size]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const nextSize = Number(btn.dataset.studioSize);
+        if (nextSize === ui.studioSize) return;
+        studioHistory.reset({});
+        store.setUi({ studioSize: nextSize, freeGrid: {} }, "view");
+      });
+    });
+
+    main.querySelectorAll("[data-studio-tool]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        store.setUi({ studioTool: btn.dataset.studioTool }, "view");
+      });
+    });
+
+    document.getElementById("btn-studio-mirror")?.addEventListener("click", () => {
+      store.setUi({ studioMirror: !ui.studioMirror }, "view");
+      playSfx("pop");
+    });
+
+    document.getElementById("btn-studio-undo")?.addEventListener("click", () => {
+      if (!studioHistory.canUndo()) return;
+      store.setUi({ freeGrid: studioHistory.undo() }, "view");
+      playSfx("pop");
+    });
+
+    document.getElementById("btn-studio-redo")?.addEventListener("click", () => {
+      if (!studioHistory.canRedo()) return;
+      store.setUi({ freeGrid: studioHistory.redo() }, "view");
+      playSfx("pop");
+    });
+
+    main.querySelectorAll("[data-studio-swatch]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const nextTool = ui.studioTool === "eraser" ? "brush" : ui.studioTool;
+        store.setUi({ freeColor: btn.dataset.studioSwatch, studioTool: nextTool }, "view");
+      });
+    });
+
+    const applyAt = (key, pushSnapshot = true) => {
+      const [r, c] = key.split(",").map(Number);
+      const color = ui.studioTool === "eraser" ? "." : ui.freeColor;
+      const nextGrid =
+        ui.studioTool === "fill"
+          ? floodFillGrid(ui.freeGrid, { r, c, size, color })
+          : applyBeadStroke(ui.freeGrid, { r, c, size, color, mirror: ui.studioMirror });
+      if (pushSnapshot) studioHistory.push(nextGrid);
+      playSfx("pop");
+      store.setUi({ freeGrid: nextGrid }, "view");
+    };
+
+    main.querySelectorAll("[data-studio-free]").forEach((cell) => {
+      cell.addEventListener("mousedown", () => {
+        ui.isPointerDown = ui.studioTool !== "fill";
+        applyAt(cell.dataset.studioFree, true);
+      });
+      cell.addEventListener("mouseenter", () => {
+        if (ui.isPointerDown && ui.studioTool !== "fill") {
+          applyAt(cell.dataset.studioFree, false);
+        }
+      });
+    });
+
+    window.addEventListener(
+      "mouseup",
+      () => {
+        if (ui.isPointerDown) {
+          ui.isPointerDown = false;
+          studioHistory.push(store.getUi().freeGrid);
+        }
+      },
+      { signal: scope.signal }
+    );
+
+    document.getElementById("btn-studio-clear")?.addEventListener("click", () => {
+      studioHistory.push({});
+      store.setUi({ freeGrid: {} }, "view");
+    });
+
+    document.getElementById("btn-studio-save")?.addEventListener("click", () => {
+      if (Object.keys(ui.freeGrid).length < 3) {
+        showToast("先在底板上多放几颗豆子再熨烫吧～");
+        return;
+      }
+      const title = prompt("给你的原创拼豆作品起个名字吧：", "我的像素挂件") || "我的像素挂件";
+      store.actions.saveFreeArtwork(title, ui.freeGrid);
+      playSfx("iron");
+      burstBeadParticles(36);
+      showToast(`🔥 「${title}」已熨烫并收藏到作品墙啦！`);
+    });
+  }
+}

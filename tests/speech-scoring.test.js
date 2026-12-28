@@ -1,5 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { levenshtein, evaluatePronunciation } from "../src/services/speech-scoring.js";
+import {
+  levenshtein,
+  evaluatePronunciation,
+  computeSpeakDurationMs
+} from "../src/services/speech-scoring.js";
 
 describe("src/services/speech-scoring 跟读打分算法", () => {
   it("levenshtein 计算编辑距离准确", () => {
@@ -45,5 +49,24 @@ describe("src/services/speech-scoring 跟读打分算法", () => {
     const quiet = evaluatePronunciation("hobby", [], 0.02, 500);
     expect(Number.isInteger(quiet.score)).toBe(true);
     expect(quiet.score).toBeLessThan(loud.score);
+
+    // 纯空格识别结果也应自动回退离线声学评估
+    const blank = evaluatePronunciation("hobby", [{ transcript: "   ", confidence: 0 }], 0.45, 1000);
+    expect(blank.heard).toContain("离线声学评估");
+  });
+
+  it("computeSpeakDurationMs 为单词分配 6-8 秒，为句子分配 12-25 秒", () => {
+    const wordMs = computeSpeakDurationMs("hobby");
+    expect(wordMs).toBeGreaterThanOrEqual(6000);
+    expect(wordMs).toBeLessThanOrEqual(8000);
+
+    const shortSentenceMs = computeSpeakDurationMs("What do you like doing?");
+    expect(shortSentenceMs).toBeGreaterThanOrEqual(12000);
+    expect(shortSentenceMs).toBeLessThanOrEqual(25000);
+
+    const longSentenceMs = computeSpeakDurationMs(
+      "At the Mid-Autumn Festival, we eat mooncakes and look at the bright full moon."
+    );
+    expect(longSentenceMs).toBe(25000);
   });
 });

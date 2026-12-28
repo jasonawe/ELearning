@@ -19,6 +19,19 @@ export function levenshtein(a, b) {
   return dp[m][n];
 }
 
+export function computeSpeakDurationMs(targetText) {
+  const norm = String(targetText || "")
+    .toLowerCase()
+    .replace(/[^a-z\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const wordCount = norm ? norm.split(" ").length : 1;
+  if (wordCount <= 1) {
+    return Math.min(8000, Math.max(6000, norm.length * 450));
+  }
+  return Math.min(25000, Math.max(12000, wordCount * 1800 + 5000));
+}
+
 export function evaluatePronunciation(targetText, alternatives, peakVolume = 0.55, spokenMs = 1000) {
   const norm = (s) =>
     String(s || "")
@@ -29,15 +42,18 @@ export function evaluatePronunciation(targetText, alternatives, peakVolume = 0.5
   const targetNorm = norm(targetText);
   const targetWords = targetNorm.split(" ").filter(Boolean);
 
-  const hasTranscript = Boolean(alternatives && alternatives.length > 0 && alternatives[0].transcript);
+  const validAlts = Array.isArray(alternatives)
+    ? alternatives.filter((a) => a && typeof a.transcript === "string" && a.transcript.trim().length > 0)
+    : [];
+  const hasTranscript = validAlts.length > 0;
   let bestScore = 0;
   let bestAcc = 0;
   let bestFluency = 0;
-  let bestHeard = hasTranscript ? alternatives[0].transcript : "";
+  let bestHeard = hasTranscript ? validAlts[0].transcript.trim() : "";
   let bestDiffs = targetWords.map((w) => ({ word: w, hit: !hasTranscript }));
 
   if (hasTranscript) {
-    alternatives.forEach(({ transcript, confidence }) => {
+    validAlts.forEach(({ transcript, confidence }) => {
       const heardNorm = norm(transcript);
       const heardWords = heardNorm.split(" ").filter(Boolean);
 
