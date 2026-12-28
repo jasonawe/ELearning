@@ -4,11 +4,11 @@ import { CHARM_STYLES } from "../data/progression.js";
 import { store } from "../store/index.js";
 import { escapeHtml } from "../utils/dom.js";
 
-export function renderMiniPatternHtml(patternId, placedMap, isIroned, customGrid) {
-  let html = `<div class="mini-pattern ${isIroned ? "ironed" : ""}">`;
+export function renderMiniPatternHtml(patternId, placedMap, isIroned, customGrid, size = 9) {
+  let html = `<div class="mini-pattern ${isIroned ? "ironed" : ""}" style="grid-template-columns: repeat(${size}, 1fr); grid-template-rows: repeat(${size}, 1fr);">`;
   const pattern = patternId ? BEAD_PATTERNS[patternId] : null;
-  for (let r = 0; r < 9; r++) {
-    for (let c = 0; c < 9; c++) {
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
       const key = `${r},${c}`;
       let code = ".";
       let isPlaced = false;
@@ -18,14 +18,14 @@ export function renderMiniPatternHtml(patternId, placedMap, isIroned, customGrid
       } else if (placedMap && placedMap[key]) {
         code = placedMap[key];
         isPlaced = true;
-      } else if (isIroned && pattern) {
+      } else if (isIroned && pattern && pattern.grid[r] && pattern.grid[r][c]) {
         code = pattern.grid[r][c];
         isPlaced = code !== ".";
       }
       const paletteItem = BEAD_PALETTE[code];
       if (paletteItem && isPlaced) {
         html += `<span class="mini-px placed-px" style="background:${paletteItem.hex}"></span>`;
-      } else if (pattern && pattern.grid[r][c] !== ".") {
+      } else if (pattern && pattern.grid[r] && pattern.grid[r][c] && pattern.grid[r][c] !== ".") {
         const ghostColor = BEAD_PALETTE[pattern.grid[r][c]];
         html += `<span class="mini-px ghost-px" style="background:${ghostColor ? ghostColor.hex : "#ccc"}"></span>`;
       } else {

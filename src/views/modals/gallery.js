@@ -1,8 +1,90 @@
 import { BOOKS_DATA } from "../../data/books/index.js";
 import { BEAD_PATTERNS } from "../../data/patterns.js";
+import { CHARM_STYLES } from "../../data/progression.js";
 import { store } from "../../store/index.js";
-import { escapeHtml, openModal } from "../../utils/dom.js";
+import { playSfx } from "../../services/audio.js";
+import { exportBeadCardPng } from "../../utils/bead-canvas.js";
+import { closeModal, escapeHtml, openModal, showToast } from "../../utils/dom.js";
 import { bind3dStageEvents, build3dBoardHtml, renderMiniPatternHtml } from "../bead-3d.js";
+import { openBeadStudio } from "../bead-studio.js";
+
+function inferGridSize(grid, explicitSize) {
+  if (explicitSize && explicitSize >= 9) return explicitSize;
+  let maxIdx = 8;
+  Object.keys(grid || {}).forEach((k) => {
+    const [r, c] = k.split(",").map(Number);
+    if (r > maxIdx) maxIdx = r;
+    if (c > maxIdx) maxIdx = c;
+  });
+  if (maxIdx >= 16) return 20;
+  if (maxIdx >= 12) return 16;
+  if (maxIdx >= 9) return 12;
+  return 9;
+}
+
+function openGallery3dPreview(item) {
+  const ui = store.getUi();
+  const charm = CHARM_STYLES[ui.charmIdx % CHARM_STYLES.length];
+  const nightGlow = Boolean(ui.studioNightGlow);
+
+  const modalScope = openModal(
+    `🧊 3D 拼豆挂件 · ${item.title}`,
+    `${build3dBoardHtml(item.placed, true, item.title, {
+      size: item.size,
+      charm,
+      nightGlow
+    })}
+     <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:14px;">
+       <button class="btn btn-ghost btn-sm" id="btn-gal-charm">${charm.icon} ${charm.name}</button>
+       <button class="btn ${nightGlow ? "btn-primary" : "btn-ghost"} btn-sm" id="btn-gal-glow">${nightGlow ? "☀️ 开灯" : "🌙 夜光"}</button>
+       <button class="btn btn-warning btn-sm" id="btn-gal-export">📸 导出 PNG 卡</button>
+       <button class="btn btn-primary btn-sm" id="btn-gal-fullscreen">⛶ 全屏 3D 放大</button>
+       <button class="btn btn-ghost btn-sm" id="btn-back-gallery">⬅️ 返回作品墙</button>
+     </div>`
+  );
+
+  bind3dStageEvents(document.getElementById("modal-body"), modalScope);
+
+  document.getElementById("btn-gal-charm")?.addEventListener("click", () => {
+    store.setUi({ charmIdx: (ui.charmIdx + 1) % CHARM_STYLES.length });
+    playSfx("pop");
+    openGallery3dPreview(item);
+  });
+
+  document.getElementById("btn-gal-glow")?.addEventListener("click", () => {
+    store.setUi({ studioNightGlow: !ui.studioNightGlow });
+    playSfx("pop");
+    openGallery3dPreview(item);
+  });
+
+  document.getElementById("btn-gal-export")?.addEventListener("click", () => {
+    exportBeadCardPng({
+      grid: item.placed,
+      size: item.size,
+      title: item.title.replace(/^[^\w\u4e00-\u9fa5]+/, "").trim() || "我的拼豆作品",
+      charm: charm.icon,
+      nightGlow: ui.studioNightGlow
+    });
+    playSfx("correct");
+    showToast("📸 已导出高清 PNG 纪念卡！");
+  });
+
+  document.getElementById("btn-gal-fullscreen")?.addEventListener("click", () => {
+    closeModal();
+    store.setUi({
+      freeGrid: Object.assign({}, item.placed),
+      studioSize: item.size,
+      zoom3d: 1.3,
+      autoSpin3d: false
+    });
+    openBeadStudio({
+      patternId: item.patternId || ui.studioPatternId,
+      mode: "3d"
+    });
+  });
+
+  document.getElementById("btn-back-gallery")?.addEventListener("click", openGalleryModal);
+}
 
 export function openGalleryModal() {
   const state = store.getState();
@@ -18,34 +100,41 @@ export function openGalleryModal() {
           sub: `${u.number} · ${u.zhTitle}`,
           placed: b.placed,
           patternId: u.patternId,
-          customGrid: null
+          customGrid: null,
+          size: 9
         });
       }
     });
   });
 
   (state.freeArtworks || []).forEach((art) => {
+    const size = inferGridSize(art.grid, art.size);
     items.push({
       title: `🎨 ${art.title}`,
-      sub: `原创 · ${art.date}`,
+      sub: `原创 ${size}×${size} · ${art.date}`,
       placed: art.grid,
       patternId: null,
-      customGrid: art.grid
+      customGrid: art.grid,
+      size
     });
   });
 
   const html =
     items.length > 0
-      ? `<p style="font-size:0.88rem; color:var(--muted); margin-bottom:14px;">💡 点击任意一枚挂件，可打开 <b>3D 旋转展示台</b> 360° 欣赏！</p>
+      ? `<p style="font-size:0.88rem; color:var(--muted); margin-bottom:14px;">💡 点击任意一枚作品，即可 <b>3D 旋转放大欣赏 / 换异形挂扣 / 全屏查看 / 导出 PNG 卡</b>！</p>
          <div class="gallery-grid">
            ${items
              .map(
                (item, idx) => `
              <div class="keychain-card" data-preview-3d="${idx}">
                <div class="keychain-ring"></div>
-               ${renderMiniPatternHtml(item.patternId, item.placed, true, item.customGrid)}
+               ${renderMiniPatternHtml(item.patternId, item.placed, true, item.customGrid, item.size)}
                <div style="font-weight:800; font-size:0.95rem;">${escapeHtml(item.title)}</div>
-               <div style="font-size:0.78rem; color:var(--muted);">${escapeHtml(item.sub)}</div>
+               <div style="font-size:0.78rem; color:var(--muted); margin-bottom:6px;">${escapeHtml(item.sub)}</div>
+               <div style="display:flex; gap:6px; justify-content:center; width:100%;">
+                 <button class="btn btn-primary btn-sm" data-preview-3d="${idx}" style="font-size:0.74rem; padding:4px 10px;">🧊 3D 放大</button>
+                 <button class="btn btn-ghost btn-sm" data-fullscreen-3d="${idx}" style="font-size:0.74rem; padding:4px 10px;">⛶ 全屏</button>
+               </div>
              </div>
            `
              )
@@ -54,26 +143,39 @@ export function openGalleryModal() {
       : `<div style="text-align:center; padding:32px 10px; color:var(--muted);">
            <div style="font-size:3rem; margin-bottom:8px;">🎨</div>
            <p style="font-weight:700;">作品墙还是空的哦！</p>
-           <p style="font-size:0.9rem; margin-top:6px;">进入任意单元学英语攒拼豆，去「第 5 关 · 拼豆台」完成并熨烫你的第一枚 3D 拼豆挂件吧！</p>
+           <p style="font-size:0.9rem; margin-top:6px;">去「🫧 拼豆工坊」或单元「第 6 关 · 3D拼豆台」完成并熨烫你的第一枚 3D 拼豆挂件吧！</p>
          </div>`;
 
   openModal("🎨 我的拼豆作品墙", html);
 
   const body = document.getElementById("modal-body");
-  body.querySelectorAll("[data-preview-3d]").forEach((card) => {
-    card.addEventListener("click", () => {
-      const item = items[Number(card.dataset.preview3d)];
+  body.querySelectorAll("[data-preview-3d]").forEach((el) => {
+    el.addEventListener("click", (e) => {
+      if (e.target.closest("[data-fullscreen-3d]")) return;
+      e.stopPropagation();
+      const item = items[Number(el.dataset.preview3d)];
       if (!item) return;
-      store.setUi({ autoSpin3d: true });
-      const modalScope = openModal(
-        `🧊 3D 拼豆挂件 · ${item.title}`,
-        `${build3dBoardHtml(item.placed, true, item.title)}
-         <div style="text-align:center; margin-top:14px;">
-           <button class="btn btn-ghost btn-sm" id="btn-back-gallery">⬅️ 返回作品墙</button>
-         </div>`
-      );
-      bind3dStageEvents(document.getElementById("modal-body"), modalScope);
-      document.getElementById("btn-back-gallery").addEventListener("click", openGalleryModal);
+      store.setUi({ autoSpin3d: true, zoom3d: 1 });
+      openGallery3dPreview(item);
+    });
+  });
+
+  body.querySelectorAll("[data-fullscreen-3d]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const item = items[Number(btn.dataset.fullscreen3d)];
+      if (!item) return;
+      closeModal();
+      store.setUi({
+        freeGrid: Object.assign({}, item.placed),
+        studioSize: item.size,
+        zoom3d: 1.3,
+        autoSpin3d: false
+      });
+      openBeadStudio({
+        patternId: item.patternId || store.getUi().studioPatternId,
+        mode: "3d"
+      });
     });
   });
 }

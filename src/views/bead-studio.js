@@ -474,7 +474,7 @@ export function renderBeadStudio(main, scope) {
         return;
       }
       const title = prompt("给你的原创拼豆作品起个名字吧：", "我的像素挂件") || "我的像素挂件";
-      store.actions.saveFreeArtwork(title, ui.freeGrid);
+      store.actions.saveFreeArtwork(title, ui.freeGrid, new Date().toLocaleDateString(), ui.studioSize);
       playSfx("iron");
       burstBeadParticles(36);
       showToast(`🔥 「${title}」已熨烫并收藏到作品墙啦！`);

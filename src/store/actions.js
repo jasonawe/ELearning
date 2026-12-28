@@ -103,11 +103,12 @@ export function createActions({ state, ui, persist, notify, now, today }) {
       return true;
     },
 
-    saveFreeArtwork(title, grid, dateStr = new Date().toLocaleDateString()) {
+    saveFreeArtwork(title, grid, dateStr = new Date().toLocaleDateString(), size = 9) {
       const artwork = {
         id: "free_" + now(),
         title,
         grid: Object.assign({}, grid),
+        size,
         date: dateStr
       };
       state.freeArtworks.unshift(artwork);
