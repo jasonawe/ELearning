@@ -61,7 +61,6 @@
 .peg-cell.placed {
   outline: none;
   box-shadow: inset -3px -3px 6px rgba(0, 0, 0, 0.24), inset 2px 2px 5px rgba(255, 255, 255, 0.48), 0 2px 5px rgba(0, 0, 0, 0.15);
-  animation: beadPop 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .peg-cell.placed::before {

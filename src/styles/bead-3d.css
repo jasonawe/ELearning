@@ -232,23 +232,32 @@
   background: rgba(35, 25, 18, 0.32);
 }
 
+.board-3d-pivot.is-ironed .grid-3d {
+  gap: 0;
+}
+
+.board-3d-pivot.is-ironed .bead-3d-stack {
+  width: 104%;
+  height: 104%;
+}
+
 .board-3d-pivot.is-ironed .bead-3d-layer {
-  border-radius: 36%;
+  border-radius: 22%;
 }
 
 .board-3d-pivot.is-ironed .bead-3d-layer::after {
-  width: 16%;
-  height: 16%;
-  background: rgba(35, 25, 18, 0.22);
+  width: 10%;
+  height: 10%;
+  background: rgba(35, 25, 18, 0.14);
 }
 
-.bead-3d-layer.l0 { transform: translateZ(0px);  filter: brightness(0.68); }
-.bead-3d-layer.l1 { transform: translateZ(4px);  filter: brightness(0.78); }
-.bead-3d-layer.l2 { transform: translateZ(8px);  filter: brightness(0.88); }
-.bead-3d-layer.l3 { transform: translateZ(12px); filter: brightness(0.95); }
+.bead-3d-layer.l0 { transform: translateZ(0px);  filter: brightness(0.72); }
+.bead-3d-layer.l1 { transform: translateZ(1.6px); filter: brightness(0.80); }
+.bead-3d-layer.l2 { transform: translateZ(3.2px); filter: brightness(0.88); }
+.bead-3d-layer.l3 { transform: translateZ(4.8px); filter: brightness(0.95); }
 .bead-3d-layer.l4 {
-  transform: translateZ(16px);
-  box-shadow: inset 2px 2px 5px rgba(255, 255, 255, 0.55), inset -2px -2px 5px rgba(0, 0, 0, 0.2);
+  transform: translateZ(6.4px);
+  box-shadow: inset 2px 2px 4px rgba(255, 255, 255, 0.45), inset -2px -2px 4px rgba(0, 0, 0, 0.16);
 }
 
 .controls-3d-bar {

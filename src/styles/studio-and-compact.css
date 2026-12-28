@@ -46,7 +46,67 @@ body.page-unit .main-view {
   padding: 10px 0 18px;
 }
 
+/* 全局关闭重绘闪屏动画（点击交互只保留音效与柔和过渡，不闪眼） */
+.hero-v2,
+.reward-strip,
+.tier-section,
+.unit-card,
+.stage-panel,
+.speech-score-card,
+.focus-dashboard {
+  animation: none !important;
+}
+
+/* 首页 3D 挂件放大并保持浑然一体 */
+.hero-3d-stage .board-3d-pivot {
+  width: 226px !important;
+  height: 226px !important;
+}
+
+/* 修正 1920×1080 实测发现的各模块比例不协调 */
+.match-hud {
+  margin: 0 auto 14px;
+}
+
+.phrases-studio-grid {
+  align-items: start;
+}
+
+.workbench-layout {
+  grid-template-columns: auto 1fr;
+  align-items: start;
+}
+
+.workbench-layout .pegboard-frame {
+  width: 480px;
+  max-width: 100%;
+}
+
+.workbench-layout .scene-3d-stage {
+  width: 480px;
+  max-width: 100%;
+}
+
+@media (min-width: 1280px) {
+  body.page-unit .dialogue-list {
+    max-height: 360px;
+    overflow-y: auto;
+    padding-right: 6px;
+  }
+}
+
 @media (min-width: 1440px) {
+  .hero-v2 {
+    grid-template-columns: 1fr 420px;
+  }
+  .hero-3d-stage {
+    height: 326px;
+  }
+  body.page-unit .stage-tabs {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+  }
   .flashcard-wrap,
   .quiz-wrap,
   .speech-score-card {
@@ -57,7 +117,10 @@ body.page-unit .main-view {
   }
   .match-hud,
   .match-grid {
-    max-width: 1140px;
+    max-width: 1180px;
+  }
+  .match-grid {
+    grid-template-columns: repeat(4, 1fr);
   }
   .mic-live-wave {
     max-width: 720px;
