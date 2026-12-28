@@ -38,6 +38,10 @@ export function updateTopbar() {
   if (restoreBtn) {
     restoreBtn.classList.toggle("hidden", !isCollapsed);
   }
+  const unitToggleBtn = document.getElementById("btn-toggle-unit-topbar");
+  if (unitToggleBtn) {
+    unitToggleBtn.textContent = isCollapsed ? "🔽 展开顶栏" : "🔼 收起顶栏";
+  }
 }
 
 export function bindTopbarEvents({
