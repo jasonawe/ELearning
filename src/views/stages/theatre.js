@@ -178,7 +178,7 @@ export function renderStageTheatre(panel, unit, { scope, switchStage }) {
     el.addEventListener("click", (e) => {
       if (e.target.closest("[data-mic-line]")) return;
       const line = unit.dialogue[Number(el.dataset.speakLine)];
-      if (line) speak(line.en);
+      if (line) speak(line.en, { avatar: line.avatar, speaker: line.speaker });
     });
   });
 
