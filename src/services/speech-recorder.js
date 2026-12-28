@@ -113,9 +113,12 @@ export function startSpeakCheck(targetText, btnEl, onResult) {
     .split(/\s+/)
     .filter(Boolean).length;
   const isSentence = wordCount >= 2;
+  const silenceAutoStopMs = isSentence ? 3000 : 1800;
 
   let finished = false;
   const startedAt = Date.now();
+  let hasSpoken = false;
+  let lastVoiceAt = startedAt;
   let peakVolume = 0.04;
   const recAlternatives = [];
   const finalSegments = [];
@@ -291,6 +294,18 @@ export function startSpeakCheck(targetText, btnEl, onResult) {
             });
             const avg = sum / (bars.length * 255 || 1);
             if (avg > peakVolume) peakVolume = avg;
+            const nowMs = Date.now();
+            if (avg > 0.08) {
+              hasSpoken = true;
+              lastVoiceAt = nowMs;
+            } else if (
+              hasSpoken &&
+              nowMs - startedAt >= 1200 &&
+              nowMs - lastVoiceAt >= silenceAutoStopMs
+            ) {
+              finalizeEvaluation();
+              return;
+            }
             rafId = requestAnimationFrame(updateWave);
           };
           updateWave();
@@ -331,6 +346,10 @@ export function startSpeakCheck(targetText, btnEl, onResult) {
         }
         latestInterim = interim.trim();
         const preview = [...finalSegments, latestInterim].join(" ").trim();
+        if (preview) {
+          hasSpoken = true;
+          lastVoiceAt = Date.now();
+        }
         const liveEl = document.getElementById("mic-live-transcript");
         if (liveEl && preview) {
           liveEl.textContent = `👂 已识别：${preview}`;
