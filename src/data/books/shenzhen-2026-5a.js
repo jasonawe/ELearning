@@ -1,2897 +1,652 @@
-// 2026新版 深圳沪教牛津版 五年级上册（全8单元 + 拼豆彩蛋）
+// 2026新版 深圳沪教牛津版 五年级上册（按教材实拍单词表与 Explore/Extend 课文精准整理 · 全8单元 + 拼豆彩蛋）
 export const shenzhen2026_5a = {
-  "id": "shenzhen_2026_5a",
-  "name": "📘 2026新版 深圳沪教版 五上（8单元）",
-  "subtitle": "2026年秋季起新课标教材 · 8个单元 + Project项目活动 + 拼豆彩蛋",
-  "units": [
+  id: "shenzhen_2026_5a",
+  name: "📘 2026新版 深圳沪教版 五上（教材同步8单元）",
+  subtitle: "严格同步课本 Word list + Explore / Extend 原文课文 · 8个单元 + 拼豆彩蛋",
+  units: [
+    // ==================== Unit 1 ====================
     {
-      "id": "sz26_u1",
-      "number": "Unit 1",
-      "title": "Hobbies and interests",
-      "zhTitle": "爱好与兴趣",
-      "emoji": "🪁",
-      "patternId": "kite",
-      "color": "#FF7A59",
-      "colorLight": "#FFF0EB",
-      "focusPatterns": [
-        {
-          "pre": "What do you like doing? → I like",
-          "key": "going jogging / having a picnic",
-          "post": "."
-        },
-        {
-          "pre": "My hobby is",
-          "key": "collecting stickers / painting",
-          "post": "."
-        }
+      id: "sz26_u1",
+      number: "Unit 1",
+      title: "A busy weekend",
+      zhTitle: "忙碌的周末与家务计划",
+      emoji: "🪁",
+      patternId: "kite",
+      color: "#FF7A59",
+      colorLight: "#FFF0EB",
+      focusPatterns: [
+        { pre: "We're all going to", key: "do chores / wash the dishes / clean the windows", post: "." },
+        { pre: "What are you going to do this weekend? → I'm going to", key: "go jogging / have a picnic", post: "." }
       ],
-      "trap": {
-        "wrong": "I like go jogging.",
-        "right": "I like going jogging.",
-        "why": "like 后面接动作，动词一定要加 -ing（jog 要双写 g 变 jogging！）"
+      trap: {
+        wrong: "We're going to doing chores.",
+        right: "We're going to do chores.",
+        why: "be going to 后面必须接动词原形（do / wash / clean / water），不能加 -ing！"
       },
-      "project": "🧩 Project：制作「朋友爱好档案」——用英语写下你和好朋友的 2 个爱好（别忘了加上拼豆哦！）",
-      "words": [
-        {
-          "word": "hobby",
-          "highlight": "bb",
-          "chunks": "hob · by",
-          "ipa": "/ˈhɒbi/",
-          "pos": "n.",
-          "zh": "爱好",
-          "emoji": "🎨",
-          "keyWord": true,
-          "formula": "🎯 复数变 y 为 i 加 es → hobbies",
-          "example": "Making Perler beads is my favourite hobby.",
-          "exampleZh": "做拼豆是我最喜欢的爱好。",
-          "tip": "记住双写 b！复数 hobbies 是高频考点。"
-        },
-        {
-          "word": "interest",
-          "highlight": "er",
-          "chunks": "in · ter · est",
-          "ipa": "/ˈɪntrəst/",
-          "pos": "n.",
-          "zh": "兴趣",
-          "emoji": "✨",
-          "keyWord": true,
-          "formula": "✨ interest(兴趣) + ing = interesting(有趣的)",
-          "example": "We share the same interests.",
-          "exampleZh": "我们有着相同的兴趣。",
-          "tip": "in-ter-est 三节拼读，别漏掉中间的 e。"
-        },
-        {
-          "word": "go jogging",
-          "highlight": "gg",
-          "chunks": "go · jog · ging",
-          "ipa": "/ɡəʊ ˈdʒɒɡɪŋ/",
-          "pos": "phr.",
-          "zh": "去慢跑",
-          "emoji": "🏃",
-          "keyWord": true,
-          "formula": "🏃 jog(慢跑) 双写 g + ing = jogging",
-          "example": "My dad and I go jogging every morning.",
-          "exampleZh": "我和爸爸每天早上去慢跑。",
-          "tip": "必考双写！jog → jogging（就像 swimming, running）。"
-        },
-        {
-          "word": "go fishing",
-          "highlight": "sh",
-          "chunks": "go · fi · shing",
-          "ipa": "/ɡəʊ ˈfɪʃɪŋ/",
-          "pos": "phr.",
-          "zh": "去钓鱼",
-          "emoji": "🎣",
-          "keyWord": true,
-          "formula": "🐟 fish(鱼/钓鱼) + ing = fishing",
-          "example": "Grandpa likes going fishing by the lake.",
-          "exampleZh": "爷爷喜欢去湖边钓鱼。",
-          "tip": "go + 动词-ing 表示去做某项户外活动！"
-        },
-        {
-          "word": "have a picnic",
-          "highlight": "nic",
-          "chunks": "have · a · pic · nic",
-          "ipa": "/hæv ə ˈpɪknɪk/",
-          "pos": "phr.",
-          "zh": "去野餐",
-          "emoji": "🧺",
-          "keyWord": true,
-          "formula": "🧺 pic + nic = 在草地铺餐垫野餐",
-          "example": "Let's have a picnic in the park on Sunday.",
-          "exampleZh": "我们周日去公园野餐吧。",
-          "tip": "have 变 -ing 要去 e：having a picnic！"
-        },
-        {
-          "word": "go cycling",
-          "highlight": "cyc",
-          "chunks": "go · cy · cling",
-          "ipa": "/ɡəʊ ˈsaɪklɪŋ/",
-          "pos": "phr.",
-          "zh": "去骑自行车",
-          "emoji": "🚴",
-          "keyWord": false,
-          "formula": "🚲 cycle(骑车) 去 e + ing = cycling",
-          "example": "We often go cycling along the sea.",
-          "exampleZh": "我们经常沿着海边骑行。",
-          "tip": "y 在这里发 /aɪ/，注意后面 Unit 6 还会学 recycle！"
-        },
-        {
-          "word": "play chess",
-          "highlight": "ch",
-          "chunks": "play · chess",
-          "ipa": "/pleɪ tʃes/",
-          "pos": "phr.",
-          "zh": "下国际象棋",
-          "emoji": "♟️",
-          "keyWord": false,
-          "formula": "♟️ 球类/棋类前不加 the！",
-          "example": "Do you like playing chess with friends?",
-          "exampleZh": "你喜欢和朋友下棋吗？",
-          "tip": "对比记忆：play chess（不加 the）vs play the piano（乐器加 the）。"
-        },
-        {
-          "word": "take photos",
-          "highlight": "ph",
-          "chunks": "take · pho · tos",
-          "ipa": "/teɪk ˈfəʊtəʊz/",
-          "pos": "phr.",
-          "zh": "拍照",
-          "emoji": "📷",
-          "keyWord": true,
-          "formula": "📷 ph 发 /f/！photo 复数直接加 s",
-          "example": "She loves taking photos of flowers.",
-          "exampleZh": "她喜欢拍花朵的照片。",
-          "tip": "高频易错：photo 的复数是 photos（不加 es）！"
-        },
-        {
-          "word": "collect",
-          "highlight": "ll",
-          "chunks": "col · lect",
-          "ipa": "/kəˈlekt/",
-          "pos": "v.",
-          "zh": "收集",
-          "emoji": "🫙",
-          "keyWord": true,
-          "formula": "🫧 collect beads(收集拼豆) / collect stamps(集邮)",
-          "example": "I like collecting colourful beads.",
-          "exampleZh": "我喜欢收集五颜六色的拼豆。",
-          "tip": "双写 l：col-lect。"
-        },
-        {
-          "word": "painting",
-          "highlight": "ai",
-          "chunks": "pain · ting",
-          "ipa": "/ˈpeɪntɪŋ/",
-          "pos": "n.",
-          "zh": "绘画；画作",
-          "emoji": "🖌️",
-          "keyWord": false,
-          "formula": "🎨 paint(画画) + ing = painting",
-          "example": "Painting makes me feel happy.",
-          "exampleZh": "画画让我感到很开心。",
-          "tip": "ai 发 /eɪ/。"
-        },
-        {
-          "word": "free time",
-          "highlight": "ee",
-          "chunks": "free · time",
-          "ipa": "/friː taɪm/",
-          "pos": "phr.",
-          "zh": "空闲时间",
-          "emoji": "⏰",
-          "keyWord": true,
-          "formula": "🕊️ in my free time = 在我的空闲时间里",
-          "example": "What do you do in your free time?",
-          "exampleZh": "你在空闲时间做什么？",
-          "tip": "作文万能开头：In my free time, I like..."
-        },
-        {
-          "word": "together",
-          "highlight": "get",
-          "chunks": "to · ge · ther",
-          "ipa": "/təˈɡeðə(r)/",
-          "pos": "adv.",
-          "zh": "一起",
-          "emoji": "🤝",
-          "keyWord": false,
-          "formula": "🤝 to + get + her = 大家聚在一起",
-          "example": "Let's go jogging together!",
-          "exampleZh": "我们一起去慢跑吧！",
-          "tip": "拆成 to-get-her 三段，再也不会拼错！"
-        }
+      project: "🧩 课本延伸：制定你的周末计划表，用 be going to 说说你将要做的家务与户外活动！",
+      words: [
+        { word: "go jogging", highlight: "gg", chunks: "go · jog · ging", ipa: "/ɡəʊ ˈdʒɒɡɪŋ/", pos: "phr.", zh: "去慢跑", emoji: "🏃", keyWord: true, formula: "🏃 go + 动词-ing，jog 要双写 g！", example: "I'm going to go jogging early on Sunday.", exampleZh: "我打算周日一早去慢跑。", tip: "重读闭音节双写 g 再加 ing。" },
+        { word: "go fishing", highlight: "sh", chunks: "go · fish · ing", ipa: "/ɡəʊ ˈfɪʃɪŋ/", pos: "phr.", zh: "去钓鱼", emoji: "🎣", keyWord: true, formula: "🎣 go fishing = 去钓鱼", example: "Dad and I are going to go fishing this weekend.", exampleZh: "爸爸和我这周末打算去钓鱼。", tip: "sh 发 /ʃ/。" },
+        { word: "do chores", highlight: "ch", chunks: "do · chores", ipa: "/duː tʃɔːz/", pos: "phr.", zh: "做家务", emoji: "🧹", keyWord: true, formula: "🧹 do chores = 做家务（常用复数 chores）", example: "Today is a busy day! We're all going to do chores.", exampleZh: "今天是忙碌的一天！我们都要做家务。", tip: "chore 常以复数 chores 出现。" },
+        { word: "watch TV", highlight: "tch", chunks: "wa · tch · TV", ipa: "/wɒtʃ ˌtiːˈviː/", pos: "phr.", zh: "看电视", emoji: "📺", keyWord: true, formula: "📺 watch 表示专注观看（电视/比赛）", example: "We can watch TV after we finish our chores.", exampleZh: "做完家务后我们可以看电视。", tip: "注意 TV 两个字母都要大写。" },
+        { word: "play with friends", highlight: "ie", chunks: "play · with · friends", ipa: "/pleɪ wɪð frendz/", pos: "phr.", zh: "和朋友一起玩", emoji: "🤝", keyWord: true, formula: "🤝 play with sb = 和某人一起玩", example: "I'm going to play with friends in the park.", exampleZh: "我打算去公园和朋友一起玩。", tip: "friend 记住 i 在 e 前面。" },
+        { word: "have a picnic", highlight: "ic", chunks: "have · a · pic · nic", ipa: "/hæv ə ˈpɪknɪk/", pos: "phr.", zh: "野餐", emoji: "🧺", keyWord: true, formula: "🧺 have a picnic = 去野餐", example: "Let's have a picnic on Sunday afternoon.", exampleZh: "我们周日下午去野餐吧。", tip: "pic + nic 两个音节很好拼。" },
+        { word: "busy", highlight: "u", chunks: "bu · sy", ipa: "/ˈbɪzi/", pos: "adj.", zh: "忙碌的", emoji: "⏰", keyWord: true, formula: "⏰ a busy Sunday = 忙碌的星期天", example: "Today is a busy day!", exampleZh: "今天是忙碌的一天！", tip: "字母 u 在这里发 /ɪ/，不发 /u/。" },
+        { word: "weekend", highlight: "end", chunks: "week · end", ipa: "/ˌwiːkˈend/", pos: "n.", zh: "周末", emoji: "📅", keyWord: true, formula: "📅 week(周) + end(末尾) = 周末", example: "What is your plan for the weekend?", exampleZh: "你周末有什么计划？", tip: "合成词：week + end。" },
+        { word: "plan", highlight: "an", chunks: "pl · an", ipa: "/plæn/", pos: "n./v.", zh: "计划", emoji: "📝", keyWord: true, formula: "📝 make a plan = 制定计划", example: "We have a great plan for Sunday.", exampleZh: "我们周日有一个很棒的计划。", tip: "a 发梅花音 /æ/。" },
+        { word: "early", highlight: "ear", chunks: "ear · ly", ipa: "/ˈɜːli/", pos: "adj./adv.", zh: "早的", emoji: "🌅", keyWord: true, formula: "🌅 get up early = 早起", example: "We get up early to do chores.", exampleZh: "我们早起做家务。", tip: "ear 在这里发 /ɜː/。" },
+        { word: "catch", highlight: "tch", chunks: "c · a · tch", ipa: "/kætʃ/", pos: "v.", zh: "抓住", emoji: "🧤", keyWord: true, formula: "🧤 catch a fish / catch the ball", example: "Can you catch a big fish?", exampleZh: "你能抓到一条大鱼吗？", tip: "不要漏掉中间不发音的 t。" },
+        { word: "any", highlight: "a", chunks: "a · ny", ipa: "/ˈeni/", pos: "det.", zh: "任何", emoji: "❓", keyWord: true, formula: "❓ 疑问句/否定句常用 any 代替 some", example: "Do you have any plans for Sunday?", exampleZh: "你周日有任何计划吗？", tip: "a 在这里发 /e/。" },
+        { word: "robot", highlight: "ro", chunks: "ro · bot", ipa: "/ˈrəʊbɒt/", pos: "n.", zh: "机器人", emoji: "🤖", keyWord: true, formula: "🤖 a cleaning robot = 扫地机器人", example: "The robot can help us sweep the floor.", exampleZh: "机器人能帮我们扫地。", tip: "第一个 o 发 /əʊ/。" },
+        { word: "sock", highlight: "ck", chunks: "s · o · ck", ipa: "/sɒk/", pos: "n.", zh: "袜子", emoji: "🧦", keyWord: true, formula: "🧦 a pair of socks = 一双袜子", example: "Put away your clean socks.", exampleZh: "把你的干净袜子收好。", tip: "ck 发 /k/。" },
+        { word: "sweep", highlight: "ee", chunks: "sw · ee · p", ipa: "/swiːp/", pos: "v.", zh: "打扫；清扫", emoji: "🧹", keyWord: true, formula: "🧹 sweep the floor = 扫地", example: "I'm going to sweep the floor after lunch.", exampleZh: "午饭后我要扫地。", tip: "ee 发长音 /iː/。" },
+        { word: "warm up", highlight: "ar", chunks: "warm · up", ipa: "/wɔːm ʌp/", pos: "phr.", zh: "热身", emoji: "🤸", keyWord: false, formula: "🤸 warm up before jogging = 慢跑前先热身", example: "Always warm up before you go jogging.", exampleZh: "去慢跑前一定要先热身。", tip: "w 后面的 ar 发 /ɔː/。" },
+        { word: "more ... than", highlight: "or", chunks: "more ... than", ipa: "/mɔː ... ðæn/", pos: "phr.", zh: "超过；比……更……", emoji: "⚖️", keyWord: false, formula: "⚖️ 比较级常用结构：more ... than", example: "This robot can do more chores than me!", exampleZh: "这台机器人比我能做更多家务！", tip: "注意是 than（比），不是 then（然后）。" }
       ],
-      "dialogue": [
-        {
-          "speaker": "Lucy",
-          "avatar": "👧",
-          "en": "What do you like doing in your free time, Tom?",
-          "zh": "汤姆，你在空闲时间喜欢做什么？"
-        },
-        {
-          "speaker": "Tom",
-          "avatar": "👦",
-          "en": "I like going jogging and going fishing with my dad. What about you?",
-          "zh": "我喜欢慢跑，还喜欢和爸爸去钓鱼。你呢？"
-        },
-        {
-          "speaker": "Lucy",
-          "avatar": "👧",
-          "en": "My hobby is taking photos and making Perler beads!",
-          "zh": "我的爱好是拍照和做拼豆！"
-        },
-        {
-          "speaker": "Tom",
-          "avatar": "👦",
-          "en": "Cool! Let's have a picnic in the park together this weekend!",
-          "zh": "太酷了！这周末我们一起去公园野餐吧！"
-        }
+      phrases: [
+        { en: "do chores", zh: "做家务", highlight: "chores", example: "We're all going to do chores today." },
+        { en: "wash the dishes", zh: "洗碗", highlight: "dishes", example: "Xiaoliang, you're going to wash the dishes." },
+        { en: "dust the shelves", zh: "擦拭架子灰尘", highlight: "shelves", example: "Xiaoyue, you're going to dust the shelves." },
+        { en: "clean the windows", zh: "擦窗户", highlight: "windows", example: "I'm going to clean the windows with a newspaper." },
+        { en: "water the plants / walk the dog", zh: "给植物浇水 / 遛狗", highlight: "water", example: "I'm going to water the plants and walk the dog." },
+        { en: "warm up", zh: "热身", highlight: "warm up", example: "Warm up before you go jogging." }
       ],
-      "sentences": [
-        {
-          "en": "What do you like doing?",
-          "zh": "你喜欢做什么？",
-          "words": [
-            "What",
-            "do",
-            "you",
-            "like",
-            "doing?"
-          ]
-        },
-        {
-          "en": "I like going jogging in the morning.",
-          "zh": "我喜欢早上慢跑。",
-          "words": [
-            "I",
-            "like",
-            "going",
-            "jogging",
-            "in",
-            "the",
-            "morning."
-          ]
-        },
-        {
-          "en": "Let us have a picnic together.",
-          "zh": "我们一起去野餐吧。",
-          "words": [
-            "Let",
-            "us",
-            "have",
-            "a",
-            "picnic",
-            "together."
-          ]
-        },
-        {
-          "en": "She likes taking photos in her free time.",
-          "zh": "她在空闲时间喜欢拍照。",
-          "words": [
-            "She",
-            "likes",
-            "taking",
-            "photos",
-            "in",
-            "her",
-            "free",
-            "time."
-          ]
-        }
+      keySentences: [
+        { en: "Today is a busy day! We're all going to do chores.", zh: "今天是忙碌的一天！我们都要做家务。", point: "be going to + 动词原形表示计划" },
+        { en: "Why are you using a newspaper, Mum? It makes the window shiny and clean!", zh: "妈妈，你为什么用报纸？它能让窗户又亮又干净！", point: "Why 提问原因 + make sth + 形容词" },
+        { en: "When does a plant need water? You must feel the soil. Does it feel dry?", zh: "植物什么时候需要浇水？你必须摸一摸泥土。它摸起来干吗？", point: "when 提问时间 + must + 动词原形" }
       ],
-      "phrases": [
-        {
-          "en": "in one's free time",
-          "zh": "在某人的空闲时间",
-          "highlight": "free time",
-          "example": "I make Perler beads in my free time."
-        },
-        {
-          "en": "go jogging / go fishing / go cycling",
-          "zh": "去慢跑 / 钓鱼 / 骑行",
-          "highlight": "go + 动词-ing",
-          "example": "We often go cycling on Sunday."
-        },
-        {
-          "en": "have a picnic",
-          "zh": "去野餐",
-          "highlight": "picnic",
-          "example": "Let's have a picnic on the grass."
-        },
-        {
-          "en": "be good at doing sth",
-          "zh": "擅长做某事",
-          "highlight": "good at",
-          "example": "She is good at taking photos."
-        },
-        {
-          "en": "share the same hobby",
-          "zh": "拥有相同的爱好",
-          "highlight": "same",
-          "example": "My best friend and I share the same hobby."
-        }
+      dialogue: [
+        { speaker: "Dad", avatar: "👨", en: "Today is a busy day! We're all going to do chores.", zh: "今天是忙碌的一天！我们都要做家务。" },
+        { speaker: "Mum", avatar: "👩", en: "Xiaoliang, you're going to wash the dishes. Xiaoyue, you're going to dust the shelves. I'm going to clean the windows.", zh: "小亮，你来洗碗。小月，你来擦架子。我来擦窗户。" },
+        { speaker: "Dad", avatar: "👨", en: "And I'm going to water the plants and walk the dog.", zh: "我来给植物浇水，还要去遛狗。" },
+        { speaker: "Xiaoliang", avatar: "👦", en: "Why are you using a newspaper, Mum?", zh: "妈妈，你为什么用报纸擦窗户呀？" },
+        { speaker: "Mum", avatar: "👩", en: "It makes the window shiny and clean!", zh: "它能让窗户变得又亮又干净！" },
+        { speaker: "Xiaoyue", avatar: "👧", en: "Dad, when does a plant need water?", zh: "爸爸，植物什么时候需要浇水？" },
+        { speaker: "Dad", avatar: "👨", en: "You must feel the soil. Does it feel dry? Then it needs water.", zh: "你必须摸一下泥土。摸起来干吗？干的话就需要浇水。" }
       ],
-      "keySentences": [
-        {
-          "en": "What do you like doing in your free time?",
-          "zh": "你在空闲时间喜欢做什么？",
-          "point": "like + 动词-ing 询问爱好"
-        },
-        {
-          "en": "I like going jogging and having a picnic with my family.",
-          "zh": "我喜欢慢跑，还喜欢和家人一起去野餐。",
-          "point": "and 连接两个并列的动词-ing"
-        },
-        {
-          "en": "My favourite hobby is collecting colourful beads.",
-          "zh": "我最喜欢的爱好是收集彩色拼豆。",
-          "point": "动名词短语作表语"
-        }
+      sentences: [
+        { en: "We're all going to do chores.", zh: "我们全都要做家务。", words: ["We're", "all", "going", "to", "do", "chores."] },
+        { en: "It makes the window shiny and clean!", zh: "它能让窗户又亮又干净！", words: ["It", "makes", "the", "window", "shiny", "and", "clean!"] },
+        { en: "When does a plant need water?", zh: "植物什么时候需要浇水？", words: ["When", "does", "a", "plant", "need", "water?"] }
       ],
-      "reading": {
-        "title": "📖 Weekend Hobbies in Shenzhen",
-        "text": "Today is a sunny Saturday in Shenzhen. Many children enjoy their hobbies in the park. Tom likes going jogging with his dad along the lake. Lucy loves taking photos of green trees and flowers. Their friend Ben sits on a picnic mat. He is making a cute kite with Perler beads! Everyone has a wonderful weekend.",
-        "zh": "今天是深圳一个阳光明媚的周六。许多孩子在公园里享受他们的爱好。汤姆喜欢和爸爸沿着湖边慢跑。露西喜欢拍绿树和花朵的照片。他们的朋友本坐在野餐垫上，正用拼豆做一只可爱的小风筝！每个人都度过了一个精彩的周末。",
-        "questions": [
-          {
-            "q": "What does Tom like doing with his dad?",
-            "options": [
-              "Going fishing",
-              "Going jogging",
-              "Playing chess"
-            ],
-            "answer": 1
-          },
-          {
-            "q": "What is Ben making on the picnic mat?",
-            "options": [
-              "A Perler bead kite",
-              "A model plane",
-              "A birthday cake"
-            ],
-            "answer": 0
-          }
+      reading: {
+        title: "📖 Extend 课文：A busy Sunday",
+        text: "Today is a busy day! Dad says everyone is going to do chores. Xiaoliang is going to wash the dishes, Xiaoyue is going to dust the shelves, and Mum is going to clean the windows with a newspaper because it makes the window shiny and clean! Dad waters the plants and teaches Xiaoyue to feel the soil first—if it feels dry, the plant needs water. Then the clever dog brings the lead for its walk!",
+        zh: "今天是忙碌的一天！爸爸说全家都要做家务。小亮洗碗，小月擦架子，妈妈用报纸擦窗户，因为报纸能让窗户又亮又干净！爸爸给植物浇水，并教小月先摸一摸泥土——如果摸起来是干的，植物就需要浇水。最后聪明的小狗叼来了牵引绳准备去散步！",
+        questions: [
+          { q: "Why does Mum use a newspaper to clean the windows?", options: ["It is colourful", "It makes the window shiny and clean", "She has no water"], answer: 1 },
+          { q: "How do we know when a plant needs water?", options: ["Feel the soil to see if it feels dry", "Water it every hour", "Ask the dog"], answer: 0 }
         ]
       }
     },
+
+    // ==================== Unit 2 ====================
     {
-      "id": "sz26_u2",
-      "number": "Unit 2",
-      "title": "Healthy living",
-      "zhTitle": "健康生活",
-      "emoji": "🍎",
-      "patternId": "apple",
-      "color": "#10B981",
-      "colorLight": "#ECFDF5",
-      "focusPatterns": [
-        {
-          "pre": "To stay healthy, we should",
-          "key": "do exercise / eat healthy food",
-          "post": "."
-        },
-        {
-          "pre": "We shouldn't eat too much",
-          "key": "junk food",
-          "post": "."
-        }
+      id: "sz26_u2",
+      number: "Unit 2",
+      title: "Healthy or not?",
+      zhTitle: "健康习惯与饮食",
+      emoji: "🍎",
+      patternId: "apple",
+      color: "#2ECC71",
+      colorLight: "#EAFAF1",
+      focusPatterns: [
+        { pre: "We eat too much", key: "junk food", post: "! We must eat less." },
+        { pre: "To stay healthy, we need to", key: "drink more water / do exercise / get enough sleep", post: "." }
       ],
-      "trap": {
-        "wrong": "We shouldn't eating junk food.",
-        "right": "We shouldn't eat junk food.",
-        "why": "情态动词 should / shouldn't 是“原形守护神”，后面动词永远用原形！"
+      trap: {
+        wrong: "We eat too many junk food.",
+        right: "We eat too much junk food.",
+        why: "junk food 和 water 都是不可数名词，表示“太多”要用 too much，不能用 too many！另外 lie 变现在分词是 lying。"
       },
-      "project": "🧩 Project：设计「我的健康生活检查表」——列出每天 3 件 should 做的事和 1 件 shouldn't 做的事！",
-      "words": [
-        {
-          "word": "healthy",
-          "highlight": "ea",
-          "chunks": "heal · thy",
-          "ipa": "/ˈhelθi/",
-          "pos": "adj.",
-          "zh": "健康的",
-          "emoji": "🥗",
-          "keyWord": true,
-          "formula": "💪 health(健康) + y = healthy(健康的)",
-          "example": "We should eat healthy food every day.",
-          "exampleZh": "我们每天都应该吃健康食物。",
-          "tip": "注意 ea 发短音 /e/，反义词 unhealthy！"
-        },
-        {
-          "word": "do exercise",
-          "highlight": "ex",
-          "chunks": "do · ex · er · cise",
-          "ipa": "/duː ˈeksəsaɪz/",
-          "pos": "phr.",
-          "zh": "做运动；锻炼",
-          "emoji": "🏃‍♂️",
-          "keyWord": true,
-          "formula": "🏃 ex-er-cise 三节拆分，运动不可数不加 s",
-          "example": "I do exercise for an hour every day.",
-          "exampleZh": "我每天锻炼一小时。",
-          "tip": "表“体育锻炼”时 exercise 不可数，不加 s！"
-        },
-        {
-          "word": "junk food",
-          "highlight": "nk",
-          "chunks": "junk · food",
-          "ipa": "/dʒʌŋk fuːd/",
-          "pos": "phr.",
-          "zh": "垃圾食品",
-          "emoji": "🍟",
-          "keyWord": true,
-          "formula": "🗑️ junk(垃圾) + 🍔 food(食物) = 垃圾食品",
-          "example": "Don't eat too much junk food!",
-          "exampleZh": "不要吃太多垃圾食品！",
-          "tip": "food 不可数，前面用 too much，不用 too many！"
-        },
-        {
-          "word": "habit",
-          "highlight": "ha",
-          "chunks": "ha · bit",
-          "ipa": "/ˈhæbɪt/",
-          "pos": "n.",
-          "zh": "习惯",
-          "emoji": "📋",
-          "keyWord": true,
-          "formula": "🌟 ha + bit(一点点) = 每天坚持一点点就是习惯",
-          "example": "Going to bed early is a good habit.",
-          "exampleZh": "早睡是一个好习惯。",
-          "tip": "good habit（好习惯）/ bad habit（坏习惯）。"
-        },
-        {
-          "word": "enough",
-          "highlight": "gh",
-          "chunks": "e · nough",
-          "ipa": "/ɪˈnʌf/",
-          "pos": "adj.",
-          "zh": "足够的；充足的",
-          "emoji": "🔋",
-          "keyWord": true,
-          "formula": "🔋 gh 在词尾发 /f/ 音！",
-          "example": "Children need enough sleep every night.",
-          "exampleZh": "孩子们每晚需要充足的睡眠。",
-          "tip": "高频考词：enough sleep（充足睡眠）/ enough water。"
-        },
-        {
-          "word": "vegetable",
-          "highlight": "ge",
-          "chunks": "ve · ge · ta · ble",
-          "ipa": "/ˈvedʒtəbl/",
-          "pos": "n.",
-          "zh": "蔬菜",
-          "emoji": "🥦",
-          "keyWord": true,
-          "formula": "🥗 vege + table(桌子) = 餐桌上的蔬菜",
-          "example": "Eat more fresh vegetables and fruit.",
-          "exampleZh": "多吃新鲜蔬菜和水果。",
-          "tip": "常说复数 vegetables！"
-        },
-        {
-          "word": "should",
-          "highlight": "oul",
-          "chunks": "sh · oul · d",
-          "ipa": "/ʃʊd/",
-          "pos": "modal v.",
-          "zh": "应该",
-          "emoji": "☝️",
-          "keyWord": true,
-          "formula": "☝️ should + 动词原形（l 不发音！）",
-          "example": "You should drink more warm water.",
-          "exampleZh": "你应该多喝温水。",
-          "tip": "否定形式 shouldn't（不应该）。"
-        },
-        {
-          "word": "sleep",
-          "highlight": "ee",
-          "chunks": "sl · ee · p",
-          "ipa": "/sliːp/",
-          "pos": "v./n.",
-          "zh": "睡觉；睡眠",
-          "emoji": "😴",
-          "keyWord": false,
-          "formula": "🌙 ee 发长音 /iː/",
-          "example": "I sleep for nine hours every night.",
-          "exampleZh": "我每晚睡九个小时。",
-          "tip": "go to sleep = 入睡。"
-        },
-        {
-          "word": "tooth",
-          "highlight": "oo",
-          "chunks": "t · oo · th",
-          "ipa": "/tuːθ/",
-          "pos": "n.",
-          "zh": "牙齿（复数 teeth）",
-          "emoji": "🦷",
-          "keyWord": true,
-          "formula": "🦷 单数 oo → 复数 ee（tooth → teeth）",
-          "example": "Brush your teeth twice a day.",
-          "exampleZh": "每天刷两次牙。",
-          "tip": "必考复数变形：brush your teeth！"
-        },
-        {
-          "word": "stay healthy",
-          "highlight": "ay",
-          "chunks": "stay · heal · thy",
-          "ipa": "/steɪ ˈhelθi/",
-          "pos": "phr.",
-          "zh": "保持健康",
-          "emoji": "💪",
-          "keyWord": true,
-          "formula": "💪 stay(保持) + healthy(健康) = keep healthy",
-          "example": "How can we stay healthy?",
-          "exampleZh": "我们怎样才能保持健康？",
-          "tip": "写作高分短语！"
-        },
-        {
-          "word": "screen",
-          "highlight": "ee",
-          "chunks": "scr · ee · n",
-          "ipa": "/skriːn/",
-          "pos": "n.",
-          "zh": "屏幕",
-          "emoji": "📱",
-          "keyWord": false,
-          "formula": "👀 screen time = 看屏幕时间",
-          "example": "Less screen time is good for your eyes.",
-          "exampleZh": "减少看屏幕时间对眼睛有好处。",
-          "tip": "保护视力：stay away from screens too long。"
-        }
+      project: "🧩 课本海报：制作一张 Healthy habits 海报，写出 5 条保持健康的好习惯！",
+      words: [
+        { word: "do exercise", highlight: "ex", chunks: "do · ex · er · cise", ipa: "/duː ˈeksəsaɪz/", pos: "phr.", zh: "做运动", emoji: "🏃‍♀️", keyWord: true, formula: "🏃‍♀️ do exercise = 做运动（不可数）", example: "Jim eats healthy food and does some exercise every day.", exampleZh: "吉姆每天吃健康食物并做运动。", tip: "exercise 作“锻炼”讲不可数。" },
+        { word: "eat healthy food", highlight: "ea", chunks: "eat · heal · thy · food", ipa: "/iːt ˈhelθi fuːd/", pos: "phr.", zh: "吃健康的食物", emoji: "🥗", keyWord: true, formula: "🥗 healthy 形容词 = 健康的", example: "I'm going to eat some healthy food too.", exampleZh: "我也要吃一些健康的食物。", tip: "ea 发短音 /e/。" },
+        { word: "drink a lot of water", highlight: "dr", chunks: "drink · a lot of · wa · ter", ipa: "/drɪŋk ə lɒt əv ˈwɔːtə/", pos: "phr.", zh: "多喝水", emoji: "💧", keyWord: true, formula: "💧 a lot of 既可修饰可数也可修饰不可数名词", example: "Drink a lot of water every day.", exampleZh: "每天要多喝水。", tip: "drink 的 dr 发 /dr/。" },
+        { word: "get enough sleep", highlight: "ough", chunks: "get · e · nough · sleep", ipa: "/ɡet ɪˈnʌf sliːp/", pos: "phr.", zh: "保证充足的睡眠", emoji: "😴", keyWord: true, formula: "😴 enough sleep = 充足的睡眠", example: "Children need to get enough sleep.", exampleZh: "孩子们需要保证充足的睡眠。", tip: "ough 在这里发 /ʌf/。" },
+        { word: "strong", highlight: "str", chunks: "str · ong", ipa: "/strɒŋ/", pos: "adj.", zh: "强壮的", emoji: "💪", keyWord: true, formula: "💪 strong and healthy = 强壮又健康", example: "I'm Jim. Look at me. I'm strong and healthy.", exampleZh: "我是吉姆。看我，我又强壮又健康。", tip: "ng 发后鼻音 /ŋ/。" },
+        { word: "poster", highlight: "er", chunks: "po · ster", ipa: "/ˈpəʊstə(r)/", pos: "n.", zh: "海报", emoji: "🖼️", keyWord: true, formula: "🖼️ Look at this poster = 看这张海报", example: "Look at this poster, Xiaowen. It's about healthy habits.", exampleZh: "小文，看这张海报，它是关于健康习惯的。", tip: "o 发 /əʊ/。" },
+        { word: "about", highlight: "ou", chunks: "a · bout", ipa: "/əˈbaʊt/", pos: "prep.", zh: "关于", emoji: "💬", keyWord: true, formula: "💬 be about = 关于……", example: "It's about healthy habits.", exampleZh: "它是关于健康习惯的。", tip: "ou 发 /aʊ/。" },
+        { word: "habit", highlight: "ha", chunks: "ha · bit", ipa: "/ˈhæbɪt/", pos: "n.", zh: "习惯", emoji: "✅", keyWord: true, formula: "✅ healthy habits = 健康习惯", example: "Good habits keep us strong.", exampleZh: "好习惯让我们保持强壮。", tip: "复数直接加 s：habits。" },
+        { word: "junk food", highlight: "unk", chunks: "j · unk · food", ipa: "/dʒʌŋk fuːd/", pos: "n.", zh: "垃圾食品", emoji: "🍔", keyWord: true, formula: "🍔 Don't eat too much junk food!", example: "Xiaowen, we eat too much junk food!", exampleZh: "小文，我们吃太多垃圾食品了！", tip: "不可数名词，前用 too much。" },
+        { word: "must", highlight: "u", chunks: "m · u · st", ipa: "/mʌst/", pos: "modal", zh: "必须", emoji: "❗", keyWord: true, formula: "❗ must + 动词原形", example: "We must eat less junk food.", exampleZh: "我们必须少吃垃圾食品。", tip: "情态动词后接原形。" },
+        { word: "less", highlight: "ss", chunks: "l · e · ss", ipa: "/les/", pos: "det.", zh: "更少的", emoji: "📉", keyWord: true, formula: "📉 eat less = 少吃（little 的比较级）", example: "We must eat less.", exampleZh: "我们必须少吃一点。", tip: "反义词是 more。" },
+        { word: "hard", highlight: "ar", chunks: "h · ar · d", ipa: "/hɑːd/", pos: "adj.", zh: "难的；硬的", emoji: "🪨", keyWord: true, formula: "🪨 That's hard! = 那好难啊！", example: "That's hard! But we can try.", exampleZh: "那好难啊！但我们可以试试。", tip: "ar 发长音 /ɑː/。" },
+        { word: "try", highlight: "tr", chunks: "tr · y", ipa: "/traɪ/", pos: "v.", zh: "尝试", emoji: "🌟", keyWord: true, formula: "🌟 try = 试一试", example: "That's hard! But we can try.", exampleZh: "那好难！但我们可以尝试一下。", tip: "y 发 /aɪ/。" },
+        { word: "lie", highlight: "ie", chunks: "l · ie", ipa: "/laɪ/", pos: "v.", zh: "躺", emoji: "🛋️", keyWord: true, formula: "🛋️ lie on the grass（现在分词 lying！）", example: "We can lie on the grass and enjoy the sun.", exampleZh: "我们可以躺在草地上晒太阳。", tip: "特别注意：lie 变 -ing 是 lying！" },
+        { word: "stay", highlight: "ay", chunks: "st · ay", ipa: "/steɪ/", pos: "v.", zh: "保持；待；暂住", emoji: "🏡", keyWord: true, formula: "🏡 stay healthy = 保持健康", example: "What do the girls need to do to stay healthy?", exampleZh: "女孩们需要做什么来保持健康？", tip: "ay 发 /eɪ/。" },
+        { word: "ill", highlight: "ll", chunks: "i · ll", ipa: "/ɪl/", pos: "adj.", zh: "生病的", emoji: "🤒", keyWord: true, formula: "🤒 feel ill = 感觉不舒服/生病", example: "Drink warm water when you are ill.", exampleZh: "生病时多喝温水。", tip: "双写 l。" },
+        { word: "a glass of", highlight: "ss", chunks: "a · glass · of", ipa: "/ə ɡlɑːs əv/", pos: "phr.", zh: "一杯", emoji: "🥛", keyWord: false, formula: "🥛 a glass of water / milk = 一杯水/牛奶", example: "I drink a glass of warm water every morning.", exampleZh: "我每天早上喝一杯温水。", tip: "复数是 glasses。" },
+        { word: "Me too.", highlight: "oo", chunks: "Me · too", ipa: "/miː tuː/", pos: "phr.", zh: "我也是。", emoji: "🙋", keyWord: false, formula: "🙋 表示赞同对方肯定句：Me too.", example: "I need to drink more water. — Me too.", exampleZh: "我需要多喝水。——我也是。", tip: "口语高频回应句。" }
       ],
-      "dialogue": [
-        {
-          "speaker": "Doctor",
-          "avatar": "👨‍⚕️",
-          "en": "How can we stay healthy every day, children?",
-          "zh": "孩子们，我们怎样才能每天保持健康呢？"
-        },
-        {
-          "speaker": "Alice",
-          "avatar": "👧",
-          "en": "We should do exercise and eat healthy food like vegetables and fruit!",
-          "zh": "我们应该做运动，吃像蔬菜和水果这样的健康食物！"
-        },
-        {
-          "speaker": "Ben",
-          "avatar": "👦",
-          "en": "And we shouldn't eat too much junk food or have too much screen time.",
-          "zh": "而且我们不应该吃太多垃圾食品，也不要看太久屏幕。"
-        },
-        {
-          "speaker": "Doctor",
-          "avatar": "👨‍⚕️",
-          "en": "Great! Remember to get enough sleep and brush your teeth twice a day!",
-          "zh": "太棒了！记得保证充足睡眠，每天刷两次牙哦！"
-        }
+      phrases: [
+        { en: "healthy habits", zh: "健康习惯", highlight: "habits", example: "Look at this poster. It's about healthy habits." },
+        { en: "drink very little water", zh: "喝很少水", highlight: "very little", example: "I drink very little water. I need to drink more." },
+        { en: "eat too much junk food", zh: "吃太多垃圾食品", highlight: "too much", example: "Don't eat too much junk food." },
+        { en: "lie on the grass", zh: "躺在草地上", highlight: "lie", example: "We can lie on the grass and enjoy the sun." },
+        { en: "go for a run", zh: "去跑步", highlight: "run", example: "Uh... No. We're going for a run." }
       ],
-      "sentences": [
-        {
-          "en": "We should eat healthy food.",
-          "zh": "我们应该吃健康食物。",
-          "words": [
-            "We",
-            "should",
-            "eat",
-            "healthy",
-            "food."
-          ]
-        },
-        {
-          "en": "Do not eat too much junk food.",
-          "zh": "不要吃太多垃圾食品。",
-          "words": [
-            "Do",
-            "not",
-            "eat",
-            "too",
-            "much",
-            "junk",
-            "food."
-          ]
-        },
-        {
-          "en": "We should do exercise every day.",
-          "zh": "我们应该每天做运动。",
-          "words": [
-            "We",
-            "should",
-            "do",
-            "exercise",
-            "every",
-            "day."
-          ]
-        },
-        {
-          "en": "Children need enough sleep.",
-          "zh": "孩子们需要充足的睡眠。",
-          "words": [
-            "Children",
-            "need",
-            "enough",
-            "sleep."
-          ]
-        }
+      keySentences: [
+        { en: "How much water do you drink every day, Tingting?", zh: "婷婷，你每天喝多少水？", point: "how much 对不可数名词提问数量" },
+        { en: "Xiaowen, we eat too much junk food! We must eat less.", zh: "小文，我们吃太多垃圾食品了！我们必须少吃。", point: "too much + 不可数名词；must + 动词原形" },
+        { en: "You should eat healthy food and do some exercise too.", zh: "你应该吃健康食物，也要做些运动。", point: "should + 动词原形提建议" }
       ],
-      "phrases": [
-        {
-          "en": "stay healthy / keep healthy",
-          "zh": "保持健康",
-          "highlight": "stay",
-          "example": "Exercise helps us stay healthy."
-        },
-        {
-          "en": "do exercise",
-          "zh": "做运动；锻炼",
-          "highlight": "exercise",
-          "example": "We should do exercise every day."
-        },
-        {
-          "en": "eat too much junk food",
-          "zh": "吃太多垃圾食品",
-          "highlight": "too much",
-          "example": "Don't eat too much junk food."
-        },
-        {
-          "en": "get enough sleep",
-          "zh": "获得充足睡眠",
-          "highlight": "enough",
-          "example": "Children should get enough sleep."
-        },
-        {
-          "en": "brush one's teeth twice a day",
-          "zh": "每天刷两次牙",
-          "highlight": "teeth",
-          "example": "Brush your teeth twice a day."
-        }
+      dialogue: [
+        { speaker: "Tingting", avatar: "👧", en: "Look at this poster, Xiaowen. It's about healthy habits.", zh: "小文，看这张海报。它是关于健康习惯的。" },
+        { speaker: "Xiaowen", avatar: "👧", en: "Cool. Let's see. How much water do you drink every day, Tingting?", zh: "酷！让我看看。婷婷，你每天喝多少水？" },
+        { speaker: "Tingting", avatar: "👧", en: "I drink very little water. I need to drink more.", zh: "我喝水很少。我需要多喝点。" },
+        { speaker: "Xiaowen", avatar: "👧", en: "Me too.", zh: "我也是。" },
+        { speaker: "Tingting", avatar: "👧", en: "Xiaowen, we eat too much junk food! We must eat less.", zh: "小文，我们吃太多垃圾食品了！我们必须少吃。" },
+        { speaker: "Xiaowen", avatar: "👧", en: "That's hard! But we can try.", zh: "那好难啊！但我们可以试试。" },
+        { speaker: "Tingting", avatar: "👧", en: "Let's go to the park. We're going for a run!", zh: "我们去公园吧。我们要去跑步！" },
+        { speaker: "Xiaowen", avatar: "👧", en: "I'm tired! I'm going home for dinner. I'm going to eat some tomatoes and carrots with rice.", zh: "我累啦！我要回家吃晚饭，我要吃西红柿胡萝卜配米饭。" }
       ],
-      "keySentences": [
-        {
-          "en": "To stay healthy, we should eat more vegetables and fruit.",
-          "zh": "为了保持健康，我们应该多吃蔬菜和水果。",
-          "point": "To + 动词原形 表示目的“为了……”"
-        },
-        {
-          "en": "We shouldn't eat too much junk food or drink too much cola.",
-          "zh": "我们不应该吃太多垃圾食品或喝太多可乐。",
-          "point": "shouldn't + 动词原形"
-        },
-        {
-          "en": "Less screen time is good for our eyes.",
-          "zh": "减少看屏幕时间对我们的眼睛有好处。",
-          "point": "be good for = 对……有好处"
-        }
+      sentences: [
+        { en: "We eat too much junk food!", zh: "我们吃太多垃圾食品了！", words: ["We", "eat", "too", "much", "junk", "food!"] },
+        { en: "That's hard! But we can try.", zh: "那好难！但我们可以试试。", words: ["That's", "hard!", "But", "we", "can", "try."] },
+        { en: "I'm going to eat some healthy food too.", zh: "我也要吃一些健康的食物。", words: ["I'm", "going", "to", "eat", "some", "healthy", "food", "too."] }
       ],
-      "reading": {
-        "title": "📖 Leo's Healthy Checklist",
-        "text": "Leo wants to be strong and healthy. Every morning, he drinks a glass of warm water and eats an egg with some fruit. After school, he plays basketball for 40 minutes. He never eats junk food before dinner. At 9:30 p.m., he brushes his teeth and goes to bed early to get enough sleep.",
-        "zh": "利奥想要变得强壮又健康。每天早上，他喝一杯温水，吃一个鸡蛋和一些水果。放学后，他打 40 分钟篮球。晚饭前他从不吃垃圾食品。晚上 9:30，他刷牙并早睡以保证充足的睡眠。",
-        "questions": [
-          {
-            "q": "How long does Leo play basketball after school?",
-            "options": [
-              "10 minutes",
-              "40 minutes",
-              "2 hours"
-            ],
-            "answer": 1
-          },
-          {
-            "q": "Does Leo eat junk food before dinner?",
-            "options": [
-              "Yes, every day",
-              "Sometimes",
-              "No, never"
-            ],
-            "answer": 2
-          }
+      reading: {
+        title: "📖 Extend 课文：Jim and Matt",
+        text: "Jim and Matt live in a small hole in the wall. Jim eats healthy food and does some exercise every day. He is strong and healthy. Matt always eats too much. He likes cheese and chocolate. He never does any exercise. He is fat and not healthy. Jim tells him, 'Don't eat too much junk food. You should eat healthy food and do some exercise too.' Matt says, 'Thank you. But I love junk food.' Matt eats more and more and still does not listen.",
+        zh: "吉姆和马特住在墙上的一个小洞里。吉姆每天吃健康食物并做运动，他强壮又健康。马特总是吃太多，他喜欢奶酪和巧克力，从不做运动，又胖又不健康。吉姆劝他说：“别吃太多垃圾食品了，你应该吃健康食物并多运动。”马特说：“谢谢你，但我太爱垃圾食品了。”马特越吃越多，还是不听劝。",
+        questions: [
+          { q: "Why is Jim strong and healthy?", options: ["He eats cheese every day", "He eats healthy food and does exercise every day", "He sleeps all day"], answer: 1 },
+          { q: "Does Matt listen to Jim and start doing exercise?", options: ["Yes, immediately", "No, he still does not do any exercise", "He runs in the park"], answer: 1 }
         ]
       }
     },
+
+    // ==================== Unit 3 ====================
     {
-      "id": "sz26_u3",
-      "number": "Unit 3",
-      "title": "Places and directions",
-      "zhTitle": "地点与方向",
-      "emoji": "🧭",
-      "patternId": "compass",
-      "color": "#3B82F6",
-      "colorLight": "#EFF6FF",
-      "focusPatterns": [
-        {
-          "pre": "Where is the museum? → It's",
-          "key": "in the north / south / east / west",
-          "post": "of the city."
-        },
-        {
-          "pre": "How do I get there? →",
-          "key": "Go straight and turn left",
-          "post": ". You can go on foot."
-        }
+      id: "sz26_u3",
+      number: "Unit 3",
+      title: "Countries around the world",
+      zhTitle: "世界各地与首都城市",
+      emoji: "🧭",
+      patternId: "compass",
+      color: "#4D96FF",
+      colorLight: "#EEF5FF",
+      focusPatterns: [
+        { pre: "China is in the", key: "east of Asia", post: ". Beijing is the capital of China." },
+        { pre: "Most tourists like", key: "visiting museums, palaces and parks", post: "." }
       ],
-      "trap": {
-        "wrong": "I go to the museum by foot.",
-        "right": "I go to the museum on foot.",
-        "why": "坐车用 by（by bus / by metro），但“步行”永远用 on foot！"
+      trap: {
+        wrong: "I go to the museum by foot.",
+        right: "I go to the museum on foot.",
+        why: "步行是 on foot，不是 by foot！另外方位表达要加 the：in the east/west/north/south of。"
       },
-      "project": "🧩 Project：画一张「我家周边的方向小地图」，标出 N/S/E/W 四个方向和 3 个地点！",
-      "words": [
-        {
-          "word": "north",
-          "highlight": "or",
-          "chunks": "n · or · th",
-          "ipa": "/nɔːθ/",
-          "pos": "n.",
-          "zh": "北；北方",
-          "emoji": "⬆️",
-          "keyWord": true,
-          "formula": "🧭 地图口诀：上北(North) 下南(South)",
-          "example": "Beijing is in the north of China.",
-          "exampleZh": "北京在中国的北方。",
-          "tip": "in the north of = 在……的北部。"
-        },
-        {
-          "word": "south",
-          "highlight": "ou",
-          "chunks": "s · ou · th",
-          "ipa": "/saʊθ/",
-          "pos": "n.",
-          "zh": "南；南方",
-          "emoji": "⬇️",
-          "keyWord": true,
-          "formula": "🌴 深圳在中国南方 → in the south of China!",
-          "example": "Shenzhen is in the south of China.",
-          "exampleZh": "深圳在中国的南方。",
-          "tip": "ou 发 /aʊ/，家乡深圳就在 south！"
-        },
-        {
-          "word": "east",
-          "highlight": "ea",
-          "chunks": "ea · st",
-          "ipa": "/iːst/",
-          "pos": "n.",
-          "zh": "东；东方",
-          "emoji": "➡️",
-          "keyWord": true,
-          "formula": "🌅 太阳从东方(East)升起，ea 发 /iː/",
-          "example": "Shanghai is in the east of China.",
-          "exampleZh": "上海在中国的东方。",
-          "tip": "左西(West) 右东(East)。"
-        },
-        {
-          "word": "west",
-          "highlight": "e",
-          "chunks": "w · e · st",
-          "ipa": "/west/",
-          "pos": "n.",
-          "zh": "西；西方",
-          "emoji": "⬅️",
-          "keyWord": true,
-          "formula": "🌇 太阳从西方(West)落下",
-          "example": "The sun goes down in the west.",
-          "exampleZh": "太阳在西边落下。",
-          "tip": "东南西北合起来首字母 N-E-W-S 正好是 news（新闻，来自四面八方）！"
-        },
-        {
-          "word": "museum",
-          "highlight": "eu",
-          "chunks": "mu · se · um",
-          "ipa": "/mjuːˈziːəm/",
-          "pos": "n.",
-          "zh": "博物馆",
-          "emoji": "🏛️",
-          "keyWord": true,
-          "formula": "🏛️ mu + se + um 三节拼读，记住 eu！",
-          "example": "Let's visit the Shenzhen Museum today.",
-          "exampleZh": "我们今天去参观深圳博物馆吧。",
-          "tip": "最容易拼错中间的 seum，多看两眼！"
-        },
-        {
-          "word": "on foot",
-          "highlight": "on",
-          "chunks": "on · foot",
-          "ipa": "/ɒn fʊt/",
-          "pos": "phr.",
-          "zh": "步行",
-          "emoji": "👟",
-          "keyWord": true,
-          "formula": "👟 双脚踩在地上(on) → on foot！",
-          "example": "The library is near, so we go on foot.",
-          "exampleZh": "图书馆很近，所以我们步行去。",
-          "tip": "必考介词：永远是 on foot，不能说 by foot！"
-        },
-        {
-          "word": "direction",
-          "highlight": "tion",
-          "chunks": "di · rec · tion",
-          "ipa": "/dəˈrekʃn/",
-          "pos": "n.",
-          "zh": "方向",
-          "emoji": "🧭",
-          "keyWord": true,
-          "formula": "🧭 direct(指路) + ion = direction(方向)",
-          "example": "A compass shows us directions.",
-          "exampleZh": "指南针为我们指明方向。",
-          "tip": "tion 发 /ʃn/。"
-        },
-        {
-          "word": "go straight",
-          "highlight": "aigh",
-          "chunks": "go · str · aigh · t",
-          "ipa": "/ɡəʊ streɪt/",
-          "pos": "phr.",
-          "zh": "直走",
-          "emoji": "⬆️",
-          "keyWord": true,
-          "formula": "⬆️ aigh 发 /eɪ/，笔直向前走！",
-          "example": "Go straight along this street.",
-          "exampleZh": "沿着这条街一直往前走。",
-          "tip": "问路指路三大金句之一！"
-        },
-        {
-          "word": "turn left",
-          "highlight": "ur",
-          "chunks": "turn · left",
-          "ipa": "/tɜːn left/",
-          "pos": "phr.",
-          "zh": "向左转",
-          "emoji": "↩️",
-          "keyWord": false,
-          "formula": "↩️ turn(转弯) + left(左)",
-          "example": "Turn left at the science museum.",
-          "exampleZh": "在科技馆向左转。",
-          "tip": "反义短语：turn right（向右转）。"
-        },
-        {
-          "word": "turn right",
-          "highlight": "igh",
-          "chunks": "turn · right",
-          "ipa": "/tɜːn raɪt/",
-          "pos": "phr.",
-          "zh": "向右转",
-          "emoji": "↪️",
-          "keyWord": false,
-          "formula": "↪️ igh 发 /aɪ/，像 light、night",
-          "example": "Turn right and you can see the park.",
-          "exampleZh": "向右转你就能看到公园。",
-          "tip": "on your right = 在你的右手边。"
-        },
-        {
-          "word": "opposite",
-          "highlight": "pp",
-          "chunks": "op · po · site",
-          "ipa": "/ˈɒpəzɪt/",
-          "pos": "prep.",
-          "zh": "在……对面",
-          "emoji": "↔️",
-          "keyWord": false,
-          "formula": "👀 双写 p！面对面就是 opposite",
-          "example": "The toy shop is opposite the library.",
-          "exampleZh": "玩具店在图书馆对面。",
-          "tip": "描述位置的高分介词！"
-        }
+      project: "🧩 课本写作：模仿 Adam 的邮件，用 Location / Capital / Places / Food 介绍你的城市！",
+      words: [
+        { word: "north", highlight: "th", chunks: "n · or · th", ipa: "/nɔːθ/", pos: "n.", zh: "北方", emoji: "⬆️", keyWord: true, formula: "⬆️ in the north of = 在……北部", example: "Beijing is in the north of China.", exampleZh: "北京在中国的北部。", tip: "or 发 /ɔː/，th 咬舌。" },
+        { word: "south", highlight: "ou", chunks: "s · ou · th", ipa: "/saʊθ/", pos: "n.", zh: "南方", emoji: "⬇️", keyWord: true, formula: "⬇️ in the south of = 在……南部", example: "Shenzhen is in the south of China.", exampleZh: "深圳在中国的南部。", tip: "ou 发 /aʊ/。" },
+        { word: "east", highlight: "ea", chunks: "ea · st", ipa: "/iːst/", pos: "n.", zh: "东方", emoji: "➡️", keyWord: true, formula: "➡️ in the east of Asia = 在亚洲东部", example: "China is in the east of Asia.", exampleZh: "中国位于亚洲东部。", tip: "ea 发长音 /iː/。" },
+        { word: "west", highlight: "e", chunks: "w · e · st", ipa: "/west/", pos: "n.", zh: "西方", emoji: "⬅️", keyWord: true, formula: "⬅️ in the west of Canada = 在加拿大西部", example: "I live in Vancouver. It's in the west of Canada.", exampleZh: "我住在温哥华，它在加拿大西部。", tip: "east 与 west 互为反义词。" },
+        { word: "capital", highlight: "al", chunks: "ca · pi · tal", ipa: "/ˈkæpɪtl/", pos: "n.", zh: "首都", emoji: "🏛️", keyWord: true, formula: "🏛️ the capital of China = 中国的首都", example: "Beijing is the capital of China.", exampleZh: "北京是中国的首都。", tip: "注意是 -al，不是 -el。" },
+        { word: "museum", highlight: "eu", chunks: "mu · se · um", ipa: "/mjuːˈziːəm/", pos: "n.", zh: "博物馆", emoji: "🏺", keyWord: true, formula: "🏺 visit museums = 参观博物馆", example: "You can find museums, palaces and parks there.", exampleZh: "在那里你能找到博物馆、宫殿和公园。", tip: "三音节 mu-se-um。" },
+        { word: "palace", highlight: "ce", chunks: "pa · lace", ipa: "/ˈpæləs/", pos: "n.", zh: "王宫；宫殿", emoji: "🏰", keyWord: true, formula: "🏰 the Palace Museum = 故宫博物院", example: "Most tourists like visiting palaces.", exampleZh: "大多数游客喜欢参观宫殿。", tip: "注意不要和 place（地方）搞混！" },
+        { word: "tourist", highlight: "our", chunks: "tour · ist", ipa: "/ˈtʊərɪst/", pos: "n.", zh: "游客", emoji: "📸", keyWord: true, formula: "📸 tour(旅行) + ist(人) = 游客", example: "Most tourists like visiting the Great Wall.", exampleZh: "大多数游客喜欢参观长城。", tip: "ist 后缀常表示人。" },
+        { word: "visit", highlight: "si", chunks: "vi · sit", ipa: "/ˈvɪzɪt/", pos: "v.", zh: "参观；拜访", emoji: "🚶", keyWord: true, formula: "🚶 like visiting = 喜欢参观", example: "They like visiting the Great Wall too.", exampleZh: "他们也喜欢参观长城。", tip: "中间字母 s 发 /z/。" },
+        { word: "northwest", highlight: "west", chunks: "north · west", ipa: "/ˌnɔːθˈwest/", pos: "n.", zh: "西北", emoji: "↖️", keyWord: true, formula: "↖️ north + west = 西北（英语先南北后东西！）", example: "Xi'an is in the northwest of China.", exampleZh: "西安在中国的西北部。", tip: "中文说“西北”，英文先说 north 再说 west！" },
+        { word: "across", highlight: "ss", chunks: "a · cross", ipa: "/əˈkrɒs/", pos: "prep.", zh: "穿过", emoji: "🌉", keyWord: true, formula: "🌉 walk across the bridge = 走过桥", example: "Walk across the street carefully.", exampleZh: "小心穿过街道。", tip: "注意双写 s。" },
+        { word: "fish and chips", highlight: "ch", chunks: "fish · and · chips", ipa: "/ˌfɪʃ ən ˈtʃɪps/", pos: "n.", zh: "炸鱼薯条", emoji: "🍟", keyWord: true, formula: "🍟 英国传统美食：炸鱼薯条", example: "Fish and chips is very popular in the UK.", exampleZh: "炸鱼薯条在英国非常受欢迎。", tip: "chips 用复数。" },
+        { word: "popular", highlight: "ar", chunks: "po · pu · lar", ipa: "/ˈpɒpjələ(r)/", pos: "adj.", zh: "流行的；受欢迎的", emoji: "⭐", keyWord: true, formula: "⭐ be popular in = 在……很受欢迎", example: "Beijing roast duck is very popular.", exampleZh: "北京烤鸭非常受欢迎。", tip: "结尾是 -lar。" },
+        { word: "wine", highlight: "i_e", chunks: "w · i · ne", ipa: "/waɪn/", pos: "n.", zh: "葡萄酒", emoji: "🍇", keyWord: false, formula: "🍇 France is famous for wine", example: "France is famous for its delicious wine.", exampleZh: "法国以美味的葡萄酒闻名。", tip: "i_e 发 /aɪ/。" },
+        { word: "on foot", highlight: "oo", chunks: "on · foot", ipa: "/ɒn fʊt/", pos: "phr.", zh: "步行", emoji: "👟", keyWord: true, formula: "👟 步行固定用 on foot！", example: "We explore the old town on foot.", exampleZh: "我们步行探索古镇。", tip: "绝不能说 by foot！" }
       ],
-      "dialogue": [
-        {
-          "speaker": "Visitor",
-          "avatar": "🧳",
-          "en": "Excuse me. Where is the Shenzhen Museum?",
-          "zh": "打扰一下，深圳博物馆在哪里？"
-        },
-        {
-          "speaker": "Kitty",
-          "avatar": "👧",
-          "en": "It's in the east of the square. It's not far from here!",
-          "zh": "它在广场的东边，离这里不远！"
-        },
-        {
-          "speaker": "Visitor",
-          "avatar": "🧳",
-          "en": "Can I get there on foot?",
-          "zh": "我可以步行去那里吗？"
-        },
-        {
-          "speaker": "Kitty",
-          "avatar": "👧",
-          "en": "Yes! Go straight for five minutes and turn left. It's opposite the park!",
-          "zh": "可以！直走五分钟然后左转，就在公园对面！"
-        }
+      phrases: [
+        { en: "in the east of Asia", zh: "在亚洲东部", highlight: "east of", example: "China is in the east of Asia." },
+        { en: "the capital of China", zh: "中国的首都", highlight: "capital", example: "Beijing is the capital of China." },
+        { en: "the Great Wall", zh: "长城", highlight: "Great Wall", example: "Most tourists like visiting the Great Wall." },
+        { en: "Beijing roast duck", zh: "北京烤鸭", highlight: "roast duck", example: "People in Beijing love eating Beijing roast duck." },
+        { en: "in the west of Canada", zh: "在加拿大西部", highlight: "west of", example: "Vancouver is in the west of Canada." },
+        { en: "go skiing / on foot", zh: "去滑雪 / 步行", highlight: "on foot", example: "We often go skiing in winter." }
       ],
-      "sentences": [
-        {
-          "en": "Shenzhen is in the south of China.",
-          "zh": "深圳在中国的南方。",
-          "words": [
-            "Shenzhen",
-            "is",
-            "in",
-            "the",
-            "south",
-            "of",
-            "China."
-          ]
-        },
-        {
-          "en": "We can go to the museum on foot.",
-          "zh": "我们可以步行去博物馆。",
-          "words": [
-            "We",
-            "can",
-            "go",
-            "to",
-            "the",
-            "museum",
-            "on",
-            "foot."
-          ]
-        },
-        {
-          "en": "Go straight and turn left.",
-          "zh": "直走然后向左转。",
-          "words": [
-            "Go",
-            "straight",
-            "and",
-            "turn",
-            "left."
-          ]
-        },
-        {
-          "en": "The park is opposite the library.",
-          "zh": "公园在图书馆对面。",
-          "words": [
-            "The",
-            "park",
-            "is",
-            "opposite",
-            "the",
-            "library."
-          ]
-        }
+      keySentences: [
+        { en: "China is in the east of Asia. Beijing is the capital of China.", zh: "中国在亚洲东部。北京是中国的首都。", point: "方位 + 首都核心介绍句型" },
+        { en: "You can find museums, palaces and parks there.", zh: "在那里你能找到博物馆、宫殿和公园。", point: "places 景点列举" },
+        { en: "I live in Vancouver. It's in the west of Canada. We often go skiing there in winter.", zh: "我住在温哥华，它在加拿大西部。冬天我们常去那儿滑雪。", point: "城市生活邮件模板" }
       ],
-      "phrases": [
-        {
-          "en": "in the north / south / east / west of",
-          "zh": "在……的北/南/东/西部",
-          "highlight": "in the ... of",
-          "example": "Shenzhen is in the south of China."
-        },
-        {
-          "en": "on foot",
-          "zh": "步行",
-          "highlight": "on foot",
-          "example": "I go to the library on foot."
-        },
-        {
-          "en": "go straight along...",
-          "zh": "沿着……直走",
-          "highlight": "straight",
-          "example": "Go straight along Shennan Road."
-        },
-        {
-          "en": "turn left / turn right",
-          "zh": "向左转 / 向右转",
-          "highlight": "turn",
-          "example": "Turn right at the museum."
-        },
-        {
-          "en": "opposite the park",
-          "zh": "在公园对面",
-          "highlight": "opposite",
-          "example": "The bookshop is opposite the park."
-        }
+      dialogue: [
+        { speaker: "Guide", avatar: "🧭", en: "China is in the east of Asia. Beijing is the capital of China.", zh: "中国位于亚洲东部。北京是中国的首都。" },
+        { speaker: "Tourist", avatar: "📸", en: "What can we find in Beijing?", zh: "在北京我们能看到什么？" },
+        { speaker: "Guide", avatar: "🧭", en: "You can find museums, palaces and parks there. Most tourists like visiting the Great Wall too.", zh: "你能找到博物馆、宫殿和公园。大多数游客也喜欢去长城。" },
+        { speaker: "Adam", avatar: "👦", en: "Hello! My name is Adam and I'm from Canada. I live in Vancouver.", zh: "你好！我叫亚当，来自加拿大。我住在温哥华。" },
+        { speaker: "Adam", avatar: "👦", en: "There are mountains near here. We often go skiing there in winter. My favourite food is pancakes.", zh: "这附近有山，我们冬天常去滑雪。我最喜欢的食物是煎饼。" }
       ],
-      "keySentences": [
-        {
-          "en": "Excuse me, how can I get to the science museum?",
-          "zh": "打扰一下，我怎么去科技馆？",
-          "point": "礼貌问路万能句型"
-        },
-        {
-          "en": "Go straight for five minutes, then turn left at the crossing.",
-          "zh": "直走五分钟，然后在十字路口左转。",
-          "point": "祈使句指路"
-        },
-        {
-          "en": "Shenzhen is a modern city in the south of China.",
-          "zh": "深圳是中国南方一座现代化的城市。",
-          "point": "方位介词短语"
-        }
+      sentences: [
+        { en: "Beijing is the capital of China.", zh: "北京是中国的首都。", words: ["Beijing", "is", "the", "capital", "of", "China."] },
+        { en: "China is in the east of Asia.", zh: "中国在亚洲东部。", words: ["China", "is", "in", "the", "east", "of", "Asia."] },
+        { en: "Most tourists like visiting these places.", zh: "大多数游客喜欢参观这些地方。", words: ["Most", "tourists", "like", "visiting", "these", "places."] }
       ],
-      "reading": {
-        "title": "📖 Finding the Toy & Bead Shop",
-        "text": "Mia wants to buy new Perler beads. She checks the map on her phone. The toy shop is in the east of her neighbourhood, opposite the city library. It is quite near, so Mia and her mum go there on foot. They walk straight along Green Street, turn right at the flower shop, and see the bright shop sign!",
-        "zh": "米娅想买新拼豆。她查了手机上的地图。玩具店在她社区的东边，就在市图书馆对面。离得很近，所以米娅和妈妈步行去。她们沿着绿街直走，在花店右转，就看到了明亮的店铺招牌！",
-        "questions": [
-          {
-            "q": "Where is the toy shop?",
-            "options": [
-              "Opposite the city library",
-              "In the north of the city",
-              "Far from Mia's home"
-            ],
-            "answer": 0
-          },
-          {
-            "q": "How do Mia and her mum go there?",
-            "options": [
-              "By bus",
-              "By underground",
-              "On foot"
-            ],
-            "answer": 2
-          }
+      reading: {
+        title: "📖 Explore & Email：Countries around the world & Life in Vancouver",
+        text: "China is in the east of Asia. Beijing is the capital of China. You can find museums, palaces and parks there. Most tourists like visiting the Great Wall too, and people in Beijing love eating Beijing roast duck. Across the ocean, Adam lives in Vancouver in the west of Canada. There are mountains near his home, so his family often go skiing in winter. Adam is 11 years old, likes hockey, and his favourite food is pancakes.",
+        zh: "中国在亚洲东部，北京是中国的首都。那里有博物馆、宫殿和公园，大多数游客也喜欢去长城，北京人爱吃北京烤鸭。大洋彼岸，亚当住在加拿大西部的温哥华。他家附近有山，所以他们冬天常去滑雪。亚当 11 岁，喜欢冰球，最爱的食物是煎饼。",
+        questions: [
+          { q: "Where is Vancouver?", options: ["In the east of Asia", "In the west of Canada", "In the north of China"], answer: 1 },
+          { q: "What is Adam's favourite food?", options: ["Beijing roast duck", "Fish and chips", "Pancakes"], answer: 2 }
         ]
       }
     },
+
+    // ==================== Unit 4 ====================
     {
-      "id": "sz26_u4",
-      "number": "Unit 4",
-      "title": "Travel in China",
-      "zhTitle": "中国旅行",
-      "emoji": "🚄",
-      "patternId": "train",
-      "color": "#F59E0B",
-      "colorLight": "#FEF3C7",
-      "focusPatterns": [
-        {
-          "pre": "How will you go to Guilin? → We will go by",
-          "key": "high-speed train",
-          "post": "."
-        },
-        {
-          "pre": "What can you see there? → We can see",
-          "key": "waterfalls and caves",
-          "post": "."
-        }
+      id: "sz26_u4",
+      number: "Unit 4",
+      title: "A holiday plan",
+      zhTitle: "假期旅行与名山探索",
+      emoji: "🚄",
+      patternId: "train",
+      color: "#F59E0B",
+      colorLight: "#FFFBEB",
+      focusPatterns: [
+        { pre: "Where shall we go? / How will we get there? → We'll", key: "take the high-speed train", post: "." },
+        { pre: "Yan'an is famous for", key: "deep-fried cakes", post: ". It sounds great. I can't wait to go!" }
       ],
-      "trap": {
-        "wrong": "I will goes to Beijing by train.",
-        "right": "I will go to Beijing by train.",
-        "why": "一般将来时 will 后面永远接动词原形，不管主语是谁都不加 s！"
+      trap: {
+        wrong: "We'll going to Yan'an by high-speed train.",
+        right: "We'll go to Yan'an by high-speed train.",
+        why: "will（缩写 'll）和 shall 都是情态动词，后面必须接动词原形（go / take / stay / visit）！"
       },
-      "project": "🧩 Project：设计一张「中国旅行明信片」——选一个你想去的中国城市，写出交通方式和必看景点！",
-      "words": [
-        {
-          "word": "high-speed train",
-          "highlight": "igh",
-          "chunks": "high · speed · train",
-          "ipa": "/ˌhaɪ spiːd ˈtreɪn/",
-          "pos": "phr.",
-          "zh": "高铁",
-          "emoji": "🚄",
-          "keyWord": true,
-          "formula": "⚡ high(高) + speed(速度) + 🚆 train(火车) = 高铁！",
-          "example": "We go to Guilin by high-speed train.",
-          "exampleZh": "我们坐高铁去桂林。",
-          "tip": "注意 high-speed 中间有个连字符！"
-        },
-        {
-          "word": "waterfall",
-          "highlight": "fall",
-          "chunks": "wa · ter · fall",
-          "ipa": "/ˈwɔːtəfɔːl/",
-          "pos": "n.",
-          "zh": "瀑布",
-          "emoji": "🏞️",
-          "keyWord": true,
-          "formula": "💧 water(水) + ⬇️ fall(落下) = 瀑布！",
-          "example": "Huangguoshu Waterfall is very famous.",
-          "exampleZh": "黄果树瀑布非常著名。",
-          "tip": "合成词超好记：水从高处落下来就是瀑布！"
-        },
-        {
-          "word": "cave",
-          "highlight": "a_e",
-          "chunks": "c · a · ve",
-          "ipa": "/keɪv/",
-          "pos": "n.",
-          "zh": "洞穴；溶洞",
-          "emoji": "🕳️",
-          "keyWord": true,
-          "formula": "🕳️ a_e 组合发 /eɪ/，像 cake、lake",
-          "example": "There are colourful rocks in the cave.",
-          "exampleZh": "溶洞里有五彩斑斓的石头。",
-          "tip": "桂林芦笛岩就是著名的 cave！"
-        },
-        {
-          "word": "travel",
-          "highlight": "tr",
-          "chunks": "tra · vel",
-          "ipa": "/ˈtrævl/",
-          "pos": "v./n.",
-          "zh": "旅行",
-          "emoji": "🧳",
-          "keyWord": true,
-          "formula": "✈️ travel around China = 环游中国",
-          "example": "I love travelling in China with my family.",
-          "exampleZh": "我喜欢和家人一起在中国旅行。",
-          "tip": "英式加 -ing 常双写 l：travelling。"
-        },
-        {
-          "word": "famous",
-          "highlight": "ous",
-          "chunks": "fa · mous",
-          "ipa": "/ˈfeɪməs/",
-          "pos": "adj.",
-          "zh": "著名的；出名的",
-          "emoji": "🏆",
-          "keyWord": true,
-          "formula": "🏆 be famous for = 因……而著名",
-          "example": "Hangzhou is famous for West Lake.",
-          "exampleZh": "杭州因西湖而著名。",
-          "tip": "ous 结尾常是形容词！"
-        },
-        {
-          "word": "mountain",
-          "highlight": "ou",
-          "chunks": "moun · tain",
-          "ipa": "/ˈmaʊntən/",
-          "pos": "n.",
-          "zh": "高山",
-          "emoji": "⛰️",
-          "keyWord": true,
-          "formula": "⛰️ moun + tain，ou 发 /aʊ/",
-          "example": "We will climb the high mountain.",
-          "exampleZh": "我们要去爬这座高山。",
-          "tip": "climb mountains = 爬山。"
-        },
-        {
-          "word": "capital",
-          "highlight": "cap",
-          "chunks": "ca · pi · tal",
-          "ipa": "/ˈkæpɪtl/",
-          "pos": "n.",
-          "zh": "首都",
-          "emoji": "🏯",
-          "keyWord": true,
-          "formula": "🏯 Beijing is the capital of China!",
-          "example": "Beijing is the capital of China.",
-          "exampleZh": "北京是中国的首都。",
-          "tip": "the capital of + 国家 = ……的首都。"
-        },
-        {
-          "word": "island",
-          "highlight": "s",
-          "chunks": "is · land",
-          "ipa": "/ˈaɪlənd/",
-          "pos": "n.",
-          "zh": "岛屿",
-          "emoji": "🏝️",
-          "keyWord": true,
-          "formula": "🏝️ 陷阱警告：字母 s 不发音！读 /ˈaɪlənd/",
-          "example": "Hainan is a beautiful island in the south.",
-          "exampleZh": "海南是南方一座美丽的岛屿。",
-          "tip": "必考发音陷阱：s 静音，但拼写绝不能漏掉 s！"
-        },
-        {
-          "word": "holiday",
-          "highlight": "day",
-          "chunks": "ho · li · day",
-          "ipa": "/ˈhɒlədeɪ/",
-          "pos": "n.",
-          "zh": "假期",
-          "emoji": "🌴",
-          "keyWord": false,
-          "formula": "🌴 on holiday = 正在度假",
-          "example": "Where will you go for the holiday?",
-          "exampleZh": "假期你打算去哪里？",
-          "tip": "summer holiday（暑假）/ winter holiday（寒假）。"
-        },
-        {
-          "word": "wonderful",
-          "highlight": "ful",
-          "chunks": "won · der · ful",
-          "ipa": "/ˈwʌndəfl/",
-          "pos": "adj.",
-          "zh": "极好的；精彩的",
-          "emoji": "✨",
-          "keyWord": false,
-          "formula": "✨ wonder(奇迹) + ful(充满) = 精彩的",
-          "example": "We had a wonderful trip in Sichuan!",
-          "exampleZh": "我们在四川度过了一次精彩的旅行！",
-          "tip": "作文结尾万能夸赞词！"
-        }
+      project: "🧩 课本任务：用 Where / How / What / Where to stay 写出你的全家假期旅行计划！",
+      words: [
+        { word: "mountain", highlight: "ou", chunks: "moun · tain", ipa: "/ˈmaʊntən/", pos: "n.", zh: "山", emoji: "⛰️", keyWord: true, formula: "⛰️ Mount Taishan / Mount Qomolangma", example: "Mountains are tall and beautiful.", exampleZh: "山脉高大又美丽。", tip: "结尾是 -tain。" },
+        { word: "cave", highlight: "a_e", chunks: "c · a · ve", ipa: "/keɪv/", pos: "n.", zh: "洞穴", emoji: "🕳️", keyWord: true, formula: "🕳️ caves and waterfalls = 洞穴和瀑布", example: "Visitors can see caves and waterfalls.", exampleZh: "游客可以看到洞穴和瀑布。", tip: "a_e 发 /eɪ/。" },
+        { word: "waterfall", highlight: "fall", chunks: "wa · ter · fall", ipa: "/ˈwɔːtəfɔːl/", pos: "n.", zh: "瀑布", emoji: "💦", keyWord: true, formula: "💦 water(水) + fall(落下) = 瀑布", example: "We'll take a bus to visit the Hukou Waterfall.", exampleZh: "我们将坐公交去参观壶口瀑布。", tip: "合成词非常好记。" },
+        { word: "hotel", highlight: "el", chunks: "ho · tel", ipa: "/həʊˈtel/", pos: "n.", zh: "酒店", emoji: "🏨", keyWord: true, formula: "🏨 stay in a hotel = 住酒店", example: "Where will we stay? In a hotel or a cave house?", exampleZh: "我们住哪儿？住酒店还是窑洞？", tip: "重音在第二个音节。" },
+        { word: "holiday", highlight: "day", chunks: "ho · li · day", ipa: "/ˈhɒlədeɪ/", pos: "n.", zh: "假期", emoji: "🏖️", keyWord: true, formula: "🏖️ school holiday = 学校假期", example: "It'll be the school holiday soon!", exampleZh: "很快就要放假啦！", tip: "记住中间是 i。" },
+        { word: "will", highlight: "ll", chunks: "w · i · ll", ipa: "/wɪl/", pos: "modal", zh: "将；将要", emoji: "🔮", keyWord: true, formula: "🔮 一般将来时：will + 动词原形（缩写 'll）", example: "How will we get there? We'll take the high-speed train.", exampleZh: "我们怎么去那儿？我们坐高铁去。", tip: "否定形式是 won't。" },
+        { word: "soon", highlight: "oo", chunks: "s · oo · n", ipa: "/suːn/", pos: "adv.", zh: "很快；马上", emoji: "⏩", keyWord: true, formula: "⏩ soon = 很快（常配一般将来时）", example: "It'll be the school holiday soon!", exampleZh: "学校假期很快就要到了！", tip: "oo 发长音 /uː/。" },
+        { word: "shall", highlight: "sh", chunks: "sh · all", ipa: "/ʃæl/", pos: "modal", zh: "（表示将来的可能性）将", emoji: "🤝", keyWord: true, formula: "🤝 Where shall we go? = 我们去哪儿呢？", example: "Where shall we go for our holiday?", exampleZh: "我们假期去哪儿呢？", tip: "常与 I / we 连用表征求建议。" },
+        { word: "high-speed train", highlight: "ee", chunks: "high · speed · train", ipa: "/ˌhaɪ spiːd treɪn/", pos: "n.", zh: "高铁", emoji: "🚄", keyWord: true, formula: "🚄 take the high-speed train = 坐高铁", example: "We'll take the high-speed train to Yan'an.", exampleZh: "我们将坐高铁去延安。", tip: "注意中间连字符 high-speed。" },
+        { word: "explore", highlight: "ore", chunks: "ex · plore", ipa: "/ɪkˈsplɔː(r)/", pos: "v.", zh: "探索", emoji: "🔭", keyWord: true, formula: "🔭 explore = 探索、游览", example: "We can explore Yan'an Revolutionary Memorial Hall.", exampleZh: "我们可以参观延安革命纪念馆。", tip: "ore 发 /ɔː/。" },
+        { word: "pagoda", highlight: "go", chunks: "pa · go · da", ipa: "/pəˈɡəʊdə/", pos: "n.", zh: "塔", emoji: "🏯", keyWord: true, formula: "🏯 the pagoda on Pagoda Hill = 宝塔山上的宝塔", example: "We'll visit the pagoda on Pagoda Hill.", exampleZh: "我们要参观宝塔山上的宝塔。", tip: "三音节 pa-go-da。" },
+        { word: "cave house", highlight: "ou", chunks: "cave · house", ipa: "/keɪv haʊs/", pos: "n.", zh: "窑洞", emoji: "🏜️", keyWord: true, formula: "🏜️ stay in a cave house = 住窑洞", example: "We'll stay in a cave house in Yan'an!", exampleZh: "我们在延安要住窑洞！", tip: "陕北特色民居。" },
+        { word: "famous", highlight: "ous", chunks: "fa · mous", ipa: "/ˈfeɪməs/", pos: "adj.", zh: "著名的", emoji: "🌟", keyWord: true, formula: "🌟 be famous for = 因……而著名", example: "Yan'an is famous for deep-fried cakes.", exampleZh: "延安以油炸糕闻名。", tip: "ous 形容词后缀。" },
+        { word: "deep-fried cake", highlight: "ie", chunks: "deep · fried · cake", ipa: "/ˌdiːp fraɪd keɪk/", pos: "n.", zh: "油炸糕", emoji: "🍩", keyWord: false, formula: "🍩 deep-fried = 油炸的", example: "Yan'an is famous for deep-fried cakes.", exampleZh: "延安以油炸糕闻名。", tip: "fry 变形容词 fried。" },
+        { word: "wonderful", highlight: "ful", chunks: "won · der · ful", ipa: "/ˈwʌndəfl/", pos: "adj.", zh: "令人惊奇的；令人赞叹的", emoji: "✨", keyWord: true, formula: "✨ a wonderful mountain = 令人赞叹的山", example: "Mount Taishan is a wonderful mountain in China.", exampleZh: "泰山是中国一座令人赞叹的名山。", tip: "结尾只有一个 l（-ful）。" },
+        { word: "view", highlight: "iew", chunks: "v · iew", ipa: "/vjuː/", pos: "n.", zh: "景色；风景", emoji: "🌄", keyWord: true, formula: "🌄 enjoy the wonderful view = 欣赏美景", example: "The view from Jade Emperor Peak is wonderful!", exampleZh: "玉皇顶的风景美极了！", tip: "iew 发 /juː/。" },
+        { word: "It sounds great.", highlight: "ou", chunks: "It · sounds · great", ipa: "/ɪt saʊndz ɡreɪt/", pos: "phr.", zh: "听起来很棒。", emoji: "👍", keyWord: false, formula: "👍 sound + 形容词 = 听起来……", example: "It sounds great. I can't wait to go!", exampleZh: "听起来太棒了，我等不及要去啦！", tip: "主语 It 是三单，sound 加 s。" },
+        { word: "I can't wait to go!", highlight: "ai", chunks: "I · can't · wait · to · go", ipa: "/aɪ kɑːnt weɪt tə ɡəʊ/", pos: "phr.", zh: "我等不及要去了！", emoji: "🤩", keyWord: false, formula: "🤩 can't wait to do sth = 迫不及待做某事", example: "It sounds great. I can't wait to go!", exampleZh: "听起来太棒了！我等不及要去了！", tip: "wait 后接 to + 动词原形。" }
       ],
-      "dialogue": [
-        {
-          "speaker": "Peter",
-          "avatar": "👦",
-          "en": "Where will you travel this holiday, Alice?",
-          "zh": "爱丽丝，这个假期你打算去哪里旅行？"
-        },
-        {
-          "speaker": "Alice",
-          "avatar": "👧",
-          "en": "I will go to Guizhou by high-speed train! It's fast and comfortable.",
-          "zh": "我要坐高铁去贵州！又快又舒服。"
-        },
-        {
-          "speaker": "Peter",
-          "avatar": "👦",
-          "en": "Wow! What can you see there?",
-          "zh": "哇！你在那里能看到什么呢？"
-        },
-        {
-          "speaker": "Alice",
-          "avatar": "👧",
-          "en": "We will see a famous waterfall and a wonderful cave!",
-          "zh": "我们会去看著名的瀑布和神奇的溶洞！"
-        }
+      phrases: [
+        { en: "take the high-speed train", zh: "乘坐高铁", highlight: "high-speed", example: "We'll take the high-speed train." },
+        { en: "stay in a cave house", zh: "住在窑洞里", highlight: "cave house", example: "We'll stay in a cave house!" },
+        { en: "be famous for", zh: "因……而著名", highlight: "famous for", example: "Yan'an is famous for deep-fried cakes." },
+        { en: "watch the sunrise", zh: "看日出", highlight: "sunrise", example: "Visitors climb Jade Emperor Peak to watch the sunrise." },
+        { en: "It sounds great. / I can't wait to go!", zh: "听起来很棒。/ 我等不及要去了！", highlight: "wait", example: "It sounds great. I can't wait to go!" }
       ],
-      "sentences": [
-        {
-          "en": "We go there by high-speed train.",
-          "zh": "我们坐高铁去那里。",
-          "words": [
-            "We",
-            "go",
-            "there",
-            "by",
-            "high-speed",
-            "train."
-          ]
-        },
-        {
-          "en": "Beijing is the capital of China.",
-          "zh": "北京是中国的首都。",
-          "words": [
-            "Beijing",
-            "is",
-            "the",
-            "capital",
-            "of",
-            "China."
-          ]
-        },
-        {
-          "en": "There is a famous waterfall.",
-          "zh": "那里有一座著名的瀑布。",
-          "words": [
-            "There",
-            "is",
-            "a",
-            "famous",
-            "waterfall."
-          ]
-        },
-        {
-          "en": "Hainan is a beautiful island.",
-          "zh": "海南是一座美丽的岛屿。",
-          "words": [
-            "Hainan",
-            "is",
-            "a",
-            "beautiful",
-            "island."
-          ]
-        }
+      keySentences: [
+        { en: "It'll be the school holiday soon! Where shall we go?", zh: "很快就要放学校假期啦！我们去哪儿呢？", point: "will / shall 一般将来时" },
+        { en: "How will we get there? We'll take the high-speed train.", zh: "我们怎么去那儿？我们坐高铁去。", point: "How 提问交通方式" },
+        { en: "Mount Qomolangma is in China and Nepal. It is the world's tallest mountain.", zh: "珠穆朗玛峰位于中国和尼泊尔，是世界最高峰。", point: "形容词最高级 the tallest" }
       ],
-      "phrases": [
-        {
-          "en": "by high-speed train",
-          "zh": "乘坐高铁",
-          "highlight": "high-speed",
-          "example": "We travel to Guilin by high-speed train."
-        },
-        {
-          "en": "be famous for",
-          "zh": "因……而著名",
-          "highlight": "famous for",
-          "example": "Guizhou is famous for Huangguoshu Waterfall."
-        },
-        {
-          "en": "the capital of China",
-          "zh": "中国的首都",
-          "highlight": "capital",
-          "example": "Beijing is the capital of China."
-        },
-        {
-          "en": "climb mountains",
-          "zh": "爬山",
-          "highlight": "climb",
-          "example": "We will climb Mount Huang this summer."
-        },
-        {
-          "en": "have a wonderful trip",
-          "zh": "度过一次精彩的旅行",
-          "highlight": "wonderful",
-          "example": "Have a wonderful trip!"
-        }
+      dialogue: [
+        { speaker: "Shasha", avatar: "👧", en: "It'll be the school holiday soon! Where shall we go?", zh: "很快就要放学校假期啦！我们去哪儿呢？" },
+        { speaker: "Dad", avatar: "👨", en: "Let's go to Yan'an.", zh: "我们去延安吧。" },
+        { speaker: "Shasha", avatar: "👧", en: "How will we get there?", zh: "我们怎么去那儿？" },
+        { speaker: "Mum", avatar: "👩", en: "We'll take the high-speed train.", zh: "我们坐高铁去。" },
+        { speaker: "Jinjin", avatar: "👦", en: "I love trains! What will we do there?", zh: "我爱坐火车！我们在那儿做什么？" },
+        { speaker: "Dad", avatar: "👨", en: "We can explore Yan'an Revolutionary Memorial Hall. We'll visit the pagoda on Pagoda Hill and take a bus to visit the Hukou Waterfall.", zh: "我们可以参观延安革命纪念馆、游览宝塔山的宝塔，再坐公交去看壶口瀑布。" },
+        { speaker: "Mum", avatar: "👩", en: "We'll stay in a cave house!", zh: "我们要住窑洞！" },
+        { speaker: "Dad", avatar: "👨", en: "Yan'an is famous for deep-fried cakes.", zh: "延安以油炸糕闻名。" },
+        { speaker: "Shasha", avatar: "👧", en: "It sounds great. I can't wait to go!", zh: "听起来太棒了！我等不及要去啦！" }
       ],
-      "keySentences": [
-        {
-          "en": "How will you travel to Beijing? We will go by high-speed train.",
-          "zh": "你们怎么去北京？我们将坐高铁去。",
-          "point": "will + 动词原形 表达旅行计划"
-        },
-        {
-          "en": "Guilin is famous for its green mountains and amazing caves.",
-          "zh": "桂林以青山和神奇的溶洞而闻名。",
-          "point": "be famous for"
-        },
-        {
-          "en": "Hainan is a sunny island in the south of China.",
-          "zh": "海南是中国南方一座阳光明媚的岛屿。",
-          "point": "island 的 s 不发音"
-        }
+      sentences: [
+        { en: "Where shall we go?", zh: "我们去哪儿呢？", words: ["Where", "shall", "we", "go?"] },
+        { en: "We'll take the high-speed train.", zh: "我们将乘坐高铁。", words: ["We'll", "take", "the", "high-speed", "train."] },
+        { en: "Yan'an is famous for deep-fried cakes.", zh: "延安以油炸糕闻名。", words: ["Yan'an", "is", "famous", "for", "deep-fried", "cakes."] }
       ],
-      "reading": {
-        "title": "📖 A Fast Trip Across China",
-        "text": "During the holiday, Eric travels with his family from Shenzhen to Guilin by high-speed train. The train is super fast and quiet! In Guilin, they see tall green mountains, a clear river and a colourful cave. Eric takes many photos and buys a postcard for his best friend.",
-        "zh": "假期里，埃里克和家人从深圳坐高铁去桂林旅行。高铁又快又安静！在桂林，他们看到了高高的青山、清澈的河流和五彩的溶洞。埃里克拍了很多照片，还给好朋友买了一张明信片。",
-        "questions": [
-          {
-            "q": "How does Eric's family go to Guilin?",
-            "options": [
-              "By plane",
-              "By high-speed train",
-              "By ship"
-            ],
-            "answer": 1
-          },
-          {
-            "q": "What do they see in Guilin?",
-            "options": [
-              "Snow and penguins",
-              "Mountains, a river and a cave",
-              "A desert"
-            ],
-            "answer": 1
-          }
+      reading: {
+        title: "📖 Extend 课文：Holidays up high",
+        text: "Mountains are tall and beautiful. Many people like to visit them on their holidays. Mount Taishan is a wonderful mountain in China. Visitors can see caves and waterfalls, and climb Jade Emperor Peak to watch the sunrise. Mont Blanc is in France and Italy; in summer visitors hike and in winter they go skiing. Mount Qomolangma is in China and Nepal. It is the world's tallest mountain and it is very hard to climb.",
+        zh: "山脉高大又美丽，很多人喜欢在假期登山游览。泰山是中国一座令人赞叹的名山，游客能看到洞穴与瀑布，并登上玉皇顶看日出。勃朗峰位于法国和意大利，夏天徒步、冬天滑雪。珠穆朗玛峰位于中国和尼泊尔，是世界最高峰，攀登起来非常困难。",
+        questions: [
+          { q: "Why do visitors climb Jade Emperor Peak on Mount Taishan?", options: ["To go skiing", "To watch the sunrise", "To eat deep-fried cakes"], answer: 1 },
+          { q: "Which mountain is the world's tallest mountain?", options: ["Mount Taishan", "Mont Blanc", "Mount Qomolangma"], answer: 2 }
         ]
       }
     },
+
+    // ==================== Unit 5 ====================
     {
-      "id": "sz26_u5",
-      "number": "Unit 5",
-      "title": "Living things and non-living things",
-      "zhTitle": "生物与非生物",
-      "emoji": "🌱",
-      "patternId": "sprout",
-      "color": "#22C55E",
-      "colorLight": "#F0FDF4",
-      "focusPatterns": [
-        {
-          "pre": "Living things can",
-          "key": "grow, change and move by themselves",
-          "post": "."
-        },
-        {
-          "pre": "Non-living things",
-          "key": "don't need",
-          "post": "air, water or food."
-        }
+      id: "sz26_u5",
+      number: "Unit 5",
+      title: "Living and non-living things",
+      zhTitle: "生物与非生物",
+      emoji: "🌱",
+      patternId: "sprout",
+      color: "#10B981",
+      colorLight: "#ECFDF5",
+      focusPatterns: [
+        { pre: "Living things can", key: "grow, change and need air, food and water", post: "." },
+        { pre: "A non-living thing does not grow and cannot", key: "move by itself", post: "." }
       ],
-      "trap": {
-        "wrong": "A robot can move, so it is a living thing.",
-        "right": "A robot is a non-living thing because it cannot grow.",
-        "why": "科学+英语跨学科考点：生物必须同时能生长(grow)、需要空气/水/食物(need air, water and food)！"
+      trap: {
+        wrong: "A non-living thing does not need air, food and water.",
+        right: "A non-living thing does not need air, food or water.",
+        why: "否定句中列举并列成分要用 or，不能用 and！另外复数用 by themselves，单数用 by itself。"
       },
-      "project": "🧩 Project：制作「生物 vs 非生物分类海报」——拼豆豆子是 non-living thing，但你拼出的小绿苗原型是 living thing！",
-      "words": [
-        {
-          "word": "living thing",
-          "highlight": "ing",
-          "chunks": "li · ving · thing",
-          "ipa": "/ˈlɪvɪŋ θɪŋ/",
-          "pos": "phr.",
-          "zh": "生物；有生命的东西",
-          "emoji": "🌱",
-          "keyWord": true,
-          "formula": "🌱 live(活着) 去 e + ing + thing = 有生命的物体",
-          "example": "Plants and animals are living things.",
-          "exampleZh": "植物和动物都是生物。",
-          "tip": "live 变 living 要去掉末尾的 e！"
-        },
-        {
-          "word": "non-living thing",
-          "highlight": "non-",
-          "chunks": "non · li · ving · thing",
-          "ipa": "/ˌnɒn ˈlɪvɪŋ θɪŋ/",
-          "pos": "phr.",
-          "zh": "非生物",
-          "emoji": "🪨",
-          "keyWord": true,
-          "formula": "🚫 non-(非/不) + living thing(生物) = 非生物！",
-          "example": "A rock and a toy robot are non-living things.",
-          "exampleZh": "石头和玩具机器人都是非生物。",
-          "tip": "前缀 non- 表示“非……”，中间加连字符。"
-        },
-        {
-          "word": "grow",
-          "highlight": "ow",
-          "chunks": "gr · ow",
-          "ipa": "/ɡrəʊ/",
-          "pos": "v.",
-          "zh": "生长；长大",
-          "emoji": "🌿",
-          "keyWord": true,
-          "formula": "🌱 小种子(seed) → grow → 大树(tree)！",
-          "example": "All living things can grow and change.",
-          "exampleZh": "所有生物都能生长和变化。",
-          "tip": "ow 发 /əʊ/，像 snow、blow。"
-        },
-        {
-          "word": "move",
-          "highlight": "o_e",
-          "chunks": "m · o · ve",
-          "ipa": "/muːv/",
-          "pos": "v.",
-          "zh": "移动；运动",
-          "emoji": "🐾",
-          "keyWord": true,
-          "formula": "🐾 注意 o 发长音 /uː/，不是 /əʊ/！",
-          "example": "Animals can move by themselves.",
-          "exampleZh": "动物可以自己移动。",
-          "tip": "move by themselves = 自己移动。"
-        },
-        {
-          "word": "by themselves",
-          "highlight": "selves",
-          "chunks": "by · them · selves",
-          "ipa": "/baɪ ðəmˈselvz/",
-          "pos": "phr.",
-          "zh": "独自地；靠自己",
-          "emoji": "🦋",
-          "keyWord": true,
-          "formula": "💪 them(他们) + selves(自己，复数) = 靠它们自己",
-          "example": "Non-living things cannot move by themselves.",
-          "exampleZh": "非生物不能靠自己移动。",
-          "tip": "必考复数反身代词：self 变 selves！"
-        },
-        {
-          "word": "breathe",
-          "highlight": "ea",
-          "chunks": "br · ea · the",
-          "ipa": "/briːð/",
-          "pos": "v.",
-          "zh": "呼吸",
-          "emoji": "🌬️",
-          "keyWord": true,
-          "formula": "🌬️ breath(呼吸，名词) + e = breathe(呼吸，动词)",
-          "example": "Living things need air to breathe.",
-          "exampleZh": "生物需要空气来呼吸。",
-          "tip": "动词 breathe 末尾有 e，ea 发长音 /iː/！"
-        },
-        {
-          "word": "air",
-          "highlight": "air",
-          "chunks": "air",
-          "ipa": "/eə(r)/",
-          "pos": "n.",
-          "zh": "空气",
-          "emoji": "☁️",
-          "keyWord": true,
-          "formula": "☁️ 生物三要素：air(空气) + water(水) + food(食物)",
-          "example": "Fish need air in the water too.",
-          "exampleZh": "鱼也需要水里的空气。",
-          "tip": "air 是不可数名词，不能加 s！"
-        },
-        {
-          "word": "need",
-          "highlight": "ee",
-          "chunks": "n · ee · d",
-          "ipa": "/niːd/",
-          "pos": "v.",
-          "zh": "需要",
-          "emoji": "💧",
-          "keyWord": true,
-          "formula": "💧 ee 发长音 /iː/",
-          "example": "Plants need sunlight and water to grow.",
-          "exampleZh": "植物需要阳光和水才能生长。",
-          "tip": "need sth to do = 需要某物来做……。"
-        },
-        {
-          "word": "change",
-          "highlight": "ch",
-          "chunks": "ch · an · ge",
-          "ipa": "/tʃeɪndʒ/",
-          "pos": "v./n.",
-          "zh": "变化；改变",
-          "emoji": "🦋",
-          "keyWord": false,
-          "formula": "🐛 毛毛虫 → 🦋 蝴蝶，这就是 change！",
-          "example": "A caterpillar changes into a butterfly.",
-          "exampleZh": "毛毛虫会变成蝴蝶。",
-          "tip": "a 发 /eɪ/，ge 发 /dʒ/。"
-        },
-        {
-          "word": "rock",
-          "highlight": "ck",
-          "chunks": "r · o · ck",
-          "ipa": "/rɒk/",
-          "pos": "n.",
-          "zh": "岩石；石头",
-          "emoji": "🪨",
-          "keyWord": false,
-          "formula": "🪨 石头不能长大 → non-living thing",
-          "example": "A rock cannot grow or breathe.",
-          "exampleZh": "石头不能生长也不能呼吸。",
-          "tip": "ck 组合发 /k/。"
-        },
-        {
-          "word": "alive",
-          "highlight": "a",
-          "chunks": "a · live",
-          "ipa": "/əˈlaɪv/",
-          "pos": "adj.",
-          "zh": "活着的；有生命的",
-          "emoji": "💓",
-          "keyWord": false,
-          "formula": "💓 a + live = 活着的（i 发 /aɪ/）",
-          "example": "How do we know if something is alive?",
-          "exampleZh": "我们怎么判断一个东西是不是活着的？",
-          "tip": "注意读音：live 读 /lɪv/，但 alive 读 /əˈlaɪv/！"
-        }
+      project: "🧩 课本科学探索：找找身边哪些物品原本是生物，后来变成了非生物（如小麦→草帽、竹子→蒸笼）！",
+      words: [
+        { word: "get sunlight", highlight: "igh", chunks: "get · sun · light", ipa: "/ɡet ˈsʌnlaɪt/", pos: "phr.", zh: "获取阳光", emoji: "☀️", keyWord: true, formula: "☀️ sun(太阳) + light(光) = 阳光", example: "Plants make their food from sunlight, water and air.", exampleZh: "植物利用阳光、水和空气制造养分。", tip: "igh 发 /aɪ/。" },
+        { word: "get food and water", highlight: "oo", chunks: "get · food · and · wa · ter", ipa: "/ɡet fuːd ən ˈwɔːtə/", pos: "phr.", zh: "获取食物和水", emoji: "🥣", keyWord: true, formula: "🥣 Animals can get food and water from different places.", example: "They can get food and water from different places.", exampleZh: "它们能从不同地方获取食物和水。", tip: "food 和 water 均为不可数名词。" },
+        { word: "grow", highlight: "ow", chunks: "gr · ow", ipa: "/ɡrəʊ/", pos: "v.", zh: "生长", emoji: "🌱", keyWord: true, formula: "🌱 grow and change = 生长和变化", example: "A living thing can grow and change.", exampleZh: "生物能够生长和变化。", tip: "ow 发 /əʊ/。" },
+        { word: "change", highlight: "ch", chunks: "ch · ange", ipa: "/tʃeɪndʒ/", pos: "v.", zh: "变化", emoji: "🦋", keyWord: true, formula: "🦋 Non-living things can also change!", example: "A non-living thing does not grow, but it can change.", exampleZh: "非生物不会生长，但它也会变化。", tip: "ge 发 /dʒ/。" },
+        { word: "move", highlight: "o_e", chunks: "m · o · ve", ipa: "/muːv/", pos: "v.", zh: "移动", emoji: "🐾", keyWord: true, formula: "🐾 move by itself / by themselves", example: "People and animals can move.", exampleZh: "人和动物可以移动。", tip: "o 在这里发 /uː/。" },
+        { word: "living", highlight: "ing", chunks: "li · ving", ipa: "/ˈlɪvɪŋ/", pos: "adj.", zh: "有生命的", emoji: "🌿", keyWord: true, formula: "🌿 living things = 生物", example: "A plant is a living thing. An animal is a living thing.", exampleZh: "植物是生物，动物也是生物。", tip: "live 去 e 加 ing。" },
+        { word: "non-living", highlight: "non", chunks: "non · li · ving", ipa: "/ˌnɒnˈlɪvɪŋ/", pos: "adj.", zh: "无生命的", emoji: "🧸", keyWord: true, formula: "🧸 non-(非) + living = 非生物", example: "A toy is a non-living thing.", exampleZh: "玩具是非生物。", tip: "注意中间连字符 non-living。" },
+        { word: "thing", highlight: "th", chunks: "th · ing", ipa: "/θɪŋ/", pos: "n.", zh: "东西", emoji: "📦", keyWord: true, formula: "📦 living / non-living things", example: "We see many things in our world every day.", exampleZh: "我们每天在世界里看到许多东西。", tip: "th 咬舌，ng 后鼻音。" },
+        { word: "air", highlight: "air", chunks: "air", ipa: "/eə(r)/", pos: "n.", zh: "空气", emoji: "🌬️", keyWord: true, formula: "🌬️ need air, food and water", example: "Living things need air, food and water.", exampleZh: "生物需要空气、食物和水。", tip: "不可数名词，不能加 a/an。" },
+        { word: "by themselves", highlight: "selves", chunks: "by · them · selves", ipa: "/baɪ ðəmˈselvz/", pos: "phr.", zh: "独自地；无需外力地", emoji: "🌳", keyWord: true, formula: "🌳 复数主语用 by themselves", example: "Plants cannot move by themselves.", exampleZh: "植物不能靠自己移动。", tip: "self 变复数为 selves。" },
+        { word: "important", highlight: "or", chunks: "im · por · tant", ipa: "/ɪmˈpɔːtnt/", pos: "adj.", zh: "重要的", emoji: "⭐", keyWord: true, formula: "⭐ be important = 很重要", example: "All living and non-living things in our world are important.", exampleZh: "我们世界里所有的生物和非生物都很重要。", tip: "注意是 im-por-tant，别拼错 m 和 p。" },
+        { word: "by itself", highlight: "self", chunks: "by · it · self", ipa: "/baɪ ɪtˈself/", pos: "phr.", zh: "独自地；无需外力地", emoji: "⚽", keyWord: true, formula: "⚽ 单数物主语用 by itself", example: "A ball cannot move by itself.", exampleZh: "球不能靠自己移动。", tip: "单数用 itself，复数用 themselves。" },
+        { word: "look around", highlight: "ou", chunks: "look · a · round", ipa: "/lʊk əˈraʊnd/", pos: "phr.", zh: "环顾", emoji: "👀", keyWord: false, formula: "👀 look around you = 环顾你四周", example: "Look around you. What non-living things do you see?", exampleZh: "环顾四周，你看到了哪些非生物？", tip: "ou 发 /aʊ/。" }
       ],
-      "dialogue": [
-        {
-          "speaker": "Teacher",
-          "avatar": "👩‍🏫",
-          "en": "Look at this robot and this little plant. Which one is a living thing?",
-          "zh": "看看这个机器人和这棵小植物。哪一个是生物？"
-        },
-        {
-          "speaker": "Ben",
-          "avatar": "👦",
-          "en": "The plant is a living thing! It needs air, water and sunlight to grow.",
-          "zh": "植物是生物！它需要空气、水和阳光才能生长。"
-        },
-        {
-          "speaker": "Teacher",
-          "avatar": "👩‍🏫",
-          "en": "What about the robot? It can walk and talk!",
-          "zh": "那机器人呢？它也会走路和说话呀！"
-        },
-        {
-          "speaker": "Alice",
-          "avatar": "👧",
-          "en": "A robot is a non-living thing. It cannot grow or move by themselves without batteries!",
-          "zh": "机器人是非生物。它不能长大，没有电池也不能自己动！"
-        }
+      phrases: [
+        { en: "living things / non-living things", zh: "生物 / 非生物", highlight: "living", example: "All these things are living or non-living." },
+        { en: "need air, food and water", zh: "需要空气、食物和水", highlight: "need", example: "Living things need air, food and water." },
+        { en: "move by themselves / by itself", zh: "靠自己移动", highlight: "itself", example: "A ball cannot move by itself." },
+        { en: "turn ... into ...", zh: "把……变成……", highlight: "into", example: "People turn the bamboo pieces into a steamer." },
+        { en: "take care of", zh: "爱护；照顾", highlight: "care", example: "We should take care of them." }
       ],
-      "sentences": [
-        {
-          "en": "Plants and animals are living things.",
-          "zh": "植物和动物都是生物。",
-          "words": [
-            "Plants",
-            "and",
-            "animals",
-            "are",
-            "living",
-            "things."
-          ]
-        },
-        {
-          "en": "Living things need air and water.",
-          "zh": "生物需要空气和水。",
-          "words": [
-            "Living",
-            "things",
-            "need",
-            "air",
-            "and",
-            "water."
-          ]
-        },
-        {
-          "en": "Animals can move by themselves.",
-          "zh": "动物可以自己移动。",
-          "words": [
-            "Animals",
-            "can",
-            "move",
-            "by",
-            "themselves."
-          ]
-        },
-        {
-          "en": "A rock is a non-living thing.",
-          "zh": "石头是非生物。",
-          "words": [
-            "A",
-            "rock",
-            "is",
-            "a",
-            "non-living",
-            "thing."
-          ]
-        }
+      keySentences: [
+        { en: "A living thing can grow and change. Living things need air, food and water.", zh: "生物能生长和变化。生物需要空气、食物和水。", point: "生物的核心特征" },
+        { en: "A non-living thing does not need air, food or water. It cannot move by itself.", zh: "非生物不需要空气、食物或水，也不能靠自己移动。", point: "否定句并列用 or + by itself" },
+        { en: "Bamboo begins as a living thing. People make a steamer with it, and it becomes a non-living thing.", zh: "竹子原本是生物。人们用它做成蒸笼，它就变成了非生物。", point: "生物转化为非生物的表达" }
       ],
-      "phrases": [
-        {
-          "en": "living things / non-living things",
-          "zh": "生物 / 非生物",
-          "highlight": "living",
-          "example": "Trees are living things; rocks are non-living things."
-        },
-        {
-          "en": "move by themselves",
-          "zh": "自己移动",
-          "highlight": "themselves",
-          "example": "Animals can move by themselves."
-        },
-        {
-          "en": "need air, water and food",
-          "zh": "需要空气、水和食物",
-          "highlight": "need",
-          "example": "All living things need air, water and food."
-        },
-        {
-          "en": "grow and change",
-          "zh": "生长和变化",
-          "highlight": "grow",
-          "example": "A small seed grows and changes into a big plant."
-        }
+      dialogue: [
+        { speaker: "Teacher", avatar: "👩‍🏫", en: "We see many things in our world every day. How are living and non-living things different?", zh: "我们每天看到许多事物。生物和非生物有什么不同？" },
+        { speaker: "Student A", avatar: "👧", en: "A living thing can grow and change. It needs air, food and water!", zh: "生物能生长和变化，它需要空气、食物和水！" },
+        { speaker: "Student B", avatar: "👦", en: "A ball can move. Is it a living thing?", zh: "球会动，它是生物吗？" },
+        { speaker: "Teacher", avatar: "👩‍🏫", en: "No, it isn't. It cannot move by itself, and it does not grow.", zh: "不，它不是。它不能靠自己移动，也不会生长。" },
+        { speaker: "Student A", avatar: "👧", en: "All living and non-living things in our world are important. We should take care of them.", zh: "世界里所有的生物和非生物都很重要，我们应该爱护它们。" }
       ],
-      "keySentences": [
-        {
-          "en": "All living things can grow, breathe and change.",
-          "zh": "所有生物都能生长、呼吸和变化。",
-          "point": "can + 动词原形"
-        },
-        {
-          "en": "Non-living things cannot grow or move by themselves.",
-          "zh": "非生物不能生长，也不能靠自己移动。",
-          "point": "否定句中并列用 or 不用 and！"
-        },
-        {
-          "en": "Plants need sunlight, air and water to stay alive.",
-          "zh": "植物需要阳光、空气和水来维持生命。",
-          "point": "stay alive = 活着"
-        }
+      sentences: [
+        { en: "Living things need air, food and water.", zh: "生物需要空气、食物和水。", words: ["Living", "things", "need", "air,", "food", "and", "water."] },
+        { en: "Plants cannot move by themselves.", zh: "植物不能靠自己移动。", words: ["Plants", "cannot", "move", "by", "themselves."] },
+        { en: "It cannot move by itself.", zh: "它不能靠自己移动。", words: ["It", "cannot", "move", "by", "itself."] }
       ],
-      "reading": {
-        "title": "📖 Is My Toy Robot Alive?",
-        "text": "Sam has a cool toy robot. It can walk, dance and even talk! Sam asks his science teacher, 'Is my robot a living thing?' His teacher smiles and says, 'No, Sam. Living things need air, water and food, and they can grow. Your robot is a non-living thing. It needs batteries, not food!'",
-        "zh": "萨姆有一个酷酷的玩具机器人，它会走路、跳舞甚至说话！萨姆问科学老师：“我的机器人是生物吗？”老师笑着说：“不是哦，萨姆。生物需要空气、水和食物，而且能长大。你的机器人是非生物，它需要的是电池，不是食物！”",
-        "questions": [
-          {
-            "q": "Why is the toy robot a non-living thing?",
-            "options": [
-              "It cannot walk",
-              "It cannot grow and doesn't need food",
-              "It is too small"
-            ],
-            "answer": 1
-          },
-          {
-            "q": "What does the toy robot need to move?",
-            "options": [
-              "Sunlight",
-              "Batteries",
-              "Water"
-            ],
-            "answer": 1
-          }
+      reading: {
+        title: "📖 Extend 课文：Living things become non-living things",
+        text: "Some living things can become non-living things. First, wheat grows in fields. Farmers cut the wheat, it becomes straw, and the sun dries the straw. People make a straw hat with it—the wheat becomes a non-living thing! Similarly, bamboo can grow very tall. People cut down the bamboo into pieces and turn them into a bamboo steamer for Grandma Li to make baozi. The bamboo also becomes a non-living thing.",
+        zh: "有些生物可以变成非生物。首先，小麦在田里生长，农民收割后变成麦秆，太阳把麦秆晒干，人们用它编成草帽——小麦就变成了非生物！同样，竹子能长很高，人们把竹子砍下来切成竹片，做成李奶奶蒸包子用的竹蒸笼，竹子也变成了非生物。",
+        questions: [
+          { q: "What living thing does a straw hat come from?", options: ["Bamboo", "Wheat", "Plastic"], answer: 1 },
+          { q: "What does Grandma Li make in her bamboo steamer?", options: ["Baozi", "Deep-fried cakes", "Pancakes"], answer: 0 }
         ]
       }
     },
+
+    // ==================== Unit 6 ====================
     {
-      "id": "sz26_u6",
-      "number": "Unit 6",
-      "title": "Environment",
-      "zhTitle": "保护环境",
-      "emoji": "🌍",
-      "patternId": "earth",
-      "color": "#0EA5E9",
-      "colorLight": "#F0F9FF",
-      "focusPatterns": [
-        {
-          "pre": "We should",
-          "key": "reduce, reuse and recycle",
-          "post": "to protect the Earth."
-        },
-        {
-          "pre": "Water and trees are important",
-          "key": "natural resources",
-          "post": "."
-        }
+      id: "sz26_u6",
+      number: "Unit 6",
+      title: "Natural resources",
+      zhTitle: "自然资源与环境保护",
+      emoji: "🌍",
+      patternId: "earth",
+      color: "#0EA5E9",
+      colorLight: "#F0F9FF",
+      focusPatterns: [
+        { pre: "We should not", key: "hurt our natural resources", post: ". We need them to live." },
+        { pre: "We should", key: "use things longer / reduce / recycle our rubbish", post: "." }
       ],
-      "trap": {
-        "wrong": "We should recycle plastic bottle.",
-        "right": "We should recycle plastic bottles.",
-        "why": "泛指一类可数物品（塑料瓶、塑料袋）时，要用复数 bottles / bags！"
+      trap: {
+        wrong: "Smoke from cars make air dirty.",
+        right: "Smoke from cars makes air dirty.",
+        why: "smoke 和 rubbish 都是不可数名词，作主语时动词要用第三人称单数 makes！"
       },
-      "project": "🧩 Project：记住环保 3R 黄金法则（Reduce 减少 / Reuse 再利用 / Recycle 回收），拼一颗蔚蓝地球挂件送给自己！",
-      "words": [
-        {
-          "word": "environment",
-          "highlight": "iron",
-          "chunks": "en · vi · ron · ment",
-          "ipa": "/ɪnˈvaɪrənmənt/",
-          "pos": "n.",
-          "zh": "环境",
-          "emoji": "🌳",
-          "keyWord": true,
-          "formula": "🌍 巧记：en + v + iron(熨斗!) + ment → 里面藏着拼豆熨斗 iron！",
-          "example": "We must protect our environment.",
-          "exampleZh": "我们必须保护我们的环境。",
-          "tip": "超好记彩蛋：en-v-iron-ment，记住拼豆熨斗 iron 就绝不拼错！"
-        },
-        {
-          "word": "recycle",
-          "highlight": "re",
-          "chunks": "re · cy · cle",
-          "ipa": "/ˌriːˈsaɪkl/",
-          "pos": "v.",
-          "zh": "回收利用",
-          "emoji": "♻️",
-          "keyWord": true,
-          "formula": "♻️ re-(再) + 🔄 cycle(循环) = 回收再利用！",
-          "example": "We can recycle paper and plastic bottles.",
-          "exampleZh": "我们可以回收纸张和塑料瓶。",
-          "tip": "环保 3R 之一：Recycle！"
-        },
-        {
-          "word": "reduce",
-          "highlight": "re",
-          "chunks": "re · duce",
-          "ipa": "/rɪˈdjuːs/",
-          "pos": "v.",
-          "zh": "减少",
-          "emoji": "📉",
-          "keyWord": true,
-          "formula": "📉 re- + duce = 减少浪费和垃圾！",
-          "example": "We should reduce the use of plastic bags.",
-          "exampleZh": "我们应该减少塑料袋的使用。",
-          "tip": "环保 3R 之一：Reduce！"
-        },
-        {
-          "word": "reuse",
-          "highlight": "re",
-          "chunks": "re · use",
-          "ipa": "/ˌriːˈjuːz/",
-          "pos": "v.",
-          "zh": "重复使用",
-          "emoji": "🔁",
-          "keyWord": true,
-          "formula": "🔁 re-(再) + use(使用) = 重复使用！",
-          "example": "Let's reuse old boxes to store Perler beads!",
-          "exampleZh": "我们把旧盒子再利用起来装拼豆吧！",
-          "tip": "环保 3R 之一：Reuse！"
-        },
-        {
-          "word": "natural resources",
-          "highlight": "nat",
-          "chunks": "na · tu · ral · re · sour · ces",
-          "ipa": "/ˌnætʃrəl rɪˈsɔːsɪz/",
-          "pos": "phr.",
-          "zh": "自然资源",
-          "emoji": "🌲",
-          "keyWord": true,
-          "formula": "🌿 nature(自然) → natural(自然的) + resources(资源)",
-          "example": "Water, air and trees are natural resources.",
-          "exampleZh": "水、空气和树木都是自然资源。",
-          "tip": "通常用复数 resources！"
-        },
-        {
-          "word": "protect",
-          "highlight": "pro",
-          "chunks": "pro · tect",
-          "ipa": "/prəˈtekt/",
-          "pos": "v.",
-          "zh": "保护",
-          "emoji": "🛡️",
-          "keyWord": true,
-          "formula": "🛡️ protect the Earth = 保护地球",
-          "example": "Everyone can help protect the Earth.",
-          "exampleZh": "每个人都能帮忙保护地球。",
-          "tip": "环保主题作文必用核心动词！"
-        },
-        {
-          "word": "Earth",
-          "highlight": "Ear",
-          "chunks": "Ear · th",
-          "ipa": "/ɜːθ/",
-          "pos": "n.",
-          "zh": "地球",
-          "emoji": "🌍",
-          "keyWord": true,
-          "formula": "🌍 独一无二的星球，前面要加 the：the Earth！",
-          "example": "The Earth is our only home.",
-          "exampleZh": "地球是我们唯一的家园。",
-          "tip": "ear 在这里发 /ɜː/，且专指地球时常大写首字母。"
-        },
-        {
-          "word": "pollution",
-          "highlight": "tion",
-          "chunks": "pol · lu · tion",
-          "ipa": "/pəˈluːʃn/",
-          "pos": "n.",
-          "zh": "污染",
-          "emoji": "🏭",
-          "keyWord": false,
-          "formula": "🌫️ air pollution(空气污染) / water pollution(水污染)",
-          "example": "Riding bikes helps reduce air pollution.",
-          "exampleZh": "骑自行车有助于减少空气污染。",
-          "tip": "双写 l：pol-lu-tion。"
-        },
-        {
-          "word": "rubbish",
-          "highlight": "bb",
-          "chunks": "rub · bish",
-          "ipa": "/ˈrʌbɪʃ/",
-          "pos": "n.",
-          "zh": "垃圾",
-          "emoji": "🗑️",
-          "keyWord": false,
-          "formula": "🗑️ 双写 b，不可数名词！",
-          "example": "Put rubbish into the right bin.",
-          "exampleZh": "把垃圾扔进正确的垃圾桶。",
-          "tip": "不要乱扔垃圾：Don't throw rubbish."
-        },
-        {
-          "word": "energy",
-          "highlight": "er",
-          "chunks": "e · ner · gy",
-          "ipa": "/ˈenədʒi/",
-          "pos": "n.",
-          "zh": "能源；能量",
-          "emoji": "⚡",
-          "keyWord": true,
-          "formula": "💡 save energy = 节约能源",
-          "example": "Turn off the lights to save energy.",
-          "exampleZh": "随手关灯节约能源。",
-          "tip": "e-ner-gy 三节记。"
-        }
+      project: "🧩 课本环保行动：实践 3R（Use longer / Reduce / Recycle），说说今天你能为地球做什么！",
+      words: [
+        { word: "smoke", highlight: "o_e", chunks: "sm · o · ke", ipa: "/sməʊk/", pos: "n.", zh: "烟", emoji: "💨", keyWord: true, formula: "💨 Smoke from cars and factories = 汽车和工厂排出的烟", example: "Smoke from cars and factories makes air dirty.", exampleZh: "汽车和工厂排出的烟会弄脏空气。", tip: "不可数名词。" },
+        { word: "dirty", highlight: "ir", chunks: "dir · ty", ipa: "/ˈdɜːti/", pos: "adj.", zh: "脏的", emoji: "🌫️", keyWord: true, formula: "🌫️ 反义词是 clean（干净的）", example: "Dirty air can make people sick.", exampleZh: "肮脏的空气会令人生病。", tip: "ir 发 /ɜː/。" },
+        { word: "rubbish", highlight: "bb", chunks: "rub · bish", ipa: "/ˈrʌbɪʃ/", pos: "n.", zh: "垃圾", emoji: "🗑️", keyWord: true, formula: "🗑️ recycle our rubbish = 回收垃圾", example: "Rubbish makes the land and water dirty.", exampleZh: "垃圾会污染土地和水源。", tip: "双写 b，不可数名词。" },
+        { word: "recycle", highlight: "re", chunks: "re · cy · cle", ipa: "/ˌriːˈsaɪkl/", pos: "v.", zh: "回收利用", emoji: "♻️", keyWord: true, formula: "♻️ recycle ... into ... = 把……回收再造成……", example: "People recycled the juice carton into a notebook!", exampleZh: "人们把果汁盒回收做成了笔记本！", tip: "re-(再) + cycle(循环)。" },
+        { word: "reduce", highlight: "re", chunks: "re · duce", ipa: "/rɪˈdjuːs/", pos: "v.", zh: "减少", emoji: "📉", keyWord: true, formula: "📉 Reduce the things we use = 减少使用物品", example: "Reduce the things we use.", exampleZh: "减少我们使用的东西。", tip: "环保三原则：reduce / reuse / recycle。" },
+        { word: "natural resources", highlight: "al", chunks: "na · tu · ral · re · sour · ces", ipa: "/ˌnætʃrəl rɪˈzɔːsɪz/", pos: "n.", zh: "自然资源", emoji: "🌍", keyWord: true, formula: "🌍 Air, water, wood and land are all natural resources.", example: "We should all take care of the Earth's natural resources.", exampleZh: "我们都应该爱护地球的自然资源。", tip: "常以复数 resources 出现。" },
+        { word: "call", highlight: "all", chunks: "c · all", ipa: "/kɔːl/", pos: "v.", zh: "把……叫作", emoji: "🏷️", keyWord: true, formula: "🏷️ call A B = 把 A 叫作 B", example: "We call these things natural resources.", exampleZh: "我们把这些东西叫作自然资源。", tip: "all 发 /ɔːl/。" },
+        { word: "wood", highlight: "oo", chunks: "w · oo · d", ipa: "/wʊd/", pos: "n.", zh: "木材", emoji: "🪵", keyWord: true, formula: "🪵 make things with wood = 用木材做东西", example: "We make paper, chairs and houses with wood.", exampleZh: "我们用木材制作纸张、椅子和房子。", tip: "oo 发短音 /ʊ/，不可数名词。" },
+        { word: "land", highlight: "and", chunks: "l · and", ipa: "/lænd/", pos: "n.", zh: "土地", emoji: "🏞️", keyWord: true, formula: "🏞️ water and land = 水和土地", example: "Plants need water and land to grow.", exampleZh: "植物需要水和土地来生长。", tip: "不可数名词。" },
+        { word: "why", highlight: "wh", chunks: "wh · y", ipa: "/waɪ/", pos: "adv.", zh: "为什么", emoji: "❓", keyWord: true, formula: "❓ Why should we take care of ...?", example: "Why do we need natural resources?", exampleZh: "我们为什么需要自然资源？", tip: "wh 发 /w/。" },
+        { word: "clean", highlight: "ea", chunks: "cl · ea · n", ipa: "/kliːn/", pos: "adj.", zh: "干净的", emoji: "✨", keyWord: true, formula: "✨ clean air and clean water", example: "Living things need clean air and clean water to live.", exampleZh: "生物需要干净的空气和水来生存。", tip: "ea 发长音 /iː/。" },
+        { word: "hurt", highlight: "ur", chunks: "h · ur · t", ipa: "/hɜːt/", pos: "v.", zh: "伤害", emoji: "🩹", keyWord: true, formula: "🩹 hurt = do harm to = 伤害", example: "We should not hurt our natural resources.", exampleZh: "我们不应该伤害自然资源。", tip: "ur 发 /ɜː/。" },
+        { word: "factory", highlight: "ory", chunks: "fac · to · ry", ipa: "/ˈfæktri/", pos: "n.", zh: "工厂", emoji: "🏭", keyWord: true, formula: "🏭 复数去 y 变 ies：factories", example: "Smoke from cars and factories makes air dirty.", exampleZh: "汽车和工厂排出的烟会弄脏空气。", tip: "变复数要改 y 为 i 加 es！" },
+        { word: "near", highlight: "ear", chunks: "n · ear", ipa: "/nɪə(r)/", pos: "prep.", zh: "在……附近", emoji: "📍", keyWord: true, formula: "📍 near here = 在这附近", example: "There is a recycling bin near the park.", exampleZh: "公园附近有一个回收箱。", tip: "ear 发 /ɪə/。" },
+        { word: "those", highlight: "o_e", chunks: "th · o · se", ipa: "/ðəʊz/", pos: "det.", zh: "那些", emoji: "👉", keyWord: true, formula: "👉 that 的复数是 those", example: "Put those plastic bottles in the recycling bin.", exampleZh: "把那些塑料瓶放进回收箱。", tip: "对应 this → these，that → those。" },
+        { word: "turn off", highlight: "ff", chunks: "turn · off", ipa: "/tɜːn ɒf/", pos: "phr.", zh: "关掉", emoji: "💡", keyWord: false, formula: "💡 turn off the lights / tap = 关灯 / 关水龙头", example: "Turn off the tap to save water.", exampleZh: "关掉水龙头以节约用水。", tip: "反义词组是 turn on（打开）。" }
       ],
-      "dialogue": [
-        {
-          "speaker": "Ms Guo",
-          "avatar": "👩‍🏫",
-          "en": "Why should we take care of the Earth?",
-          "zh": "我们为什么要爱护地球？"
-        },
-        {
-          "speaker": "Joe",
-          "avatar": "👦",
-          "en": "Because the Earth gives us air, water and natural resources!",
-          "zh": "因为地球给了我们空气、水和自然资源！"
-        },
-        {
-          "speaker": "Kitty",
-          "avatar": "👧",
-          "en": "How can we protect the environment in daily life?",
-          "zh": "我们在日常生活中怎样保护环境呢？"
-        },
-        {
-          "speaker": "Joe",
-          "avatar": "👦",
-          "en": "We can reduce rubbish, reuse shopping bags and recycle plastic bottles!",
-          "zh": "我们可以减少垃圾、重复使用购物袋，并且回收塑料瓶！"
-        }
+      phrases: [
+        { en: "natural resources", zh: "自然资源", highlight: "resources", example: "Air, water, wood and land are all natural resources." },
+        { en: "make air dirty", zh: "弄脏空气", highlight: "dirty", example: "Smoke from cars and factories makes air dirty." },
+        { en: "take care of", zh: "爱护；保护", highlight: "take care", example: "We should all take care of the Earth's natural resources." },
+        { en: "use things longer / reduce / recycle", zh: "延长使用 / 减少使用 / 回收利用", highlight: "recycle", example: "Use things longer, reduce the things we use, and recycle our rubbish." },
+        { en: "put ... in the bin", zh: "把……放进垃圾桶", highlight: "bin", example: "She should put me in the bin!" }
       ],
-      "sentences": [
-        {
-          "en": "We should protect our environment.",
-          "zh": "我们应该保护我们的环境。",
-          "words": [
-            "We",
-            "should",
-            "protect",
-            "our",
-            "environment."
-          ]
-        },
-        {
-          "en": "We can recycle plastic bottles.",
-          "zh": "我们可以回收塑料瓶。",
-          "words": [
-            "We",
-            "can",
-            "recycle",
-            "plastic",
-            "bottles."
-          ]
-        },
-        {
-          "en": "Turn off lights to save energy.",
-          "zh": "关灯来节约能源。",
-          "words": [
-            "Turn",
-            "off",
-            "lights",
-            "to",
-            "save",
-            "energy."
-          ]
-        },
-        {
-          "en": "Trees are important natural resources.",
-          "zh": "树木是重要的自然资源。",
-          "words": [
-            "Trees",
-            "are",
-            "important",
-            "natural",
-            "resources."
-          ]
-        }
+      keySentences: [
+        { en: "The Earth gives us important things. We call these things natural resources.", zh: "地球给了我们重要的东西，我们称之为自然资源。", point: "call A B 结构" },
+        { en: "Smoke from cars and factories makes air dirty. Dirty air can make people sick.", zh: "汽车和工厂的烟弄脏空气，脏空气会让人得病。", point: "make + 宾语 + 形容词" },
+        { en: "We should use things longer, reduce the things we use, and recycle our rubbish.", zh: "我们应该更久地使用物品、减少消耗并回收垃圾。", point: "should + 动词原形环保倡议" }
       ],
-      "phrases": [
-        {
-          "en": "protect the environment",
-          "zh": "保护环境",
-          "highlight": "protect",
-          "example": "We must protect the environment together."
-        },
-        {
-          "en": "reduce, reuse and recycle",
-          "zh": "减少、再利用和回收（3R原则）",
-          "highlight": "3R",
-          "example": "Remember the 3Rs: reduce, reuse and recycle!"
-        },
-        {
-          "en": "natural resources",
-          "zh": "自然资源",
-          "highlight": "resources",
-          "example": "We should save natural resources."
-        },
-        {
-          "en": "save water / save energy",
-          "zh": "节约用水 / 节约能源",
-          "highlight": "save",
-          "example": "Turn off the lights to save energy."
-        },
-        {
-          "en": "reduce air pollution",
-          "zh": "减少空气污染",
-          "highlight": "pollution",
-          "example": "Taking the metro helps reduce air pollution."
-        }
+      dialogue: [
+        { speaker: "Juice Carton", avatar: "🧃", en: "15th June: I'm an orange juice carton! I'm in a supermarket now!", zh: "6月15日：我是一个橙汁盒！我现在在超市里！" },
+        { speaker: "Juice Carton", avatar: "🧃", en: "17th June: The little girl leaves me on the grass. No! She should put me in the bin!", zh: "6月17日：小女孩把我丢在草地上了。不！她应该把我放进垃圾桶！" },
+        { speaker: "Juice Carton", avatar: "🧃", en: "18th June: A man sees me and puts me in his boat with a plastic bottle. Yeah! We aren't rubbish now!", zh: "6月18日：一位叔叔看到了我，把我跟塑料瓶一起捞上船。太好了，我们不再是垃圾啦！" },
+        { speaker: "Juice Carton", avatar: "🧃", en: "20th July: Now I'm in a shop! Yes, people recycled me into a notebook! I'm very happy and excited.", zh: "7月20日：现在我在商店里！人们把我回收做成了一本笔记本！我好开心好兴奋！" }
       ],
-      "keySentences": [
-        {
-          "en": "We should take care of the Earth because it is our only home.",
-          "zh": "我们应该爱护地球，因为它是我们唯一的家园。",
-          "point": "because 引导原因状语从句"
-        },
-        {
-          "en": "We can reuse old boxes and recycle paper and plastic bottles.",
-          "zh": "我们可以重复使用旧盒子，回收纸张和塑料瓶。",
-          "point": "reuse vs recycle 区分"
-        },
-        {
-          "en": "Turn off the tap when you brush your teeth to save water.",
-          "zh": "刷牙时关掉水龙头以节约用水。",
-          "point": "when 引导时间状语从句"
-        }
+      sentences: [
+        { en: "We call these things natural resources.", zh: "我们把这些东西叫作自然资源。", words: ["We", "call", "these", "things", "natural", "resources."] },
+        { en: "Smoke from cars and factories makes air dirty.", zh: "汽车和工厂的烟弄脏空气。", words: ["Smoke", "from", "cars", "and", "factories", "makes", "air", "dirty."] },
+        { en: "People recycled me into a notebook!", zh: "人们把我回收做成了一本笔记本！", words: ["People", "recycled", "me", "into", "a", "notebook!"] }
       ],
-      "reading": {
-        "title": "📖 Green Heroes at School",
-        "text": "Class 5A starts a Green Club! Every student brings a reusable water bottle instead of buying plastic ones. They put waste paper into the blue recycling bin. When they leave the classroom, they always turn off the lights and fans to save energy. Small habits make a big difference for our Earth!",
-        "zh": "五（1）班成立了绿色俱乐部！每个同学都自带可重复使用的水杯，不再买塑料瓶水。他们把废纸放进蓝色回收桶。离开教室时，大家总是随手关灯和风扇来节约能源。小习惯也能为地球带来大改变！",
-        "questions": [
-          {
-            "q": "Where do the students put waste paper?",
-            "options": [
-              "On the floor",
-              "In the blue recycling bin",
-              "In their bags"
-            ],
-            "answer": 1
-          },
-          {
-            "q": "Why do they turn off the lights when leaving?",
-            "options": [
-              "To save energy",
-              "To play a game",
-              "To sleep"
-            ],
-            "answer": 0
-          }
+      reading: {
+        title: "📖 Explore 课文：Natural resources",
+        text: "The Earth gives us important things. We call these things natural resources. Air, water, wood and land are all natural resources. Living things need clean air and clean water to live, and we make paper, chairs and houses with wood. We should not hurt our natural resources. Smoke from cars and factories makes air dirty, and rubbish makes the land and water dirty. We should use things longer, reduce the things we use, and recycle our rubbish.",
+        zh: "地球赋予我们许多重要的东西，我们称之为自然资源。空气、水、木材和土地都是自然资源。生物需要干净的空气和水，我们用木材做纸、椅子和房子。我们不能伤害自然资源：汽车和工厂的烟会污染空气，垃圾会污染土地和水源。我们应该延长物品使用时间、减少消耗并回收垃圾。",
+        questions: [
+          { q: "What makes the air dirty according to the text?", options: ["Clean water", "Smoke from cars and factories", "Paper and chairs"], answer: 1 },
+          { q: "What was the orange juice carton recycled into on 20th July?", options: ["A notebook", "A plastic bottle", "A chair"], answer: 0 }
         ]
       }
     },
+
+    // ==================== Unit 7 ====================
     {
-      "id": "sz26_u7",
-      "number": "Unit 7",
-      "title": "Chinese festivals",
-      "zhTitle": "中国传统节日",
-      "emoji": "🏮",
-      "patternId": "lantern",
-      "color": "#EF4444",
-      "colorLight": "#FEF2F2",
-      "focusPatterns": [
-        {
-          "pre": "At the Spring Festival, we",
-          "key": "make jiaozi and watch a lion dance",
-          "post": "."
-        },
-        {
-          "pre": "At the Mid-Autumn Festival, we",
-          "key": "eat mooncakes",
-          "post": "and look at the moon."
-        }
+      id: "sz26_u7",
+      number: "Unit 7",
+      title: "Important festivals",
+      zhTitle: "中外重要传统节日",
+      emoji: "🏮",
+      patternId: "lantern",
+      color: "#EF4444",
+      colorLight: "#FEF2F2",
+      focusPatterns: [
+        { pre: "It'll be the Spring Festival next month. We'll", key: "make jiaozi / watch a lion dance / have a big meal", post: "." },
+        { pre: "In the UK, our main festival is Christmas. We", key: "put up a Christmas tree / put a stocking by my bed", post: "." }
       ],
-      "trap": {
-        "wrong": "in the Spring Festival",
-        "right": "at the Spring Festival",
-        "why": "在传统节日期间（如春节、中秋节），介词固定用 at + the + 节日名！"
+      trap: {
+        wrong: "In Christmas Eve, I put a stocking by my bed.",
+        right: "On Christmas Eve, I put a stocking by my bed.",
+        why: "具体到某一天或某一天的夜晚（Christmas Eve / Christmas Day / New Year's Day）介词要用 on！"
       },
-      "project": "🧩 Project：用拼豆拼一盏「喜庆红灯笼」，并用 3 句英语向外国小朋友介绍你最喜欢的中国节日！",
-      "words": [
-        {
-          "word": "festival",
-          "highlight": "val",
-          "chunks": "fes · ti · val",
-          "ipa": "/ˈfestɪvl/",
-          "pos": "n.",
-          "zh": "节日",
-          "emoji": "🎊",
-          "keyWord": true,
-          "formula": "🏮 Spring Festival(春节) / Mid-Autumn Festival(中秋节)",
-          "example": "There are many wonderful Chinese festivals.",
-          "exampleZh": "中国有很多精彩纷呈的传统节日。",
-          "tip": "fes-ti-val 三节拼读。"
-        },
-        {
-          "word": "make jiaozi",
-          "highlight": "jiao",
-          "chunks": "make · jiao · zi",
-          "ipa": "/meɪk ˈdʒaʊzi/",
-          "pos": "phr.",
-          "zh": "包饺子",
-          "emoji": "🥟",
-          "keyWord": true,
-          "formula": "🥟 汉语拼音直接进英语课本啦：jiaozi！",
-          "example": "My family make jiaozi together at the Spring Festival.",
-          "exampleZh": "我们全家春节一起包饺子。",
-          "tip": "记住课本用 jiaozi（也可以说 dumplings），直接按拼音拼！"
-        },
-        {
-          "word": "watch a lion dance",
-          "highlight": "lion",
-          "chunks": "watch · a · li · on · dance",
-          "ipa": "/wɒtʃ ə ˈlaɪən dɑːns/",
-          "pos": "phr.",
-          "zh": "看舞狮",
-          "emoji": "🦁",
-          "keyWord": true,
-          "formula": "🦁 watch(观看表演) + lion dance(舞狮)",
-          "example": "We watch a lion dance on the street!",
-          "exampleZh": "我们在街上看舞狮表演！",
-          "tip": "看表演、看电视、看比赛用 watch！"
-        },
-        {
-          "word": "eat mooncakes",
-          "highlight": "moon",
-          "chunks": "eat · moon · cakes",
-          "ipa": "/iːt ˈmuːnkeɪks/",
-          "pos": "phr.",
-          "zh": "吃月饼",
-          "emoji": "🥮",
-          "keyWord": true,
-          "formula": "🌕 moon(月亮) + 🍰 cake(蛋糕) = 月饼！",
-          "example": "People eat mooncakes at the Mid-Autumn Festival.",
-          "exampleZh": "人们在中秋节吃月饼。",
-          "tip": "合成词 mooncake，通常吃不止一块所以加 s！"
-        },
-        {
-          "word": "Spring Festival",
-          "highlight": "Spring",
-          "chunks": "Spring · Fes · ti · val",
-          "ipa": "/sprɪŋ ˈfestɪvl/",
-          "pos": "phr.",
-          "zh": "春节",
-          "emoji": "🧧",
-          "keyWord": true,
-          "formula": "🧧 节日专有名词：首字母 S 和 F 都要大写！",
-          "example": "The Spring Festival is my favourite festival.",
-          "exampleZh": "春节是我最喜欢的节日。",
-          "tip": "前面要加 the：at the Spring Festival。"
-        },
-        {
-          "word": "Mid-Autumn Festival",
-          "highlight": "Au",
-          "chunks": "Mid · Au · tumn · Fes · ti · val",
-          "ipa": "/mɪd ˈɔːtəm ˈfestɪvl/",
-          "pos": "phr.",
-          "zh": "中秋节",
-          "emoji": "🌕",
-          "keyWord": true,
-          "formula": "🌕 Mid(中间) + Autumn(秋天) = 中秋节！",
-          "example": "We admire the bright moon at the Mid-Autumn Festival.",
-          "exampleZh": "我们在中秋节赏明月。",
-          "tip": "注意 Autumn 末尾的 n 不发音，但一定要写！"
-        },
-        {
-          "word": "lantern",
-          "highlight": "tern",
-          "chunks": "lan · tern",
-          "ipa": "/ˈlæntən/",
-          "pos": "n.",
-          "zh": "灯笼",
-          "emoji": "🏮",
-          "keyWord": true,
-          "formula": "🏮 lan + tern，元宵节就是 Lantern Festival！",
-          "example": "Red lanterns hang in front of every house.",
-          "exampleZh": "每家每户门前都挂着红灯笼。",
-          "tip": "元宵节 = the Lantern Festival。"
-        },
-        {
-          "word": "red packet",
-          "highlight": "ck",
-          "chunks": "red · pa · cket",
-          "ipa": "/red ˈpækɪt/",
-          "pos": "phr.",
-          "zh": "红包",
-          "emoji": "🧧",
-          "keyWord": true,
-          "formula": "🧧 red(红色) + packet(小包) = 压岁钱红包！",
-          "example": "Children get red packets from grandparents.",
-          "exampleZh": "孩子们从爷爷奶奶那里收到红包。",
-          "tip": "深圳小朋友最熟悉：派利是 = give red packets！"
-        },
-        {
-          "word": "celebrate",
-          "highlight": "brate",
-          "chunks": "ce · le · brate",
-          "ipa": "/ˈselɪbreɪt/",
-          "pos": "v.",
-          "zh": "庆祝",
-          "emoji": "🎉",
-          "keyWord": true,
-          "formula": "🎉 ce-le-brate 三节记，庆祝节日核心词！",
-          "example": "How do people celebrate the Spring Festival?",
-          "exampleZh": "人们怎么庆祝春节？",
-          "tip": "a_e 发 /eɪ/。"
-        },
-        {
-          "word": "dragon boat",
-          "highlight": "dra",
-          "chunks": "dra · gon · boat",
-          "ipa": "/ˈdræɡən bəʊt/",
-          "pos": "phr.",
-          "zh": "龙舟",
-          "emoji": "🐉",
-          "keyWord": false,
-          "formula": "🐉 dragon(龙) + ⛵ boat(船) = 龙舟",
-          "example": "We watch dragon boat races in June.",
-          "exampleZh": "我们六月看赛龙舟。",
-          "tip": "端午节 = Dragon Boat Festival。"
-        }
+      project: "🧩 课本邮件：模仿 Li Na 和 Katie，写一封邮件介绍你最喜欢的中国传统节日！",
+      words: [
+        { word: "aunt", highlight: "au", chunks: "au · nt", ipa: "/ɑːnt/", pos: "n.", zh: "阿姨；姑母；姨母；伯母；舅母；婶母", emoji: "👩", keyWord: true, formula: "👩 visit my aunt and uncle = 探望姑姑和叔叔", example: "We'll visit my aunt and uncle.", exampleZh: "我们将去拜访我的姑姑和叔叔。", tip: "au 发 /ɑː/。" },
+        { word: "uncle", highlight: "le", chunks: "un · cle", ipa: "/ˈʌŋkl/", pos: "n.", zh: "舅父；叔父；伯父；姑父；姨父", emoji: "👨", keyWord: true, formula: "👨 aunt and uncle", example: "My aunt and uncle come for a big meal.", exampleZh: "姑姑和叔叔来一起吃大餐。", tip: "结尾 -cle。" },
+        { word: "together", highlight: "th", chunks: "to · ge · ther", ipa: "/təˈɡeðə(r)/", pos: "adv.", zh: "一起", emoji: "👨‍👩‍👧‍👦", keyWord: true, formula: "👨‍👩‍👧‍👦 have a big meal together = 一起吃大餐", example: "We'll have a big meal together.", exampleZh: "我们将一起吃一顿大餐。", tip: "to + get + her 拆着记超快！" },
+        { word: "celebrate", highlight: "br", chunks: "ce · le · brate", ipa: "/ˈselɪbreɪt/", pos: "v.", zh: "庆祝", emoji: "🎊", keyWord: true, formula: "🎊 celebrate festivals = 庆祝节日", example: "What festivals do you celebrate?", exampleZh: "你们庆祝什么节日？", tip: "三音节 ce-le-brate。" },
+        { word: "main", highlight: "ai", chunks: "m · ai · n", ipa: "/meɪn/", pos: "adj.", zh: "主要的", emoji: "⭐", keyWord: true, formula: "⭐ our main festival = 我们最主要的节日", example: "In the UK, our main festival is Christmas.", exampleZh: "在英国，我们最主要的节日是圣诞节。", tip: "ai 发 /eɪ/。" },
+        { word: "eve", highlight: "e_e", chunks: "e · ve", ipa: "/iːv/", pos: "n.", zh: "前夕", emoji: "🌙", keyWord: true, formula: "🌙 on Christmas Eve / on New Year's Eve", example: "On Christmas Eve, I always put a stocking by my bed.", exampleZh: "在平安夜，我总会在床边放一只长筒袜。", tip: "前后对称 e-v-e。" },
+        { word: "stocking", highlight: "ck", chunks: "sto · cking", ipa: "/ˈstɒkɪŋ/", pos: "n.", zh: "长筒袜", emoji: "🧦", keyWord: true, formula: "🧦 put a stocking by my bed = 在床边放长筒袜", example: "The next morning, there are gifts in the stocking!", exampleZh: "第二天早上，长筒袜里装满了礼物！", tip: "圣诞节挂的长筒袜。" },
+        { word: "visit relatives", highlight: "ti", chunks: "vi · sit · re · la · tives", ipa: "/ˈvɪzɪt ˈrelətɪvz/", pos: "phr.", zh: "拜访亲戚；探亲", emoji: "🏠", keyWord: true, formula: "🏠 Spring Festival 习俗：探亲访友", example: "We visit relatives at the Spring Festival.", exampleZh: "我们春节会去拜访亲戚。", tip: "relative 复数加 s。" },
+        { word: "eat mooncakes", highlight: "oo", chunks: "eat · moon · cakes", ipa: "/iːt ˈmuːnkeɪks/", pos: "phr.", zh: "吃月饼", emoji: "🥮", keyWord: true, formula: "🥮 Mid-Autumn Festival 习俗", example: "We eat mooncakes at the Mid-Autumn Festival.", exampleZh: "我们在中秋节吃月饼。", tip: "moon + cake 合成词。" },
+        { word: "have a dragon boat race", highlight: "oa", chunks: "have a dra · gon boat race", ipa: "/hæv ə ˈdræɡən bəʊt reɪs/", pos: "phr.", zh: "进行龙舟比赛", emoji: "🐉", keyWord: true, formula: "🐉 Dragon Boat Festival 习俗", example: "People have a dragon boat race in summer.", exampleZh: "人们在夏天举办龙舟比赛。", tip: "dragon boat = 龙舟。" },
+        { word: "watch lanterns", highlight: "er", chunks: "watch · lan · terns", ipa: "/wɒtʃ ˈlæntənz/", pos: "phr.", zh: "赏花灯", emoji: "🏮", keyWord: true, formula: "🏮 Lantern Festival 习俗", example: "We watch lanterns in the evening.", exampleZh: "我们晚上去赏花灯。", tip: "lan-tern 两音节。" },
+        { word: "next month", highlight: "th", chunks: "next · month", ipa: "/nekst mʌnθ/", pos: "phr.", zh: "下个月", emoji: "📆", keyWord: true, formula: "📆 配一般将来时：It'll be ... next month.", example: "It'll be the Spring Festival next month.", exampleZh: "下个月就是春节了。", tip: "month 结尾 th 咬舌。" },
+        { word: "make jiaozi", highlight: "ao", chunks: "make · jiao · zi", ipa: "/meɪk ˈdʒaʊtsə/", pos: "phr.", zh: "包饺子", emoji: "🥟", keyWord: true, formula: "🥟 汉语拼音直译词汇 jiaozi", example: "I'll help my grandmother make jiaozi.", exampleZh: "我会帮奶奶包饺子。", tip: "课本原词为斜体 jiaozi。" },
+        { word: "watch a lion dance", highlight: "io", chunks: "watch a li · on dance", ipa: "/wɒtʃ ə ˈlaɪən dɑːns/", pos: "phr.", zh: "观看舞狮表演", emoji: "🦁", keyWord: true, formula: "🦁 watch a lion dance = 看舞狮", example: "Then I'll watch a lion dance with my family.", exampleZh: "然后我会和家人一起看舞狮表演。", tip: "lion 发 /ˈlaɪən/。" },
+        { word: "have a big meal", highlight: "ea", chunks: "have a big · meal", ipa: "/hæv ə bɪɡ miːl/", pos: "phr.", zh: "吃大餐", emoji: "🍲", keyWord: true, formula: "🍲 have / eat a big meal = 吃一顿大餐", example: "We'll have a big meal together.", exampleZh: "我们将一起吃顿大餐。", tip: "ea 发长音 /iː/。" },
+        { word: "put up", highlight: "up", chunks: "put · up", ipa: "/pʊt ʌp/", pos: "phr.", zh: "搭建；张贴；挂起", emoji: "🎄", keyWord: true, formula: "🎄 put up a Christmas tree = 搭起圣诞树", example: "We put up a Christmas tree at home.", exampleZh: "我们在家里搭起一棵圣诞树。", tip: "也可表示张贴春联/海报。" }
       ],
-      "dialogue": [
-        {
-          "speaker": "Oliver",
-          "avatar": "👦",
-          "en": "How do you celebrate the Spring Festival in China?",
-          "zh": "你们在中国是怎么庆祝春节的？"
-        },
-        {
-          "speaker": "Chen Jie",
-          "avatar": "👧",
-          "en": "We clean the house, hang red lanterns and make jiaozi together!",
-          "zh": "我们大扫除、挂红灯笼，还一起包饺子！"
-        },
-        {
-          "speaker": "Oliver",
-          "avatar": "👦",
-          "en": "That sounds wonderful! Anything else?",
-          "zh": "听起来太棒了！还有什么活动吗？"
-        },
-        {
-          "speaker": "Chen Jie",
-          "avatar": "👧",
-          "en": "We get red packets and watch a lion dance! And at the Mid-Autumn Festival, we eat mooncakes!",
-          "zh": "我们会收到红包，还会看舞狮！到了中秋节，我们就吃月饼！"
-        }
+      phrases: [
+        { en: "clean our house / bring good luck", zh: "打扫房子 / 带来好运", highlight: "good luck", example: "This is hard work, but it'll bring good luck." },
+        { en: "make jiaozi / watch a lion dance", zh: "包饺子 / 看舞狮表演", highlight: "jiaozi", example: "I'll help my grandmother make jiaozi." },
+        { en: "put up a Christmas tree", zh: "搭起圣诞树", highlight: "put up", example: "About one month before Christmas, we put up a Christmas tree at home." },
+        { en: "put a stocking by my bed", zh: "在床边放长筒袜", highlight: "stocking", example: "On Christmas Eve, I always put a stocking by my bed." },
+        { en: "watch fireworks on New Year's Eve", zh: "在除夕夜看烟花", highlight: "fireworks", example: "In the USA, people watch fireworks on New Year's Eve." }
       ],
-      "sentences": [
-        {
-          "en": "We make jiaozi at the Spring Festival.",
-          "zh": "我们在春节包饺子。",
-          "words": [
-            "We",
-            "make",
-            "jiaozi",
-            "at",
-            "the",
-            "Spring",
-            "Festival."
-          ]
-        },
-        {
-          "en": "People eat mooncakes at the Mid-Autumn Festival.",
-          "zh": "人们在中秋节吃月饼。",
-          "words": [
-            "People",
-            "eat",
-            "mooncakes",
-            "at",
-            "the",
-            "Mid-Autumn",
-            "Festival."
-          ]
-        },
-        {
-          "en": "Let us watch a lion dance.",
-          "zh": "我们去看舞狮吧。",
-          "words": [
-            "Let",
-            "us",
-            "watch",
-            "a",
-            "lion",
-            "dance."
-          ]
-        },
-        {
-          "en": "Children get red packets from parents.",
-          "zh": "孩子们从父母那里收到红包。",
-          "words": [
-            "Children",
-            "get",
-            "red",
-            "packets",
-            "from",
-            "parents."
-          ]
-        }
+      keySentences: [
+        { en: "It'll be the Spring Festival next month. We'll clean our house and make jiaozi.", zh: "下个月就是春节了。我们要打扫房子、包饺子。", point: "一般将来时描述节日计划" },
+        { en: "On Christmas Eve, I always put a stocking by my bed. The next morning, there are gifts in it!", zh: "平安夜我总在床边放一只长筒袜，第二天早上里面就有礼物！", point: "on Christmas Eve + there are" },
+        { en: "In Spain, people wait for the clock to ring at midnight and eat 12 grapes—one for each chime.", zh: "在西班牙，人们等到午夜钟响，每响一声吃一颗葡萄，共吃 12 颗。", point: "世界各地新年习俗" }
       ],
-      "phrases": [
-        {
-          "en": "at the Spring Festival",
-          "zh": "在春节",
-          "highlight": "at the",
-          "example": "We wear new clothes at the Spring Festival."
-        },
-        {
-          "en": "make jiaozi",
-          "zh": "包饺子",
-          "highlight": "jiaozi",
-          "example": "My family make jiaozi on New Year's Eve."
-        },
-        {
-          "en": "watch a lion dance",
-          "zh": "看舞狮",
-          "highlight": "watch",
-          "example": "Let's watch a lion dance in the square!"
-        },
-        {
-          "en": "eat mooncakes",
-          "zh": "吃月饼",
-          "highlight": "mooncakes",
-          "example": "People eat mooncakes at the Mid-Autumn Festival."
-        },
-        {
-          "en": "get red packets",
-          "zh": "收红包",
-          "highlight": "red packets",
-          "example": "Children are excited to get red packets."
-        }
+      dialogue: [
+        { speaker: "Li Na", avatar: "👧", en: "Dear Katie, I'm very excited. It'll be the Spring Festival next month!", zh: "亲爱的凯蒂，我太兴奋了。下个月就是春节了！" },
+        { speaker: "Li Na", avatar: "👧", en: "We'll clean our house. This is hard work, but it'll bring good luck. I'll help my grandmother make jiaozi.", zh: "我们要大扫除。这很辛苦，但会带来好运。我会帮奶奶包饺子。" },
+        { speaker: "Li Na", avatar: "👧", en: "Then I'll watch a lion dance with my family, visit my aunt and uncle, and have a big meal together.", zh: "然后我和家人一起看舞狮、探望姑姑叔叔，再一起吃大餐。" },
+        { speaker: "Katie", avatar: "👱‍♀️", en: "The Spring Festival sounds fun! In the UK, our main festival is Christmas.", zh: "春节听起来好有趣！在英国，我们最主要的节日是圣诞节。" },
+        { speaker: "Katie", avatar: "👱‍♀️", en: "We put up a Christmas tree at home. On Christmas Eve, I always put a stocking by my bed. First, we open our gifts. Then, we eat a big meal.", zh: "我们在家搭圣诞树，平安夜我在床边放长筒袜。圣诞节我们先拆礼物，再吃大餐。" }
       ],
-      "keySentences": [
-        {
-          "en": "How do people celebrate the Spring Festival in China?",
-          "zh": "中国人怎么庆祝春节？",
-          "point": "询问节日习俗"
-        },
-        {
-          "en": "At the Spring Festival, families get together and make jiaozi.",
-          "zh": "春节时，家人们团聚在一起包饺子。",
-          "point": "get together = 团聚"
-        },
-        {
-          "en": "At the Mid-Autumn Festival, we eat mooncakes and look at the bright full moon.",
-          "zh": "中秋节时，我们吃月饼、赏明月。",
-          "point": "full moon = 满月"
-        }
+      sentences: [
+        { en: "It'll be the Spring Festival next month.", zh: "下个月就是春节了。", words: ["It'll", "be", "the", "Spring", "Festival", "next", "month."] },
+        { en: "We'll have a big meal together.", zh: "我们将一起吃顿大餐。", words: ["We'll", "have", "a", "big", "meal", "together."] },
+        { en: "We put up a Christmas tree at home.", zh: "我们在家里搭起一棵圣诞树。", words: ["We", "put", "up", "a", "Christmas", "tree", "at", "home."] }
       ],
-      "reading": {
-        "title": "📖 Red Lanterns & Sweet Mooncakes",
-        "text": "Chinese festivals are full of joy and warmth! At the Spring Festival, streets are bright with red lanterns. Families make jiaozi, watch a lion dance and give red packets to children. At the Mid-Autumn Festival, people sit together in the evening, eat sweet mooncakes and enjoy the round bright moon.",
-        "zh": "中国传统节日充满了欢乐与温暖！春节时，大街上挂满喜庆的红灯笼。家人们一起包饺子、看舞狮，还会给孩子发红包。中秋节时，大家晚上围坐在一起，吃甜甜的月饼，欣赏又圆又亮的月亮。",
-        "questions": [
-          {
-            "q": "What do people do at the Spring Festival?",
-            "options": [
-              "Make jiaozi and watch a lion dance",
-              "Eat mooncakes",
-              "Go swimming"
-            ],
-            "answer": 0
-          },
-          {
-            "q": "When do people eat mooncakes?",
-            "options": [
-              "At the Spring Festival",
-              "At the Mid-Autumn Festival",
-              "On Monday"
-            ],
-            "answer": 1
-          }
+      reading: {
+        title: "📖 Extend 课文：New Year's Day around the world",
+        text: "It will be New Year's Day in two days. How do people around the world celebrate it? In China, we celebrate New Year's Day with our family and friends, relax and have fun. In the USA, people watch fireworks on New Year's Eve and watch American football matches on New Year's Day. In Scotland, people visit family and friends and bring a piece of coal for good luck. In Spain, people wait for the clock to ring at midnight and eat 12 grapes—one for each chime!",
+        zh: "两天后就是元旦了，世界各地的人怎么庆祝新年呢？在中国，我们和家人朋友一起放松玩乐，祈愿新年顺利。在美国，人们除夕看烟花、元旦看美式橄榄球赛。在苏格兰，人们走亲访友时会带一块煤象征好运。在西班牙，人们等午夜钟声敲响，每响一声吃一颗葡萄，一共吃 12 颗！",
+        questions: [
+          { q: "What do people in Scotland bring for good luck on New Year's Day?", options: ["12 grapes", "A piece of coal", "Mooncakes"], answer: 1 },
+          { q: "What do people in Spain do at midnight on New Year's Eve?", options: ["Eat 12 grapes", "Watch a lion dance", "Put up a Christmas tree"], answer: 0 }
         ]
       }
     },
+
+    // ==================== Unit 8 ====================
     {
-      "id": "sz26_u8",
-      "number": "Unit 8",
-      "title": "Feelings",
-      "zhTitle": "情绪感受",
-      "emoji": "😊",
-      "patternId": "smile",
-      "color": "#A855F7",
-      "colorLight": "#FAF5FF",
-      "focusPatterns": [
-        {
-          "pre": "How do you feel? → I feel",
-          "key": "excited / relaxed / unhappy",
-          "post": "."
-        },
-        {
-          "pre": "Soft music makes me feel",
-          "key": "relaxed",
-          "post": "."
-        }
+      id: "sz26_u8",
+      number: "Unit 8",
+      title: "How music makes us feel",
+      zhTitle: "音乐、情绪与想象力",
+      emoji: "🎵",
+      patternId: "smile",
+      color: "#8B5CF6",
+      colorLight: "#F5F3FF",
+      focusPatterns: [
+        { pre: "How does it make you feel? → Slow music may make us feel", key: "relaxed", post: ", and fast music may make us feel excited." },
+        { pre: "Music can help us", key: "imagine things", post: ". With fast music, we may imagine an animal running." }
       ],
-      "trap": {
-        "wrong": "I feel exciting about the trip.",
-        "right": "I feel excited about the trip.",
-        "why": "超级大考点！形容“人的感受”用 -ed（excited / relaxed），形容“事物让人觉得……”用 -ing（exciting / relaxing）！"
+      trap: {
+        wrong: "Fast music makes me feel exciting.",
+        right: "Fast music makes me feel excited.",
+        why: "形容“人感到兴奋/放松”用 -ed（excited / relaxed）；形容“音乐令人兴奋”才用 -ing（exciting）！"
       },
-      "project": "🧩 Project：制作「情绪小晴雨表」——写下当你 unhappy 或 nervous 时，什么音乐或手工（比如拼豆）能让你变得 relaxed！",
-      "words": [
-        {
-          "word": "excited",
-          "highlight": "ed",
-          "chunks": "ex · ci · ted",
-          "ipa": "/ɪkˈsaɪtɪd/",
-          "pos": "adj.",
-          "zh": "兴奋的；激动的",
-          "emoji": "🤩",
-          "keyWord": true,
-          "formula": "🤩 人感到兴奋 → -ed 结尾（excited）！",
-          "example": "I feel excited when I finish a 3D bead keychain!",
-          "exampleZh": "当我完成一个 3D 拼豆挂件时，我感到很兴奋！",
-          "tip": "be excited about = 对……感到兴奋。"
-        },
-        {
-          "word": "unhappy",
-          "highlight": "un",
-          "chunks": "un · hap · py",
-          "ipa": "/ʌnˈhæpi/",
-          "pos": "adj.",
-          "zh": "不开心的；难过的",
-          "emoji": "🙁",
-          "keyWord": true,
-          "formula": "❌ un-(不) + 😊 happy(开心) = 不开心！",
-          "example": "Why do you look unhappy today?",
-          "exampleZh": "你今天为什么看起来不开心？",
-          "tip": "前缀 un- 表示否定，就像 unhealthy（不健康）！"
-        },
-        {
-          "word": "relaxed",
-          "highlight": "ed",
-          "chunks": "re · laxed",
-          "ipa": "/rɪˈlækst/",
-          "pos": "adj.",
-          "zh": "放松的；轻松的",
-          "emoji": "😌",
-          "keyWord": true,
-          "formula": "🎵 听轻音乐、玩拼豆 → feel relaxed（放松的）",
-          "example": "Listening to soft music makes me feel relaxed.",
-          "exampleZh": "听轻音乐让我感到很放松。",
-          "tip": "注意 ed 在 x 后面清化发 /t/ 音！"
-        },
-        {
-          "word": "feeling",
-          "highlight": "ee",
-          "chunks": "fee · ling",
-          "ipa": "/ˈfiːlɪŋ/",
-          "pos": "n.",
-          "zh": "感受；情绪",
-          "emoji": "💭",
-          "keyWord": true,
-          "formula": "💭 feel(感觉) + ing = feeling(感受)",
-          "example": "Music can change our feelings.",
-          "exampleZh": "音乐可以改变我们的情绪。",
-          "tip": "talk about feelings = 谈论感受。"
-        },
-        {
-          "word": "worried",
-          "highlight": "ied",
-          "chunks": "wor · ried",
-          "ipa": "/ˈwʌrid/",
-          "pos": "adj.",
-          "zh": "担心的；焦虑的",
-          "emoji": "😟",
-          "keyWord": true,
-          "formula": "😟 worry 变 y 为 i 加 ed → worried",
-          "example": "Don't be worried about the test.",
-          "exampleZh": "别担心考试。",
-          "tip": "be worried about = 担心……。"
-        },
-        {
-          "word": "nervous",
-          "highlight": "ous",
-          "chunks": "ner · vous",
-          "ipa": "/ˈnɜːvəs/",
-          "pos": "adj.",
-          "zh": "紧张的",
-          "emoji": "😬",
-          "keyWord": true,
-          "formula": "😬 上台发言心跳加速 → nervous",
-          "example": "Take a deep breath when you feel nervous.",
-          "exampleZh": "感到紧张时做个深呼吸。",
-          "tip": "er 发 /ɜː/，ous 结尾形容词。"
-        },
-        {
-          "word": "proud",
-          "highlight": "ou",
-          "chunks": "pr · ou · d",
-          "ipa": "/praʊd/",
-          "pos": "adj.",
-          "zh": "自豪的；骄傲的",
-          "emoji": "🏅",
-          "keyWord": true,
-          "formula": "🏅 be proud of = 为……感到自豪",
-          "example": "I am proud of my Perler bead artworks!",
-          "exampleZh": "我为我的拼豆作品感到自豪！",
-          "tip": "ou 发 /aʊ/，像 cloud（云）。"
-        },
-        {
-          "word": "angry",
-          "highlight": "an",
-          "chunks": "an · gry",
-          "ipa": "/ˈæŋɡri/",
-          "pos": "adj.",
-          "zh": "生气的",
-          "emoji": "😠",
-          "keyWord": false,
-          "formula": "😠 没有 h！别和 hungry(饿的) 搞混",
-          "example": "Count to ten when you feel angry.",
-          "exampleZh": "生气的时候数到十。",
-          "tip": "情绪管理好词。"
-        },
-        {
-          "word": "calm",
-          "highlight": "l",
-          "chunks": "c · al · m",
-          "ipa": "/kɑːm/",
-          "pos": "adj.",
-          "zh": "平静的；冷静的",
-          "emoji": "🧘",
-          "keyWord": false,
-          "formula": "🧘 静音陷阱：字母 l 不发音！读 /kɑːm/",
-          "example": "Stay calm and try again.",
-          "exampleZh": "保持冷静，再试一次。",
-          "tip": "calm down = 冷静下来。"
-        },
-        {
-          "word": "cheer up",
-          "highlight": "ee",
-          "chunks": "cheer · up",
-          "ipa": "/tʃɪə(r) ʌp/",
-          "pos": "phr.",
-          "zh": "振作起来；开心起来",
-          "emoji": "🌟",
-          "keyWord": true,
-          "formula": "🌟 cheer(欢呼) + up(向上) = 振作开心起来！",
-          "example": "Cheer up! Let's play a fun game.",
-          "exampleZh": "振作起来！我们来玩个有趣的游戏吧。",
-          "tip": "安慰朋友的温暖短语！"
-        }
+      project: "🧩 课本分享：选一首你今天想听的音乐，说说它让你产生怎样的感受与想象！",
+      words: [
+        { word: "fast", highlight: "a", chunks: "f · a · st", ipa: "/fɑːst/", pos: "adj.", zh: "快的", emoji: "⚡", keyWord: true, formula: "⚡ fast music = 快节奏音乐", example: "Fast music may make us feel excited.", exampleZh: "快音乐可能会让我们感到兴奋。", tip: "反义词是 slow。" },
+        { word: "slow", highlight: "ow", chunks: "sl · ow", ipa: "/sləʊ/", pos: "adj.", zh: "慢的", emoji: "🐢", keyWord: true, formula: "🐢 slow music = 舒缓的慢音乐", example: "Zhang Liang listens to slow music at night.", exampleZh: "张亮晚上听慢音乐。", tip: "ow 发 /əʊ/。" },
+        { word: "excited", highlight: "ed", chunks: "ex · ci · ted", ipa: "/ɪkˈsaɪtɪd/", pos: "adj.", zh: "兴奋的", emoji: "🤩", keyWord: true, formula: "🤩 feel excited = 感到兴奋（形容人）", example: "Fast music may make us feel excited.", exampleZh: "快音乐可能会让我们感到兴奋。", tip: "修饰人用 -ed。" },
+        { word: "unhappy", highlight: "un", chunks: "un · hap · py", ipa: "/ʌnˈhæpi/", pos: "adj.", zh: "不开心的", emoji: "😔", keyWord: true, formula: "😔 un-(否定前缀) + happy = 不开心", example: "The same music can make one person feel happy and another unhappy.", exampleZh: "同一首音乐可能让一个人开心，让另一个人不开心。", tip: "un- 表示“不”。" },
+        { word: "feel", highlight: "ee", chunks: "f · ee · l", ipa: "/fiːl/", pos: "v.", zh: "觉得；感到", emoji: "💓", keyWord: true, formula: "💓 make sb feel + 形容词", example: "How does this flute music make you feel?", exampleZh: "这段长笛音乐让你感觉如何？", tip: "ee 发长音 /iː/。" },
+        { word: "feeling", highlight: "ing", chunks: "fee · ling", ipa: "/ˈfiːlɪŋ/", pos: "n.", zh: "感情；情绪", emoji: "🎭", keyWord: true, formula: "🎭 different feelings = 不同的情绪感受", example: "Different music makes us have different feelings.", exampleZh: "不同的音乐带给我们不同的感受。", tip: "可数名词，常加 s。" },
+        { word: "relaxed", highlight: "ed", chunks: "re · laxed", ipa: "/rɪˈlækst/", pos: "adj.", zh: "放松的", emoji: "😌", keyWord: true, formula: "😌 feel relaxed = 感到放松", example: "Slow music may make us feel relaxed.", exampleZh: "慢音乐可能会让我们感到放松。", tip: "ed 在 x 后发 /t/。" },
+        { word: "person", highlight: "er", chunks: "per · son", ipa: "/ˈpɜːsn/", pos: "n.", zh: "人", emoji: "🧑", keyWord: true, formula: "🧑 one person ... and another ...", example: "The same music can make one person feel happy and another unhappy.", exampleZh: "同一首音乐可以让一个人开心、另一个人不开心。", tip: "单数人用 person，复数常用 people。" },
+        { word: "imagination", highlight: "tion", chunks: "i · ma · gi · na · tion", ipa: "/ɪˌmædʒɪˈneɪʃn/", pos: "n.", zh: "想象；想象力", emoji: "🌈", keyWord: true, formula: "🌈 Music and imagination = 音乐与想象力", example: "Music is great for our imagination.", exampleZh: "音乐非常有助于我们的想象力。", tip: "名词后缀 -tion。" },
+        { word: "imagine", highlight: "gi", chunks: "i · ma · gine", ipa: "/ɪˈmædʒɪn/", pos: "v.", zh: "想象", emoji: "💭", keyWord: true, formula: "💭 imagine an animal running = 想象一只动物在奔跑", example: "With fast music, we may imagine an animal running.", exampleZh: "听着快音乐，我们可能会想象一只动物在奔跑。", tip: "动词 imagine → 名词 imagination。" },
+        { word: "all over the world", highlight: "or", chunks: "all · o · ver · the · world", ipa: "/ɔːl ˈəʊvə ðə wɜːld/", pos: "phr.", zh: "世界各地", emoji: "🌎", keyWord: true, formula: "🌎 all over the world = around the world", example: "People all over the world enjoy music.", exampleZh: "世界各地的人们都喜爱音乐。", tip: "world 中 or 发 /ɜː/。" }
       ],
-      "dialogue": [
-        {
-          "speaker": "Amy",
-          "avatar": "👧",
-          "en": "Hi, Sam. You look unhappy. What's the matter?",
-          "zh": "嗨，萨姆。你看起来不开心。怎么了？"
-        },
-        {
-          "speaker": "Sam",
-          "avatar": "👦",
-          "en": "I feel nervous about our English show tomorrow.",
-          "zh": "我对明天的英语表演感到很紧张。"
-        },
-        {
-          "speaker": "Amy",
-          "avatar": "👧",
-          "en": "Cheer up! Listen to this soft music. It makes me feel relaxed.",
-          "zh": "振作起来！听听这首轻音乐，它会让我感到很放松。"
-        },
-        {
-          "speaker": "Sam",
-          "avatar": "👦",
-          "en": "Thank you, Amy! Now I feel calm and excited to try!",
-          "zh": "谢谢你，艾米！现在我平静多了，而且很兴奋想去试试！"
-        }
+      phrases: [
+        { en: "all over the world / around the world", zh: "世界各地", highlight: "world", example: "People around the world enjoy music." },
+        { en: "make us feel relaxed / excited", zh: "让我们感到放松 / 兴奋", highlight: "feel", example: "Slow music may make us feel relaxed, and fast music may make us feel excited." },
+        { en: "help us imagine things", zh: "帮助我们想象事物", highlight: "imagine", example: "Music can help us imagine things." },
+        { en: "sound like birds or rain", zh: "听起来像鸟鸣或雨声", highlight: "sound like", example: "The fast notes sound like birds or rain." },
+        { en: "enjoy the music", zh: "享受音乐", highlight: "enjoy", example: "You work hard and play well, but don't forget to enjoy the music." }
       ],
-      "sentences": [
-        {
-          "en": "Soft music makes me feel relaxed.",
-          "zh": "轻音乐让我感到放松。",
-          "words": [
-            "Soft",
-            "music",
-            "makes",
-            "me",
-            "feel",
-            "relaxed."
-          ]
-        },
-        {
-          "en": "Why do you look unhappy today?",
-          "zh": "你今天为什么看起来不开心？",
-          "words": [
-            "Why",
-            "do",
-            "you",
-            "look",
-            "unhappy",
-            "today?"
-          ]
-        },
-        {
-          "en": "I feel excited about the trip.",
-          "zh": "我对这次旅行感到兴奋。",
-          "words": [
-            "I",
-            "feel",
-            "excited",
-            "about",
-            "the",
-            "trip."
-          ]
-        },
-        {
-          "en": "I am proud of my artwork.",
-          "zh": "我为我的作品感到自豪。",
-          "words": [
-            "I",
-            "am",
-            "proud",
-            "of",
-            "my",
-            "artwork."
-          ]
-        }
+      keySentences: [
+        { en: "Different music makes us have different feelings.", zh: "不同的音乐让我们产生不同的感受。", point: "make sb do sth" },
+        { en: "Slow music may make us feel relaxed, and fast music may make us feel excited.", zh: "慢音乐可能让我们感到放松，快音乐可能让我们感到兴奋。", point: "may 表示推测 + -ed 情绪形容词" },
+        { en: "With fast music, we may imagine an animal running. With slow music, we may imagine an animal sleeping.", zh: "伴着快音乐，我们可能想象动物在奔跑；伴着慢音乐，我们可能想象动物在睡觉。", point: "imagine sb/sth doing" }
       ],
-      "phrases": [
-        {
-          "en": "feel excited / feel relaxed",
-          "zh": "感到兴奋 / 感到放松",
-          "highlight": "-ed 形容人",
-          "example": "I feel relaxed when I listen to soft music."
-        },
-        {
-          "en": "be worried about",
-          "zh": "担心……",
-          "highlight": "worried about",
-          "example": "Don't be worried about your test."
-        },
-        {
-          "en": "be proud of",
-          "zh": "为……感到自豪",
-          "highlight": "proud of",
-          "example": "My parents are proud of me."
-        },
-        {
-          "en": "cheer up",
-          "zh": "振作起来；开心起来",
-          "highlight": "cheer up",
-          "example": "Cheer up! Everything will be fine."
-        },
-        {
-          "en": "take a deep breath",
-          "zh": "做个深呼吸",
-          "highlight": "deep breath",
-          "example": "Take a deep breath when you feel nervous."
-        }
+      dialogue: [
+        { speaker: "Mr White", avatar: "👨‍🏫", en: "Eric is sick. You're going to play his part tonight.", zh: "埃里克生病了，今晚由你来演奏他的部分。" },
+        { speaker: "Lisa", avatar: "👧", en: "Eric is so good. I can't play like Eric.", zh: "埃里克吹得太好了，我吹不出他那样。" },
+        { speaker: "Mr White", avatar: "👨‍🏫", en: "Eric plays well, and so do you. Listen to this recording on my computer.", zh: "埃里克吹得好，你也是。听听我电脑里这段录音。" },
+        { speaker: "Lisa", avatar: "👧", en: "The fast notes sound like birds or rain. That's beautiful. I'll play like that one day!", zh: "那些快速音符听起来像鸟鸣或雨声，太美了！总有一天我也要吹成那样！" },
+        { speaker: "Mr White", avatar: "👨‍🏫", en: "Lisa, that's you playing! You work hard and play well, but don't forget to enjoy the music. You're a great musician.", zh: "丽莎，那就是你在吹呀！你很努力也吹得很好，但别忘了享受音乐，你是很棒的音乐家。" }
       ],
-      "keySentences": [
-        {
-          "en": "How does music make you feel? Soft music makes me feel relaxed.",
-          "zh": "音乐让你感觉如何？轻音乐让我感到放松。",
-          "point": "make sb feel + 形容词"
-        },
-        {
-          "en": "Don't feel unhappy. Cheer up and talk to your friends!",
-          "zh": "别不开心啦，振作起来和朋友聊聊吧！",
-          "point": "安慰他人的地道表达"
-        },
-        {
-          "en": "I am so proud of my 3D Perler bead artwork!",
-          "zh": "我为我的 3D 拼豆作品感到超级自豪！",
-          "point": "be proud of"
-        }
+      sentences: [
+        { en: "Slow music may make us feel relaxed.", zh: "慢音乐可能让我们感到放松。", words: ["Slow", "music", "may", "make", "us", "feel", "relaxed."] },
+        { en: "Music can help us imagine things.", zh: "音乐可以帮助我们想象事物。", words: ["Music", "can", "help", "us", "imagine", "things."] },
+        { en: "The fast notes sound like birds or rain.", zh: "快速音符听起来像鸟鸣或雨声。", words: ["The", "fast", "notes", "sound", "like", "birds", "or", "rain."] }
       ],
-      "reading": {
-        "title": "📖 How Music Changes Our Feelings",
-        "text": "Music is like magic for our feelings! When Mia feels nervous before a piano show, she listens to slow, soft music and takes a deep breath. Soon she feels calm and relaxed. When she wants to do exercise, fast music makes her feel excited and full of energy!",
-        "zh": "音乐对我们的情绪来说就像魔法一样！当米娅在钢琴演出前感到紧张时，她会听舒缓的轻音乐并做个深呼吸，很快她就平静放松下来。当她想做运动时，快节奏的音乐又会让她感到兴奋、充满能量！",
-        "questions": [
-          {
-            "q": "How does slow, soft music make Mia feel?",
-            "options": [
-              "Angry",
-              "Calm and relaxed",
-              "Unhappy"
-            ],
-            "answer": 1
-          },
-          {
-            "q": "When does Mia listen to fast music?",
-            "options": [
-              "When she wants to sleep",
-              "When she wants to do exercise",
-              "When she is sad"
-            ],
-            "answer": 1
-          }
+      reading: {
+        title: "📖 Explore & Extend 课文：How music makes us feel & Lisa's flute",
+        text: "People around the world enjoy music. Different music makes us have different feelings: slow music may make us feel relaxed, and fast music may make us feel excited. Music can also help us imagine an animal running or sleeping. In 'Lisa's flute', Lisa is worried before the big concert because Eric is sick and she has to play his part. Mr White plays a recording where the fast notes sound like birds or rain. Lisa loves it—and is surprised to learn it is her own playing! Mr White reminds her: 'Don't forget to enjoy the music. You're a great musician.'",
+        zh: "世界各地的人们都喜爱音乐。不同的音乐带给我们不同的感受：慢音乐令人放松，快音乐令人兴奋，音乐还能激发我们想象动物奔跑或沉睡。在《丽莎的长笛》故事里，埃里克生病了，丽莎要顶替他登台演出，非常紧张。怀特老师播放了一段如鸟鸣雨声般动听的录音，丽莎赞叹不已，没想到那正是她自己吹的！怀特老师鼓励她：“别忘了享受音乐，你是一位很棒的音乐家。”",
+        questions: [
+          { q: "What may we imagine with slow music?", options: ["An animal sleeping", "An animal running", "A high-speed train"], answer: 0 },
+          { q: "Who was actually playing the flute in Mr White's computer recording?", options: ["Eric", "Mr White", "Lisa"], answer: 2 }
         ]
       }
     },
+
+    // ==================== Bonus Unit: Perler Beads ====================
     {
-      "id": "sz26_bonus_beads",
-      "number": "彩蛋关",
-      "title": "Perler Bead Studio",
-      "zhTitle": "拼豆英语小词典",
-      "emoji": "🌈",
-      "patternId": "rainbow",
-      "color": "#FF6B9D",
-      "colorLight": "#FFF0F6",
-      "focusPatterns": [
-        {
-          "pre": "First, put the beads on the",
-          "key": "pegboard",
-          "post": "with tweezers."
-        },
-        {
-          "pre": "Then, ask parents to",
-          "key": "iron",
-          "post": "them into a keychain!"
-        }
+      id: "sz26_bonus_beads",
+      number: "Bonus",
+      title: "Perler Bead Workshop",
+      zhTitle: "拼豆英语小词典（彩蛋关）",
+      emoji: "🌈",
+      patternId: "rainbow",
+      color: "#EC4899",
+      colorLight: "#FDF2F8",
+      focusPatterns: [
+        { pre: "First, put the beads on the", key: "pegboard", post: " with tweezers." },
+        { pre: "Then, iron them so they", key: "melt together into a keychain", post: "!" }
       ],
-      "trap": {
-        "wrong": "I use a tweezer.",
-        "right": "I use a pair of tweezers.",
-        "why": "镊子有两条夹腿，像剪刀(scissors)一样永远用复数 tweezers！"
+      trap: {
+        wrong: "a tweezer",
+        right: "a pair of tweezers",
+        why: "tweezers（镊子）像 scissors（剪刀）一样成双成对，必须用复数形式！"
       },
-      "project": "🧩 Project：去「自由画板」原创一幅专属拼豆作品，熨烫定型后用 2 句英语向爸爸妈妈介绍它！",
-      "words": [
-        {
-          "word": "bead",
-          "highlight": "ea",
-          "chunks": "b · ea · d",
-          "ipa": "/biːd/",
-          "pos": "n.",
-          "zh": "珠子；拼豆",
-          "emoji": "🫧",
-          "keyWord": true,
-          "formula": "🫧 ea 发长音 /iː/，拼豆 = Perler beads",
-          "example": "I have a box of colourful beads!",
-          "exampleZh": "我有一盒五颜六色的拼豆！",
-          "tip": "你最爱的手工英文词！"
-        },
-        {
-          "word": "pattern",
-          "highlight": "tt",
-          "chunks": "pat · tern",
-          "ipa": "/ˈpætən/",
-          "pos": "n.",
-          "zh": "图纸；图案",
-          "emoji": "📐",
-          "keyWord": true,
-          "formula": "📐 双写 t：pat-tern（拼豆必备图纸）",
-          "example": "Let's choose a cute lantern pattern.",
-          "exampleZh": "我们来选一张可爱的灯笼图纸吧。",
-          "tip": "follow the pattern = 跟着图纸拼。"
-        },
-        {
-          "word": "pegboard",
-          "highlight": "peg",
-          "chunks": "peg · board",
-          "ipa": "/ˈpeɡbɔːd/",
-          "pos": "n.",
-          "zh": "拼豆钉板",
-          "emoji": "🟦",
-          "keyWord": true,
-          "formula": "🟦 peg(小钉子) + board(板子) = 钉板！",
-          "example": "Put each bead on the pegboard.",
-          "exampleZh": "把每一颗豆子放到钉板上。",
-          "tip": "合成词超形象！"
-        },
-        {
-          "word": "tweezers",
-          "highlight": "ee",
-          "chunks": "twee · zers",
-          "ipa": "/ˈtwiːzəz/",
-          "pos": "n.",
-          "zh": "镊子",
-          "emoji": "🥢",
-          "keyWord": true,
-          "formula": "🥢 两条夹腿 → 永远用复数 tweezers！",
-          "example": "Use tweezers to pick up small beads.",
-          "exampleZh": "用镊子夹起小豆子。",
-          "tip": "a pair of tweezers = 一把镊子。"
-        },
-        {
-          "word": "iron",
-          "highlight": "ir",
-          "chunks": "i · ron",
-          "ipa": "/ˈaɪən/",
-          "pos": "n./v.",
-          "zh": "熨斗；熨烫",
-          "emoji": "🔥",
-          "keyWord": true,
-          "formula": "🔥 记得 Unit 6 的 env-iron-ment 里也藏着它！",
-          "example": "Ask Mum to iron the beads carefully.",
-          "exampleZh": "请妈妈帮忙小心熨烫拼豆。",
-          "tip": "英音里 r 不发音，读 /ˈaɪən/。"
-        },
-        {
-          "word": "melt",
-          "highlight": "el",
-          "chunks": "m · e · lt",
-          "ipa": "/melt/",
-          "pos": "v.",
-          "zh": "融化；融合",
-          "emoji": "✨",
-          "keyWord": false,
-          "formula": "✨ 豆子受热融合 = melt together",
-          "example": "The beads melt together when they get hot.",
-          "exampleZh": "豆子受热后会融在一起。",
-          "tip": "冰激凌融化也是 melt。"
-        },
-        {
-          "word": "pixel",
-          "highlight": "x",
-          "chunks": "pi · xel",
-          "ipa": "/ˈpɪksl/",
-          "pos": "n.",
-          "zh": "像素",
-          "emoji": "👾",
-          "keyWord": false,
-          "formula": "👾 pixel art = 像素画",
-          "example": "Perler beads look like cool pixel art!",
-          "exampleZh": "拼豆看起来就像酷酷的像素画！",
-          "tip": "游戏和拼豆的共同语言！"
-        },
-        {
-          "word": "keychain",
-          "highlight": "key",
-          "chunks": "key · chain",
-          "ipa": "/ˈkiːtʃeɪn/",
-          "pos": "n.",
-          "zh": "钥匙扣；挂件",
-          "emoji": "🔑",
-          "keyWord": true,
-          "formula": "🔑 key(钥匙) + ⛓️ chain(链子) = 钥匙扣挂件！",
-          "example": "I made a 3D rainbow bead keychain!",
-          "exampleZh": "我做了一个 3D 彩虹拼豆挂件！",
-          "tip": "挂在书包上最帅！"
-        }
+      project: "🧩 彩蛋任务：去全屏拼豆工坊创作一枚原创 12×12 像素挂件，并用英语介绍制作步骤！",
+      words: [
+        { word: "bead", highlight: "ea", chunks: "b · ea · d", ipa: "/biːd/", pos: "n.", zh: "珠子；拼豆", emoji: "🫧", keyWord: true, formula: "🫧 Perler beads = 拼豆", example: "Put a red bead on the pegboard.", exampleZh: "放一颗红拼豆到钉板上。", tip: "ea 发长音 /iː/。" },
+        { word: "pegboard", highlight: "board", chunks: "peg · board", ipa: "/ˈpeɡbɔːd/", pos: "n.", zh: "拼豆钉板", emoji: "🎛️", keyWord: true, formula: "🎛️ peg(钉子) + board(板)", example: "First, choose a square pegboard.", exampleZh: "首先选一块方形钉板。", tip: "合成词非常好记。" },
+        { word: "tweezers", highlight: "ee", chunks: "twee · zers", ipa: "/ˈtwiːzəz/", pos: "n.", zh: "镊子", emoji: "🥢", keyWord: true, formula: "🥢 a pair of tweezers = 一把镊子", example: "Pick up the tiny bead with a pair of tweezers.", exampleZh: "用镊子夹起小小的拼豆。", tip: "总是用复数！" },
+        { word: "pattern", highlight: "tt", chunks: "pat · tern", ipa: "/ˈpætn/", pos: "n.", zh: "图纸；图案", emoji: "📐", keyWord: true, formula: "📐 follow the pattern = 照着图纸拼", example: "Follow the pattern step by step.", exampleZh: "一步步照着图纸拼。", tip: "双写 t。" },
+        { word: "iron", highlight: "ir", chunks: "i · ron", ipa: "/ˈaɪən/", pos: "v./n.", zh: "熨烫；熨斗", emoji: "🔥", keyWord: true, formula: "🔥 ask parents to iron them = 请爸妈帮忙熨烫", example: "My mum helps me iron the beads.", exampleZh: "妈妈帮我熨烫拼豆。", tip: "字母 r 在英音里不发音。" },
+        { word: "keychain", highlight: "ai", chunks: "key · chain", ipa: "/ˈkiːtʃeɪn/", pos: "n.", zh: "钥匙扣；挂件", emoji: "🔑", keyWord: true, formula: "🔑 key(钥匙) + chain(链条) = 挂件", example: "My rainbow beads turn into a cool keychain!", exampleZh: "我的彩虹拼豆变成了一个酷炫挂件！", tip: "ai 发 /eɪ/。" }
       ],
-      "dialogue": [
-        {
-          "speaker": "Me",
-          "avatar": "🧒",
-          "en": "Look at my new Perler bead pattern! It's a red lantern.",
-          "zh": "看我的新拼豆图纸！是一盏红灯笼。"
-        },
-        {
-          "speaker": "Friend",
-          "avatar": "👧",
-          "en": "Wow! Can I use the tweezers to help you?",
-          "zh": "哇！我可以用镊子帮你一起拼吗？"
-        },
-        {
-          "speaker": "Me",
-          "avatar": "🧒",
-          "en": "Sure! Put the red beads on the pegboard carefully.",
-          "zh": "当然可以！小心地把红豆子放到钉板上。"
-        },
-        {
-          "speaker": "Friend",
-          "avatar": "👧",
-          "en": "Done! Let's ask Mum to iron it into a 3D keychain!",
-          "zh": "拼好啦！请妈妈帮忙熨烫成 3D 挂件吧！"
-        }
+      phrases: [
+        { en: "a pair of tweezers", zh: "一把镊子", highlight: "tweezers", example: "Pick up the tiny bead with a pair of tweezers." },
+        { en: "follow the pattern", zh: "跟着图纸拼", highlight: "pattern", example: "Follow the pattern step by step." },
+        { en: "melt together", zh: "融化粘在一起", highlight: "melt", example: "The beads melt together under the hot iron." },
+        { en: "turn into a keychain", zh: "变成一个挂件", highlight: "keychain", example: "My rainbow beads turn into a cool keychain!" }
       ],
-      "sentences": [
-        {
-          "en": "Put the beads on the pegboard.",
-          "zh": "把豆子放到钉板上。",
-          "words": [
-            "Put",
-            "the",
-            "beads",
-            "on",
-            "the",
-            "pegboard."
-          ]
-        },
-        {
-          "en": "Use tweezers to pick up beads.",
-          "zh": "用镊子夹起豆子。",
-          "words": [
-            "Use",
-            "tweezers",
-            "to",
-            "pick",
-            "up",
-            "beads."
-          ]
-        },
-        {
-          "en": "I made a cute bead keychain.",
-          "zh": "我做了一个可爱的拼豆挂件。",
-          "words": [
-            "I",
-            "made",
-            "a",
-            "cute",
-            "bead",
-            "keychain."
-          ]
-        }
+      keySentences: [
+        { en: "First, choose a pattern and put the beads on the pegboard.", zh: "首先，选一张图纸，把豆子一颗颗放到钉板上。", point: "First... Then... 步骤表达" },
+        { en: "Then, cover them with ironing paper and ask parents to iron them.", zh: "然后盖上烘焙纸，请爸爸妈妈帮忙熨烫。", point: "安全用熨斗表达" }
       ],
-      "phrases": [
-        {
-          "en": "a pair of tweezers",
-          "zh": "一把镊子",
-          "highlight": "tweezers",
-          "example": "Pick up the tiny bead with a pair of tweezers."
-        },
-        {
-          "en": "follow the pattern",
-          "zh": "跟着图纸拼",
-          "highlight": "pattern",
-          "example": "Follow the pattern step by step."
-        },
-        {
-          "en": "melt together",
-          "zh": "融化粘在一起",
-          "highlight": "melt",
-          "example": "The beads melt together under the hot iron."
-        },
-        {
-          "en": "turn into a keychain",
-          "zh": "变成一个挂件",
-          "highlight": "keychain",
-          "example": "My rainbow beads turn into a cool keychain!"
-        }
+      dialogue: [
+        { speaker: "Lily", avatar: "👧", en: "Look at my 3D Perler bead keychain! First, I follow the pattern on the pegboard.", zh: "看我的 3D 拼豆挂件！首先我照着图纸在钉板上拼。" },
+        { speaker: "Mum", avatar: "👩", en: "Let me help you iron it with ironing paper so the beads melt together!", zh: "我来帮你垫上烘焙纸熨烫，让豆子融化粘在一起！" }
       ],
-      "keySentences": [
-        {
-          "en": "First, choose a pattern and put the beads on the pegboard.",
-          "zh": "首先，选一张图纸，把豆子一颗颗放到钉板上。",
-          "point": "First... Then... 步骤表达"
-        },
-        {
-          "en": "Then, cover them with ironing paper and ask parents to iron them.",
-          "zh": "然后盖上烘焙纸，请爸爸妈妈帮忙熨烫。",
-          "point": "安全用熨斗表达"
-        }
+      sentences: [
+        { en: "Follow the pattern step by step.", zh: "一步一步照着图纸拼。", words: ["Follow", "the", "pattern", "step", "by", "step."] },
+        { en: "My rainbow beads turn into a cool keychain!", zh: "我的彩虹拼豆变成了一个酷炫挂件！", words: ["My", "rainbow", "beads", "turn", "into", "a", "cool", "keychain!"] }
       ],
-      "reading": {
-        "title": "📖 My Little Bead Workshop",
-        "text": "Making Perler beads is a super fun hobby! First, I choose a colourful pattern like a red lantern or a cute apple. Next, I use tweezers to put each bead on the pegboard. Finally, my mum helps me iron the beads so they melt together into a shiny 3D keychain!",
-        "zh": "做拼豆是一个超级有趣的爱好！首先，我选一张彩色图纸，比如红灯笼或可爱苹果。接着，我用镊子把每颗豆子放到钉板上。最后，妈妈帮我把豆子熨烫融合在一起，变成一枚闪亮的 3D 挂件！",
-        "questions": [
-          {
-            "q": "What tool do we use to pick up small beads?",
-            "options": [
-              "Tweezers",
-              "A spoon",
-              "A ruler"
-            ],
-            "answer": 0
-          },
-          {
-            "q": "Who helps iron the hot beads?",
-            "options": [
-              "A cat",
-              "Mum / Parents",
-              "Nobody"
-            ],
-            "answer": 1
-          }
+      reading: {
+        title: "📖 My Little Bead Workshop",
+        text: "Making Perler beads is a super fun hobby! First, I choose a colourful pattern like a red lantern or a cute bunny. Next, I use a pair of tweezers to put each bead on the pegboard. Finally, my mum helps me iron the beads so they melt together into a shiny 3D keychain!",
+        zh: "做拼豆是一个超级有趣的爱好！首先，我选一张彩色图纸，比如红灯笼或奶油兔。接着，我用镊子把每颗豆子放到钉板上。最后，妈妈帮我把豆子熨烫融合在一起，变成一枚闪亮的 3D 挂件！",
+        questions: [
+          { q: "What tool do we use to pick up small beads?", options: ["A pair of tweezers", "A spoon", "A ruler"], answer: 0 },
+          { q: "Who helps iron the hot beads?", options: ["A cat", "Mum / Parents", "Nobody"], answer: 1 }
         ]
       }
     }

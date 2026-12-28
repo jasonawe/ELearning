@@ -124,24 +124,24 @@ describe("src/store 集中式状态管理", () => {
       today: () => "2026-12-28"
     });
 
-    store.actions.markWordMastered("sz26_u1", "hobby");
-    expect(store.getState().mastered["sz26_u1:hobby"]).toBe(true);
-    expect(store.getState().wordReviews["sz26_u1:hobby"].stage).toBe(0);
+    store.actions.markWordMastered("sz26_u1", "weekend");
+    expect(store.getState().mastered["sz26_u1:weekend"]).toBe(true);
+    expect(store.getState().wordReviews["sz26_u1:weekend"].stage).toBe(0);
 
     // 未到期时作为最近已学词回退展示
     const recent = getDueReviewWords(store.getState(), fakeNow);
     expect(recent).toHaveLength(1);
-    expect(recent[0].key).toBe("sz26_u1:hobby");
+    expect(recent[0].key).toBe("sz26_u1:weekend");
 
     // 推进 2 天后到期
     fakeNow += 2 * 24 * 3600 * 1000;
     const due = getDueReviewWords(store.getState(), fakeNow);
     expect(due).toHaveLength(1);
 
-    const res = store.actions.completeReviewWord("sz26_u1:hobby", 0);
+    const res = store.actions.completeReviewWord("sz26_u1:weekend", 0);
     expect(res.nextStage).toBe(1);
     expect(res.nextDays).toBe(3);
-    expect(store.getState().wordReviews["sz26_u1:hobby"].stage).toBe(1);
+    expect(store.getState().wordReviews["sz26_u1:weekend"].stage).toBe(1);
   });
 
   it("recordMistake 去重写入，removeMistake 移除并自动持久化", () => {
