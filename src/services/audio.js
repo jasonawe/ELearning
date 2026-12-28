@@ -56,16 +56,16 @@ const NOVELTY_EXCLUDE =
 const ROLE_VOICE_PATTERNS = {
   female: [
     /Google UK English Female/i,
-    /Samantha/i,
-    /Sonia|Libby|Aria|Jenny|Serena|Martha|Kate/i,
-    /Karen|Moira|Tessa|Fiona|Victoria|Zira/i
+    /Serena|Martha|Kate|Sonia|Libby/i,
+    /Karen/i,
+    /Samantha|Aria|Jenny|Moira|Tessa|Fiona|Victoria|Zira/i
   ],
   girl: [
     /Karen/i,
     /Moira/i,
-    /Google US English/i,
-    /Samantha/i,
-    /Tessa|Fiona|Libby|Aria|Ana/i
+    /Google UK English Female/i,
+    /Serena|Martha|Kate|Libby/i,
+    /Samantha|Tessa|Fiona|Aria|Ana/i
   ],
   male: [
     /Google UK English Male/i,
@@ -151,7 +151,7 @@ export function speak(text, options = {}) {
   const profile = inferVoiceProfile(options);
   const enVoice = pickVoiceForRole(profile.role);
   if (enVoice) utter.voice = enVoice;
-  utter.lang = enVoice ? enVoice.lang : "en-US";
+  utter.lang = enVoice ? enVoice.lang : "en-GB";
   const baseRate = store.getState().slowSpeech ? 0.72 : 0.9;
   utter.rate = Math.max(0.65, Math.min(1.02, baseRate + profile.rateBoost));
   utter.pitch = profile.pitch;
