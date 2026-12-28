@@ -59,47 +59,52 @@ export function renderStageCards(panel, unit, { scope, switchStage }) {
     return;
   }
 
+  const scoreHtml = renderSpeechScoreHtml(w.word);
+
   panel.innerHTML = `
-    <div class="flashcard-wrap">
+    <div class="flashcard-wrap ${scoreHtml ? "has-score-layout" : ""}">
       <div class="card-counter">
         <span>第 ${ui.cardIdx + 1} / ${total} 个单词 · ${isDone ? "✅ 已掌握" : "🫧 学会可领 +2 颗豆"}</span>
         <button class="btn btn-ghost btn-sm" id="btn-toggle-wall">📋 全单元重点速记墙</button>
       </div>
 
-      <div class="flip-scene">
-        <div class="flip-card-3d ${ui.cardFlipped ? "is-flipped" : ""}" id="flip-card-3d">
-          <div class="flip-face">
-            ${w.keyWord ? `<div class="key-star-badge">⭐ 单元核心必考词</div>` : ""}
-            <div class="word-emoji">${w.emoji}</div>
-            <div class="word-en">${renderHighlightedWord(w.word, w.highlight)}</div>
-            <div class="word-chunks">自然拼读：${escapeHtml(w.chunks)}</div>
-            <div class="word-ipa-row">
-              <span>${escapeHtml(w.pos)}</span>
-              <span>${escapeHtml(w.ipa)}</span>
-              <button class="btn btn-secondary btn-sm" id="btn-speak-word">🔊 听发音</button>
-              <button class="btn btn-mic btn-sm" id="btn-mic-word">🎤 我来读</button>
-            </div>
-            ${w.formula ? `<div class="formula-banner">${escapeHtml(w.formula)}</div>` : ""}
-            <div class="flip-hint-pill">🔄 点卡片 3D 翻转看中文、高亮例句和易错妙招</div>
-          </div>
+      <div id="mic-wave-host"></div>
 
-          <div class="flip-face flip-face-back">
-            <div style="font-size:1.15rem; font-weight:800; color:var(--muted); margin-bottom:4px;">${w.emoji} ${renderHighlightedWord(w.word, w.highlight)}</div>
-            <div class="word-zh">${escapeHtml(w.zh)}</div>
-
-            <div class="word-example-box" id="box-speak-example" title="点击朗读例句" style="width:100%;">
-              <div class="word-example-en">🔊 ${renderHighlightedExample(w.example, w.word)}</div>
-              <div class="word-example-zh">${escapeHtml(w.exampleZh)}</div>
+      <div class="cards-main-row ${scoreHtml ? "has-score" : ""}">
+        <div class="flip-scene">
+          <div class="flip-card-3d ${ui.cardFlipped ? "is-flipped" : ""}" id="flip-card-3d">
+            <div class="flip-face">
+              ${w.keyWord ? `<div class="key-star-badge">⭐ 单元核心必考词</div>` : ""}
+              <div class="word-emoji">${w.emoji}</div>
+              <div class="word-en">${renderHighlightedWord(w.word, w.highlight)}</div>
+              <div class="word-chunks">自然拼读：${escapeHtml(w.chunks)}</div>
+              <div class="word-ipa-row">
+                <span>${escapeHtml(w.pos)}</span>
+                <span>${escapeHtml(w.ipa)}</span>
+                <button class="btn btn-secondary btn-sm" id="btn-speak-word">🔊 听发音</button>
+                <button class="btn btn-mic btn-sm" id="btn-mic-word">🎤 我来读</button>
+              </div>
+              ${w.formula ? `<div class="formula-banner">${escapeHtml(w.formula)}</div>` : ""}
+              <div class="flip-hint-pill">🔄 点卡片 3D 翻转看中文、高亮例句和易错妙招</div>
             </div>
 
-            <div class="word-tip" style="width:100%;">✨ 记忆小妙招：${escapeHtml(w.tip)}</div>
-            <div class="flip-hint-pill">🔄 再点一下翻回英文正面</div>
+            <div class="flip-face flip-face-back">
+              <div style="font-size:1.15rem; font-weight:800; color:var(--muted); margin-bottom:4px;">${w.emoji} ${renderHighlightedWord(w.word, w.highlight)}</div>
+              <div class="word-zh">${escapeHtml(w.zh)}</div>
+
+              <div class="word-example-box" id="box-speak-example" title="点击朗读例句" style="width:100%;">
+                <div class="word-example-en">🔊 ${renderHighlightedExample(w.example, w.word)}</div>
+                <div class="word-example-zh">${escapeHtml(w.exampleZh)}</div>
+              </div>
+
+              <div class="word-tip" style="width:100%;">✨ 记忆小妙招：${escapeHtml(w.tip)}</div>
+              <div class="flip-hint-pill">🔄 再点一下翻回英文正面</div>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div id="mic-wave-host"></div>
-      ${renderSpeechScoreHtml(w.word)}
+        ${scoreHtml ? `<div class="cards-score-col">${scoreHtml}</div>` : ""}
+      </div>
 
       <div class="flashcard-controls">
         <button class="btn btn-ghost" id="btn-prev-card" ${ui.cardIdx === 0 ? "disabled" : ""}>⬅️ 上一个</button>

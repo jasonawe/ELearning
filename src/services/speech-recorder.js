@@ -131,14 +131,13 @@ export function startSpeakCheck(targetText, btnEl, onResult) {
   const waveHost = document.getElementById("mic-wave-host");
   if (waveHost) {
     waveHost.innerHTML = `
-      <div class="mic-live-wave">
-        <div style="font-size:0.88rem; font-weight:900; color:#BE185D;">
-          🎙️ 请大声读出「${escapeHtml(targetText)}」
+      <div class="mic-live-wave mic-live-wave-inline">
+        <div class="mic-live-info">
+          <div style="font-size:0.88rem; font-weight:900; color:#BE185D;">
+            🎙️ 正在录音：「${escapeHtml(targetText)}」 · ⏱️ <b id="mic-countdown-sec">${Math.ceil(maxDuration / 1000)}</b>s
+          </div>
+          <div id="mic-live-transcript" style="font-size:0.8rem; color:#4338CA; font-weight:700;"></div>
         </div>
-        <div style="font-size:0.78rem; color:var(--muted); font-weight:700;">
-          ⏱️ 剩余 <b id="mic-countdown-sec">${Math.ceil(maxDuration / 1000)}</b> 秒 · 慢慢读，读完点下方按钮立即打分
-        </div>
-        <div id="mic-live-transcript" style="font-size:0.82rem; color:#4338CA; font-weight:700; min-height:18px;"></div>
         <div class="wave-bars" id="live-wave-bars">
           ${Array.from({ length: 12 }, () => `<span class="wave-bar"></span>`).join("")}
         </div>

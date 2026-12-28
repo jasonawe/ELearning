@@ -63,6 +63,48 @@ body.page-unit .main-view {
   height: 226px !important;
 }
 
+/* 紧凑横排录音条（固定在单词卡上方，读完按钮一屏可见无需下滑） */
+.mic-live-wave-inline {
+  max-width: 100% !important;
+  margin: 0 auto 10px !important;
+  padding: 10px 16px !important;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+}
+.mic-live-wave-inline .mic-live-info {
+  flex: 1;
+  min-width: 180px;
+}
+.mic-live-wave-inline .wave-bars {
+  margin: 0;
+  height: 28px;
+}
+
+/* 单词卡有打分结果时，宽屏左右并排一屏展示 */
+.flashcard-wrap.has-score-layout {
+  max-width: 1280px !important;
+}
+.cards-main-row.has-score {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  align-items: start;
+}
+.cards-main-row.has-score .flip-scene,
+.cards-main-row.has-score .speech-score-card {
+  margin: 0 !important;
+  max-width: 100% !important;
+}
+@media (max-width: 1024px) {
+  .cards-main-row.has-score {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* 修正 1920×1080 实测发现的各模块比例不协调 */
 .match-hud {
   margin: 0 auto 14px;
