@@ -31,7 +31,10 @@ export function renderSpeechScoreHtml(targetText, lastResult = store.getUi().las
   const circumference = 2 * Math.PI * radius;
   const offset = circumference * (1 - res.score / 100);
   const diffHtml = res.wordDiffs
-    .map((d) => `<span class="${d.hit ? "word-hit" : "word-miss"}">${escapeHtml(d.word)}</span>`)
+    .map((d) => {
+      const cls = d.hit === true ? "word-hit" : d.hit === false ? "word-miss" : "";
+      return `<span class="${cls}">${escapeHtml(d.word)}</span>`;
+    })
     .join(" ");
 
   return `
@@ -61,8 +64,8 @@ export function renderSpeechScoreHtml(targetText, lastResult = store.getUi().las
 
       <div class="sub-metrics-grid">
         <div class="sub-metric-box">
-          <div class="sub-metric-head"><span>🎯 准确度</span><span>${res.accuracy}%</span></div>
-          <div class="sub-metric-bar"><div class="sub-metric-fill" style="width:${res.accuracy}%; background:#10B981;"></div></div>
+          <div class="sub-metric-head"><span>🎯 准确度</span><span>${res.offlineMode ? "离线未检测" : `${res.accuracy}%`}</span></div>
+          <div class="sub-metric-bar"><div class="sub-metric-fill" style="width:${res.offlineMode ? 0 : res.accuracy}%; background:#10B981;"></div></div>
         </div>
         <div class="sub-metric-box">
           <div class="sub-metric-head"><span>🌊 流畅度</span><span>${res.fluency}%</span></div>
@@ -202,12 +205,21 @@ export function startSpeakCheck(targetText, btnEl, onResult) {
     btnEl.classList.remove("listening");
     btnEl.textContent = origText;
     if (activeRecognition) {
-      try {
-        activeRecognition.stop();
-      } catch {
-        // ignore
-      }
+      const recToStop = activeRecognition;
       activeRecognition = null;
+      await new Promise((resolve) => {
+        const timer = setTimeout(resolve, 320);
+        recToStop.onend = () => {
+          clearTimeout(timer);
+          resolve();
+        };
+        try {
+          recToStop.stop();
+        } catch {
+          clearTimeout(timer);
+          resolve();
+        }
+      });
     }
 
     // 句子连续识别模式下汇总所有已说片段

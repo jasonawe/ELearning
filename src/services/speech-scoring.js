@@ -50,7 +50,7 @@ export function evaluatePronunciation(targetText, alternatives, peakVolume = 0.5
   let bestAcc = 0;
   let bestFluency = 0;
   let bestHeard = hasTranscript ? validAlts[0].transcript.trim() : "";
-  let bestDiffs = targetWords.map((w) => ({ word: w, hit: !hasTranscript }));
+  let bestDiffs = targetWords.map((w) => ({ word: w, hit: null }));
 
   if (hasTranscript) {
     validAlts.forEach(({ transcript, confidence }) => {
@@ -71,47 +71,62 @@ export function evaluatePronunciation(targetText, alternatives, peakVolume = 0.5
       const maxLen = Math.max(targetNorm.length, heardNorm.length, 1);
       const charRatio = Math.max(0, 1 - dist / maxLen);
 
-      const acc = Math.round(Math.min(100, (wordRatio * 0.65 + charRatio * 0.35) * 100));
+      const acc = Math.round(Math.min(100, (wordRatio * 0.72 + charRatio * 0.28) * 100));
       const confVal = typeof confidence === "number" && confidence > 0 ? confidence : 0.78;
-      const fluency = Math.round(
-        Math.min(100, Math.max(48, confVal * 95 + (heardNorm === targetNorm ? 6 : 0)))
+      let fluency = Math.round(
+        Math.min(100, Math.max(30, confVal * 95 + (heardNorm === targetNorm ? 6 : 0)))
       );
+      if (wordRatio === 0 && acc < 35) {
+        fluency = Math.round(fluency * (acc / 100));
+      }
 
-      let rawScore = Math.round(acc * 0.65 + fluency * 0.35);
+      let rawScore = Math.round(acc * 0.75 + fluency * 0.25);
       if (heardNorm === targetNorm) rawScore = Math.max(rawScore, 96);
-      rawScore = Math.max(25, Math.min(100, rawScore));
+      rawScore = Math.max(0, Math.min(100, rawScore));
 
-      if (rawScore > bestScore) {
+      if (rawScore >= bestScore) {
         bestScore = rawScore;
         bestAcc = acc;
         bestFluency = fluency;
-        bestHeard = transcript;
+        bestHeard = transcript.trim();
         bestDiffs = diffs;
       }
     });
   } else {
-    // 本地声学评分引擎（无谷歌语音网络时自动兜底，100% 可出分）
+    // 离线声学兜底（浏览器语音识别不可用时诚实标注离线模式，不伪造准确度绿字）
     const expectedMs = Math.max(650, targetNorm.length * 95);
     const durRatio = Math.min(spokenMs, expectedMs) / Math.max(spokenMs, expectedMs, 1);
     const voiceDetected = peakVolume > 0.06;
-    bestAcc = voiceDetected ? Math.round(80 + Math.min(17, peakVolume * 22)) : 58;
-    bestFluency = voiceDetected ? Math.round(74 + durRatio * 22) : 55;
-    bestScore = Math.round(bestAcc * 0.55 + bestFluency * 0.45);
+    bestAcc = null;
+    bestFluency = voiceDetected ? Math.round(72 + durRatio * 20) : 50;
+    bestScore = voiceDetected ? Math.round(70 + Math.min(15, peakVolume * 20)) : 52;
     bestHeard = voiceDetected
-      ? "已收录你的清晰原声（离线声学评估，可点下方对比标准音）"
+      ? "离线声学评估：当前网络未连上语音转文字，无法校验词准不准，请点下方对比标准音自查"
       : "声音偏小或未授权麦克风，靠近再大声读一遍哦";
   }
 
-  const loudness = Math.round(Math.min(100, Math.max(52, 54 + peakVolume * 72)));
-  const finalScore = Math.round(Math.min(100, bestScore * 0.82 + loudness * 0.18));
+  const loudness = Math.round(Math.min(100, Math.max(45, 50 + peakVolume * 75)));
+  let finalScore = hasTranscript
+    ? Math.round(Math.min(100, bestScore * 0.88 + (bestAcc >= 35 ? loudness * 0.12 : 0)))
+    : Math.round(Math.min(88, bestScore * 0.8 + loudness * 0.2));
+
+  if (hasTranscript && bestAcc < 25) {
+    finalScore = Math.min(finalScore, 22);
+  }
 
   let rank = "B";
   let rankColor = "#F43F5E";
   let stars = "💪";
   let level = "low";
-  let comment = "声音再响亮一点，先点「🔊 听标准音」再跟读一遍！";
+  let comment = "读得不太对哦！先点「🔊 听标准音」再跟着读一遍吧～";
 
-  if (finalScore >= 90) {
+  if (!hasTranscript) {
+    rank = "录";
+    rankColor = "#6366F1";
+    stars = "🎧";
+    level = "mid";
+    comment = "已录下你的原声！当前为离线模式，点下方对比听标准音和自己的录音吧～";
+  } else if (finalScore >= 90) {
     rank = "S";
     rankColor = "#10B981";
     stars = "⭐⭐⭐";
@@ -129,11 +144,18 @@ export function evaluatePronunciation(targetText, alternatives, peakVolume = 0.5
     stars = "⭐⭐";
     level = "mid";
     comment = "已经很不错啦！对比听一遍标准音再冲 S 级满分～";
+  } else if (finalScore < 35) {
+    rank = "C";
+    rankColor = "#EF4444";
+    stars = "🔄";
+    level = "low";
+    comment = `好像读成别的词啦（听到 “${bestHeard}”），听一遍标准音再试试！`;
   }
 
   return {
     target: targetText,
     heard: bestHeard,
+    offlineMode: !hasTranscript,
     score: finalScore,
     accuracy: bestAcc,
     fluency: bestFluency,

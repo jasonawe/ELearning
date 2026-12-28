@@ -38,13 +38,26 @@ describe("src/services/speech-scoring 跟读打分算法", () => {
     expect(missWords).toEqual(["going", "jogging"]);
   });
 
-  it("国内网络无 SpeechRecognition 返回（alternatives 为空）时走本地声学兜底且不出现 NaN", () => {
+  it("读错词（如把 do exercise 读成 hello）时给出明确低分（C 级）且不给绿字", () => {
+    const res = evaluatePronunciation(
+      "do exercise",
+      [{ transcript: "hello", confidence: 0.95 }],
+      0.8,
+      1200
+    );
+    expect(res.score).toBeLessThanOrEqual(25);
+    expect(res.rank).toBe("C");
+    expect(res.wordDiffs.every((d) => d.hit === false)).toBe(true);
+  });
+
+  it("国内网络无 SpeechRecognition 返回（alternatives 为空）时诚实标注离线模式且不伪造准确度", () => {
     const loud = evaluatePronunciation("What do you like doing?", [], 0.45, 2100);
+    expect(loud.offlineMode).toBe(true);
+    expect(loud.accuracy).toBeNull();
     expect(Number.isInteger(loud.score)).toBe(true);
-    expect(loud.score).toBeGreaterThanOrEqual(70);
-    expect(loud.score).toBeLessThanOrEqual(100);
     expect(loud.heard).toContain("离线声学评估");
     expect(loud.wordDiffs).toHaveLength(5);
+    expect(loud.wordDiffs.every((d) => d.hit === null)).toBe(true);
 
     const quiet = evaluatePronunciation("hobby", [], 0.02, 500);
     expect(Number.isInteger(quiet.score)).toBe(true);
@@ -52,6 +65,7 @@ describe("src/services/speech-scoring 跟读打分算法", () => {
 
     // 纯空格识别结果也应自动回退离线声学评估
     const blank = evaluatePronunciation("hobby", [{ transcript: "   ", confidence: 0 }], 0.45, 1000);
+    expect(blank.offlineMode).toBe(true);
     expect(blank.heard).toContain("离线声学评估");
   });
 
