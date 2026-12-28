@@ -109,11 +109,12 @@ export function renderBeadStudio(main, scope) {
         }
       }
     }
+    const boardPx = Math.round(Math.min(window.innerHeight * 0.78, 720) * ((ui.studioBoardScale || 100) / 100));
     centerHtml = `
-      <div class="pegboard-frame studio-board-frame" id="studio-board-frame">
+      <div class="pegboard-frame studio-board-frame" id="studio-board-frame" style="width:${boardPx}px; height:${boardPx}px;">
         <div class="pegboard-grid studio-grid-${size} ${ui.studioMode === "pattern" && board.ironed ? "ironed" : ""}"
              id="studio-pegboard-grid"
-             style="grid-template-columns: repeat(${size}, 1fr);">
+             style="grid-template-columns: repeat(${size}, 1fr); grid-template-rows: repeat(${size}, 1fr);">
           ${cellsHtml}
         </div>
       </div>
@@ -138,11 +139,17 @@ export function renderBeadStudio(main, scope) {
   if (ui.studioMode === "free") {
     rightPanelHtml = `
       <div class="studio-card">
-        <h4>📐 画布尺寸</h4>
+        <h4>📐 拼豆盘格数 & 显示大小</h4>
         <div class="studio-btn-row">
-          <button class="btn ${ui.studioSize === 9 ? "btn-primary" : "btn-ghost"} btn-sm" data-studio-size="9">9 × 9 经典</button>
-          <button class="btn ${ui.studioSize === 12 ? "btn-primary" : "btn-ghost"} btn-sm" data-studio-size="12">12 × 12 进阶</button>
+          <button class="btn ${ui.studioSize === 9 ? "btn-primary" : "btn-ghost"} btn-sm" data-studio-size="9">9×9</button>
+          <button class="btn ${ui.studioSize === 12 ? "btn-primary" : "btn-ghost"} btn-sm" data-studio-size="12">12×12</button>
+          <button class="btn ${ui.studioSize === 16 ? "btn-primary" : "btn-ghost"} btn-sm" data-studio-size="16">16×16</button>
+          <button class="btn ${ui.studioSize === 20 ? "btn-primary" : "btn-ghost"} btn-sm" data-studio-size="20">20×20</button>
         </div>
+        <label class="studio-scale-row">
+          <span>🔍 拼豆盘大小：<b id="studio-scale-val">${ui.studioBoardScale || 100}%</b></span>
+          <input type="range" id="studio-board-scale" min="55" max="100" step="5" value="${ui.studioBoardScale || 100}" />
+        </label>
       </div>
 
       <div class="studio-card">
@@ -160,7 +167,7 @@ export function renderBeadStudio(main, scope) {
       </div>
 
       <div class="studio-card">
-        <h4>🎨 20 色拼豆盒（含马卡龙 & 夜光色）</h4>
+        <h4>🎨 36 色豪华拼豆盒（经典 / 马卡龙 / 多巴胺 / 珠光夜光）</h4>
         <div class="studio-palette-grid">${paletteButtons}</div>
       </div>
 
@@ -189,6 +196,10 @@ export function renderBeadStudio(main, scope) {
           ${isComplete && !board.ironed ? `<button class="btn btn-primary btn-sm" id="btn-studio-iron">🔥 垫纸熨烫定型</button>` : ""}
           <button class="btn btn-ghost btn-sm" id="btn-studio-import">🎨 导入自由画板改色</button>
         </div>
+        <label class="studio-scale-row">
+          <span>🔍 拼豆盘大小：<b id="studio-scale-val">${ui.studioBoardScale || 100}%</b></span>
+          <input type="range" id="studio-board-scale" min="55" max="100" step="5" value="${ui.studioBoardScale || 100}" />
+        </label>
       </div>
 
       <div class="studio-card" style="background:#FFF8E8;">
@@ -267,6 +278,23 @@ export function renderBeadStudio(main, scope) {
       store.setUi({ studioMode: btn.dataset.studioMode }, "view");
     });
   });
+
+  // 实时调节拼豆盘显示大小（拖动不重绘整页，丝滑缩放）
+  const scaleInput = document.getElementById("studio-board-scale");
+  if (scaleInput) {
+    scaleInput.addEventListener("input", (e) => {
+      const val = Number(e.target.value);
+      ui.studioBoardScale = val;
+      const valEl = document.getElementById("studio-scale-val");
+      if (valEl) valEl.textContent = `${val}%`;
+      const frame = document.getElementById("studio-board-frame");
+      if (frame) {
+        const px = Math.round(Math.min(window.innerHeight * 0.78, 720) * (val / 100));
+        frame.style.width = `${px}px`;
+        frame.style.height = `${px}px`;
+      }
+    });
+  }
 
   // 图鉴切换
   main.querySelectorAll("[data-studio-pat]").forEach((btn) => {

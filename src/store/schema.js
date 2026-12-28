@@ -80,7 +80,8 @@ export function defaultUiState() {
     // 独立全屏拼豆工坊状态
     studioPatternId: "bunny",
     studioMode: "free", // "pattern" | "free" | "3d"
-    studioSize: 9, // 9 | 12
+    studioSize: 9, // 9 | 12 | 16 | 20
+    studioBoardScale: 100, // 60 - 100 (%)
     studioTool: "brush", // "brush" | "fill" | "eraser"
     studioMirror: false,
     studioNightGlow: false,

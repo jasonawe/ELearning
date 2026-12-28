@@ -120,7 +120,7 @@ export function build3dBoardHtml(placedMap, isIroned, titleText, options = {}) {
         <div class="board-3d-base"></div>
         <div class="keychain-3d-ring"></div>
         ${charm ? `<div class="charm-top-icon">${charm}</div>` : ""}
-        <div class="grid-3d" style="grid-template-columns: repeat(${size}, 1fr);">${cells3d}</div>
+        <div class="grid-3d" style="grid-template-columns: repeat(${size}, 1fr); grid-template-rows: repeat(${size}, 1fr);">${cells3d}</div>
       </div>
       <div class="controls-3d-bar">
         <button class="btn btn-ghost btn-sm" id="btn-3d-spin">${ui.autoSpin3d ? "⏸️ 暂停自动旋转" : "🔄 开启自动旋转"}</button>

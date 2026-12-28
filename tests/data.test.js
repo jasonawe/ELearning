@@ -13,12 +13,13 @@ import {
 } from "../src/data/progression.js";
 
 describe("src/data 静态数据完整性", () => {
-  it("BEAD_PALETTE 包含全部 21 个色码键（含透明点 . 与马卡龙/夜光扩展色）", () => {
-    expect(Object.keys(BEAD_PALETTE)).toHaveLength(21);
+  it("BEAD_PALETTE 包含全部 37 个色码键（含透明点 . 与 36 种拼豆色）", () => {
+    expect(Object.keys(BEAD_PALETTE)).toHaveLength(37);
     expect(BEAD_PALETTE["."]).toBeNull();
     expect(BEAD_PALETTE.R).toEqual({ name: "草莓红", hex: "#FF5C77" });
     expect(BEAD_PALETTE.M).toBeDefined();
     expect(BEAD_PALETTE.U).toBeDefined();
+    expect(BEAD_PALETTE.Q).toBeDefined();
   });
 
   it("BEAD_PATTERNS 包含全部 14 个 9x9 图案且每行 9 列", () => {
