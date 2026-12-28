@@ -2814,3 +2814,132 @@ body.theme-matcha {
     grid-template-columns: repeat(3, 1fr);
   }
 }
+
+
+/* ========================================================
+   🎤 跟读打分对比面板（0–100 分 + 逐词红绿对比 + 声波动画）
+   ======================================================== */
+
+.speech-score-card {
+  margin: 14px auto 18px;
+  max-width: 640px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(16px);
+  border: 2px solid #FBCFE8;
+  border-radius: 20px;
+  padding: 14px 18px;
+  text-align: left;
+  box-shadow: 0 10px 26px rgba(236, 72, 153, 0.1);
+  animation: macReveal 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.speech-score-card.score-high {
+  border-color: #86EFAC;
+  background: linear-gradient(150deg, #F0FDF4, #FFFFFF);
+}
+
+.speech-score-card.score-mid {
+  border-color: #FCD34D;
+  background: linear-gradient(150deg, #FFFBEB, #FFFFFF);
+}
+
+.speech-score-card.score-low {
+  border-color: #FDA4AF;
+  background: linear-gradient(150deg, #FFF1F2, #FFFFFF);
+}
+
+.score-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.score-badge-circle {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-weight: 900;
+  color: #fff;
+  background: linear-gradient(135deg, #2ECC71, #10B981);
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+
+.score-mid .score-badge-circle {
+  background: linear-gradient(135deg, #F59E0B, #F97316);
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+}
+
+.score-low .score-badge-circle {
+  background: linear-gradient(135deg, #FF5C77, #F43F5E);
+  box-shadow: 0 4px 12px rgba(244, 63, 94, 0.3);
+}
+
+.score-num {
+  font-size: 1.45rem;
+  line-height: 1;
+}
+
+.score-compare-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.compare-col {
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(31, 41, 55, 0.08);
+  border-radius: 12px;
+  padding: 8px 12px;
+}
+
+.compare-label {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.compare-text {
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--ink);
+  word-break: break-word;
+}
+
+.word-hit {
+  color: #15803D;
+  background: #DCFCE7;
+  padding: 1px 6px;
+  border-radius: 6px;
+  margin-right: 4px;
+  display: inline-block;
+}
+
+.word-miss {
+  color: #DC2626;
+  background: #FEE2E2;
+  padding: 1px 6px;
+  border-radius: 6px;
+  margin-right: 4px;
+  display: inline-block;
+  text-decoration: underline wavy #EF4444;
+}
+
+.score-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+@media (max-width: 640px) {
+  .score-compare-grid {
+    grid-template-columns: 1fr;
+  }
+}

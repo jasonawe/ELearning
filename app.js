@@ -116,6 +116,7 @@
     // 3D 视图与阶梯首页状态
     cardFlipped: false,
     showQuickWall: false,
+    lastSpeechResult: null, // { target, heard, score, stars, wordDiffs, comment }
     heroPatternIdx: 0,
     heroNightGlow: false,
     charmIdx: 0,
@@ -266,12 +267,137 @@
     window.speechSynthesis.speak(utter);
   }
 
-  // ========== 🎤 开口跟读语音识别引擎 ==========
+  // ========== 🎤 开口跟读语音识别 + 0-100 精准打分对比引擎 ==========
   let activeRecognition = null;
-  function startSpeakCheck(targetText, btnEl, onPass) {
+
+  function levenshtein(a, b) {
+    const m = a.length, n = b.length;
+    if (m === 0) return n;
+    if (n === 0) return m;
+    const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+    for (let i = 0; i <= m; i++) dp[i][0] = i;
+    for (let j = 0; j <= n; j++) dp[0][j] = j;
+    for (let i = 1; i <= m; i++) {
+      for (let j = 1; j <= n; j++) {
+        dp[i][j] =
+          a[i - 1] === b[j - 1]
+            ? dp[i - 1][j - 1]
+            : 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]);
+      }
+    }
+    return dp[m][n];
+  }
+
+  function evaluatePronunciation(targetText, alternatives) {
+    const norm = (s) => s.toLowerCase().replace(/[^a-z\s]/g, " ").replace(/\s+/g, " ").trim();
+    const targetNorm = norm(targetText);
+    const targetWords = targetNorm.split(" ").filter(Boolean);
+
+    let bestScore = 0;
+    let bestHeard = alternatives[0]?.transcript || "";
+    let bestDiffs = targetWords.map((w) => ({ word: w, hit: false }));
+
+    alternatives.forEach(({ transcript, confidence }) => {
+      const heardNorm = norm(transcript);
+      const heardWords = heardNorm.split(" ").filter(Boolean);
+
+      // 逐词比对（允许轻微拼读偏差如距离 <= 1）
+      const diffs = targetWords.map((tw) => {
+        const hit = heardWords.some(
+          (hw) => hw === tw || (tw.length >= 4 && levenshtein(hw, tw) <= 1)
+        );
+        return { word: tw, hit };
+      });
+
+      const wordRatio = targetWords.length
+        ? diffs.filter((d) => d.hit).length / targetWords.length
+        : 0;
+      const dist = levenshtein(targetNorm, heardNorm);
+      const maxLen = Math.max(targetNorm.length, heardNorm.length, 1);
+      const charRatio = Math.max(0, 1 - dist / maxLen);
+      const confBonus = typeof confidence === "number" && confidence > 0 ? confidence * 8 : 4;
+
+      let rawScore = Math.round((wordRatio * 0.6 + charRatio * 0.4) * 94 + confBonus);
+      if (heardNorm === targetNorm) rawScore = Math.max(rawScore, 96);
+      rawScore = Math.max(15, Math.min(100, rawScore));
+
+      if (rawScore > bestScore) {
+        bestScore = rawScore;
+        bestHeard = transcript;
+        bestDiffs = diffs;
+      }
+    });
+
+    let stars = "💪";
+    let comment = "再听听标准发音，大声读一遍一定更棒！";
+    let level = "low";
+    if (bestScore >= 90) {
+      stars = "⭐⭐⭐";
+      comment = "哇塞！发音超级标准，像小播音员一样！";
+      level = "high";
+    } else if (bestScore >= 75) {
+      stars = "⭐⭐";
+      comment = "读得很棒啦！标红的词再多读一遍就能拿满分！";
+      level = "high";
+    } else if (bestScore >= 60) {
+      stars = "⭐";
+      comment = "已经很接近啦！点一下听标准音对比再冲 90 分！";
+      level = "mid";
+    }
+
+    return {
+      target: targetText,
+      heard: bestHeard,
+      score: bestScore,
+      stars,
+      comment,
+      level,
+      wordDiffs: bestDiffs
+    };
+  }
+
+  function renderSpeechScoreHtml(targetText) {
+    const res = view.lastSpeechResult;
+    if (!res || res.target !== targetText) return "";
+
+    const diffHtml = res.wordDiffs
+      .map((d) => `<span class="${d.hit ? "word-hit" : "word-miss"}">${escapeHtml(d.word)}</span>`)
+      .join(" ");
+
+    return `
+      <div class="speech-score-card score-${res.level}">
+        <div class="score-top-row">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span class="score-badge-circle"><span class="score-num">${res.score}</span><span>分</span></span>
+            <div>
+              <div style="font-weight:900; font-size:0.98rem;">${res.stars} ${escapeHtml(res.comment)}</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="score-compare-grid">
+          <div class="compare-col">
+            <div class="compare-label">✅ 标准读音对比（绿=读准 / 红=需再练）</div>
+            <div class="compare-text">${diffHtml}</div>
+          </div>
+          <div class="compare-col">
+            <div class="compare-label">🎤 系统听到的你的发音</div>
+            <div class="compare-text">“${escapeHtml(res.heard || "(未识别到清晰英文)")}”</div>
+          </div>
+        </div>
+
+        <div class="score-actions">
+          <button class="btn btn-secondary btn-sm" id="btn-score-compare-listen">🔊 听标准音对比</button>
+          <button class="btn btn-mic btn-sm" id="btn-score-retry">🎤 再读一次冲 100 分</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function startSpeakCheck(targetText, btnEl, onResult) {
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRec) {
-      showToast("🎤 当前浏览器暂不支持麦克风评分，建议用 Chrome 打开或直接大声跟读哦～");
+      showToast("🎤 当前浏览器不支持语音打分，请用 Chrome 或 Edge 打开（需要 HTTPS 或本地）");
       speak(targetText);
       return;
     }
@@ -283,11 +409,11 @@
     activeRecognition = rec;
     rec.lang = "en-US";
     rec.interimResults = false;
-    rec.maxAlternatives = 3;
+    rec.maxAlternatives = 5;
 
     const origText = btnEl.textContent;
     btnEl.classList.add("listening");
-    btnEl.textContent = "🎙️ 正在听你说…";
+    btnEl.textContent = "🎙️ 请大声读…";
 
     const resetBtn = () => {
       btnEl.classList.remove("listening");
@@ -296,39 +422,32 @@
     };
 
     rec.onresult = (event) => {
-      const transcripts = [];
+      const alternatives = [];
       for (let i = 0; i < event.results[0].length; i++) {
-        transcripts.push(event.results[0][i].transcript.toLowerCase());
+        alternatives.push({
+          transcript: event.results[0][i].transcript,
+          confidence: event.results[0][i].confidence
+        });
       }
-      const norm = (s) => s.toLowerCase().replace(/[^a-z\s]/g, "").trim();
-      const targetNorm = norm(targetText);
-      const targetWords = targetNorm.split(/\s+/).filter(Boolean);
-
-      const matched = transcripts.some((tr) => {
-        const trNorm = norm(tr);
-        if (trNorm === targetNorm || trNorm.includes(targetNorm) || targetNorm.includes(trNorm)) {
-          return trNorm.length >= Math.min(3, targetNorm.length);
-        }
-        const hitCount = targetWords.filter((w) => trNorm.includes(w)).length;
-        return targetWords.length > 0 && hitCount / targetWords.length >= 0.6;
-      });
-
       resetBtn();
-      if (matched) {
+      const result = evaluatePronunciation(targetText, alternatives);
+      view.lastSpeechResult = result;
+      if (result.score >= 75) {
         playSfx("correct");
-        if (onPass) onPass();
       } else {
         playSfx("wrong");
-        showToast(`🎤 听到了「${transcripts[0]}」，再大声读一遍 ${targetText} 试试～`);
       }
+      if (onResult) onResult(result);
     };
 
     rec.onerror = (e) => {
       resetBtn();
       if (e.error === "not-allowed") {
-        showToast("🎤 请在浏览器地址栏允许麦克风权限后再试哦～");
+        showToast("🎤 请在浏览器地址栏点击锁图标，允许「麦克风」权限后再试哦～");
+      } else if (e.error === "no-speech") {
+        showToast("🎤 没有听到声音哦，点「我来读」后大声读出英文～");
       } else {
-        showToast("🎤 没听清声音，靠近麦克风再大声读一次吧～");
+        showToast(`🎤 语音识别遇到小问题（${e.error}），建议在 Chrome 中重试`);
       }
     };
 
@@ -340,7 +459,7 @@
       rec.start();
     } catch (e) {
       resetBtn();
-      showToast("🎤 麦克风启动失败，请重试～");
+      showToast("🎤 麦克风启动失败，请刷新页面重试～");
     }
   }
 
@@ -1211,6 +1330,8 @@
           </div>
         </div>
 
+        ${renderSpeechScoreHtml(w.word)}
+
         <div class="flashcard-controls">
           <button class="btn btn-ghost" id="btn-prev-card" ${view.cardIdx === 0 ? "disabled" : ""}>⬅️ 上一个</button>
           <button class="btn ${isDone ? "btn-ghost" : "btn-success"}" id="btn-master-word">
@@ -1241,12 +1362,31 @@
     });
     document.getElementById("btn-mic-word").addEventListener("click", (e) => {
       e.stopPropagation();
-      startSpeakCheck(w.word, e.currentTarget, () => {
-        markWordMastered(unit.id, w.word);
-        addBeads(3, `🎤 发音超棒！${w.word}`);
+      startSpeakCheck(w.word, e.currentTarget, (res) => {
+        if (res.score >= 75) {
+          markWordMastered(unit.id, w.word);
+          addBeads(res.score >= 90 ? 3 : 2, `🎤 发音 ${res.score} 分！${w.word}`);
+        }
         render();
       });
     });
+
+    const compareListenBtn = document.getElementById("btn-score-compare-listen");
+    if (compareListenBtn) {
+      compareListenBtn.addEventListener("click", () => speak(w.word));
+    }
+    const scoreRetryBtn = document.getElementById("btn-score-retry");
+    if (scoreRetryBtn) {
+      scoreRetryBtn.addEventListener("click", (e) => {
+        startSpeakCheck(w.word, e.currentTarget, (res) => {
+          if (res.score >= 75) {
+            markWordMastered(unit.id, w.word);
+            addBeads(res.score >= 90 ? 3 : 2, `🎤 发音 ${res.score} 分！${w.word}`);
+          }
+          render();
+        });
+      });
+    }
     document.getElementById("box-speak-example").addEventListener("click", (e) => {
       e.stopPropagation();
       speak(w.example);
@@ -1345,7 +1485,9 @@
             <div style="font-size:3.5rem; margin-bottom:8px;">⚡🏆</div>
             <h3 style="font-size:1.5rem; margin-bottom:6px;">配对消消乐通关！用时 ${view.matchElapsed.toFixed(1)} 秒！</h3>
             <p style="color:var(--muted); margin-bottom:20px;">本单元最快纪录：<b>${best ? best.toFixed(1) + " 秒" : "--"}</b>（25秒内或破纪录额外送稀有闪豆！）</p>
-            <div class="flashcard-controls">
+            ${renderSpeechScoreHtml(w.word)}
+
+        <div class="flashcard-controls">
               <button class="btn btn-warning" id="btn-match-again">⚡ 再刷一次破纪录</button>
               <button class="btn btn-primary" id="btn-match-next">🫧 去第 4 关：字母拼豆板</button>
             </div>
@@ -1451,7 +1593,9 @@
           <div style="font-size:3.5rem; margin-bottom:10px;">🎉</div>
           <h3 style="font-size:1.5rem; margin-bottom:8px;">太厉害啦！本单元听音挑战全部通关！</h3>
           <p style="color:var(--muted); margin-bottom:22px;">你的小耳朵超灵敏，还可以试试旁边的「⚡ 拼豆配对消消乐」刷纪录！</p>
-          <div class="flashcard-controls">
+          ${renderSpeechScoreHtml(w.word)}
+
+        <div class="flashcard-controls">
             <button class="btn btn-ghost" id="btn-quiz-retry">🔄 再玩一轮</button>
             <button class="btn btn-warning" id="btn-try-match">⚡ 玩配对消消乐</button>
             <button class="btn btn-primary" id="btn-go-spell">🫧 去第 4 关：字母拼豆板</button>
@@ -1605,7 +1749,9 @@
           <div style="font-size:3.5rem; margin-bottom:10px;">🏆</div>
           <h3 style="font-size:1.5rem; margin-bottom:8px;">字母拼豆大师！全部单词拼写通关！</h3>
           <p style="color:var(--muted); margin-bottom:22px;">快去第 4 关演小剧场，或者直接去第 5 关拼豆创作台吧！</p>
-          <div class="flashcard-controls">
+          ${renderSpeechScoreHtml(w.word)}
+
+        <div class="flashcard-controls">
             <button class="btn btn-ghost" id="btn-spell-retry">🔄 再拼一轮</button>
             <button class="btn btn-primary" id="btn-go-theatre">🎭 去第4关：情景与拼句</button>
             <button class="btn btn-warning" id="btn-go-bead-now">🎨 去第5关：拼豆台</button>
@@ -1671,6 +1817,8 @@
 
         <div class="spell-slots">${slotsHtml}</div>
         <div class="bead-tray">${trayHtml}</div>
+
+        ${renderSpeechScoreHtml(w.word)}
 
         <div class="flashcard-controls">
           <button class="btn btn-ghost btn-sm" id="btn-spell-hint">💡 提示一个字母</button>
@@ -1985,8 +2133,12 @@
         e.stopPropagation();
         const line = unit.dialogue[Number(btn.dataset.micLine)];
         if (!line) return;
-        startSpeakCheck(line.en, btn, () => {
-          addBeads(3, "🎤 对话跟读超标准！");
+        startSpeakCheck(line.en, btn, (res) => {
+          if (res.score >= 75) {
+            addBeads(res.score >= 90 ? 3 : 2, `🎤 对话跟读 ${res.score} 分！`);
+          } else {
+            showToast(`🎤 本次得分 ${res.score} 分（听到：${res.heard}），再听一遍原音试试～`);
+          }
         });
       });
     });
