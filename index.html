@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>拼豆英语工坊 · 五年级上册互动自学</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 顶部导航栏 -->
+    <header class="topbar">
+      <div class="brand" id="btn-go-home" role="button" tabindex="0" title="返回工坊首页">
+        <span class="brand-bead" aria-hidden="true"></span>
+        <div>
+          <h1 class="brand-title">拼豆英语工坊</h1>
+          <p class="brand-sub" id="book-subtitle">边学英语边攒拼豆，亲手熨出你的像素挂件！</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <select id="book-select" class="book-select" aria-label="选择教材版本">
+          <option value="shenzhen_2026_5a">📘 2026新版 深圳沪教版 五上</option>
+          <option value="shenzhen_old_5a">📗 老版 深圳沪教版（对照）</option>
+        </select>
+
+        <button id="btn-theme" class="pill-btn" title="切换梦幻主题皮肤">🌸 樱花粉</button>
+
+        <button id="btn-speed" class="pill-btn" title="切换英语朗读语速">
+          <span id="speed-icon">🐇</span> <span id="speed-label">正常</span>
+        </button>
+
+        <button id="btn-mistakes" class="pill-btn pill-warn" title="错题悬赏榜（消灭领双倍豆！）">
+          🎯 悬赏 <span class="badge-num" id="mistake-count">0</span>
+        </button>
+
+        <button id="btn-prizes" class="pill-btn pill-prize" title="查看奖励规则与现实奖品兑换">
+          🎁 奖品屋
+        </button>
+
+        <button id="btn-gallery" class="pill-btn pill-accent" title="我的 3D 拼豆作品墙">
+          🎨 作品 <span class="badge-num" id="gallery-count">0</span>
+        </button>
+
+        <div class="bead-jar-pill" title="普通拼豆 + 稀有闪豆库存">
+          <span class="mini-bead"></span>
+          <span id="bead-balance">0</span>
+          <span class="rare-pill-sep">·</span>
+          <span title="连击盲盒与错题悬赏获得的稀有闪豆">✨<span id="rare-balance">0</span></span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main id="main-view" class="main-view"></main>
+  </div>
+
+  <!-- 3D 彩豆粒子特效画布 -->
+  <canvas id="fx-canvas" class="fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- 飘字鼓励 & Toast 提示 -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- 弹窗容器（用于作品墙、错题罐、自由拼豆画板等） -->
+  <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-title">标题</h2>
+        <button id="modal-close" class="icon-btn" aria-label="关闭">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- 打印默写纸专用区域 -->
+  <section id="print-sheet" class="print-sheet"></section>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
