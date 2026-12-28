@@ -45,8 +45,9 @@ button, select {
 }
 
 .app-shell {
-  max-width: 1120px;
+  max-width: 96vw;
+  width: 100%;
   margin: 0 auto;
-  padding: 16px 20px 64px;
+  padding: 14px 24px 36px;
 }
 

@@ -40,10 +40,34 @@ body.topbar-collapsed .topbar {
   display: none;
 }
 
-/* 1920×1080 详情页一屏紧凑布局 */
+/* 1920×1080 宽屏 & 详情页一屏紧凑布局 */
 body.page-unit .main-view {
-  max-width: 1440px;
-  padding: 12px 24px 20px;
+  max-width: none;
+  padding: 10px 0 18px;
+}
+
+@media (min-width: 1440px) {
+  .flashcard-wrap,
+  .quiz-wrap,
+  .speech-score-card {
+    max-width: 980px;
+  }
+  .spell-wrap {
+    max-width: 1040px;
+  }
+  .match-hud,
+  .match-grid {
+    max-width: 1140px;
+  }
+  .mic-live-wave {
+    max-width: 720px;
+  }
+  .modal-card {
+    max-width: 1100px;
+  }
+  .pegboard-grid {
+    max-width: 520px;
+  }
 }
 
 body.page-unit.topbar-collapsed .main-view {
