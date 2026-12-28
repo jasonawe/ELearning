@@ -267,8 +267,9 @@
     window.speechSynthesis.speak(utter);
   }
 
-  // ========== 🎤 开口跟读语音识别 + 0-100 精准打分对比引擎 ==========
+  // ========== 🎤 旗舰级跟读引擎：实时声波 + 录音回放 + 3维度仪表盘打分 ==========
   let activeRecognition = null;
+  let activeMicCleanup = null;
 
   function levenshtein(a, b) {
     const m = a.length, n = b.length;
@@ -288,12 +289,14 @@
     return dp[m][n];
   }
 
-  function evaluatePronunciation(targetText, alternatives) {
+  function evaluatePronunciation(targetText, alternatives, peakVolume = 0.55) {
     const norm = (s) => s.toLowerCase().replace(/[^a-z\s]/g, " ").replace(/\s+/g, " ").trim();
     const targetNorm = norm(targetText);
     const targetWords = targetNorm.split(" ").filter(Boolean);
 
     let bestScore = 0;
+    let bestAcc = 0;
+    let bestFluency = 0;
     let bestHeard = alternatives[0]?.transcript || "";
     let bestDiffs = targetWords.map((w) => ({ word: w, hit: false }));
 
@@ -301,7 +304,6 @@
       const heardNorm = norm(transcript);
       const heardWords = heardNorm.split(" ").filter(Boolean);
 
-      // 逐词比对（允许轻微拼读偏差如距离 <= 1）
       const diffs = targetWords.map((tw) => {
         const hit = heardWords.some(
           (hw) => hw === tw || (tw.length >= 4 && levenshtein(hw, tw) <= 1)
@@ -315,44 +317,55 @@
       const dist = levenshtein(targetNorm, heardNorm);
       const maxLen = Math.max(targetNorm.length, heardNorm.length, 1);
       const charRatio = Math.max(0, 1 - dist / maxLen);
-      const confBonus = typeof confidence === "number" && confidence > 0 ? confidence * 8 : 4;
 
-      let rawScore = Math.round((wordRatio * 0.6 + charRatio * 0.4) * 94 + confBonus);
+      const acc = Math.round(Math.min(100, (wordRatio * 0.65 + charRatio * 0.35) * 100));
+      const confVal = typeof confidence === "number" && confidence > 0 ? confidence : 0.78;
+      const fluency = Math.round(Math.min(100, Math.max(45, confVal * 95 + (heardNorm === targetNorm ? 6 : 0))));
+
+      let rawScore = Math.round(acc * 0.65 + fluency * 0.35);
       if (heardNorm === targetNorm) rawScore = Math.max(rawScore, 96);
-      rawScore = Math.max(15, Math.min(100, rawScore));
+      rawScore = Math.max(20, Math.min(100, rawScore));
 
       if (rawScore > bestScore) {
         bestScore = rawScore;
+        bestAcc = acc;
+        bestFluency = fluency;
         bestHeard = transcript;
         bestDiffs = diffs;
       }
     });
 
-    let stars = "💪";
-    let comment = "再听听标准发音，大声读一遍一定更棒！";
-    let level = "low";
-    if (bestScore >= 90) {
-      stars = "⭐⭐⭐";
-      comment = "哇塞！发音超级标准，像小播音员一样！";
-      level = "high";
-    } else if (bestScore >= 75) {
-      stars = "⭐⭐";
-      comment = "读得很棒啦！标红的词再多读一遍就能拿满分！";
-      level = "high";
-    } else if (bestScore >= 60) {
-      stars = "⭐";
-      comment = "已经很接近啦！点一下听标准音对比再冲 90 分！";
-      level = "mid";
+    // 声音饱满度（鼓励五年级孩子自信大声开口！）
+    const loudness = Math.round(Math.min(100, Math.max(55, 58 + peakVolume * 65)));
+    const finalScore = Math.round(Math.min(100, bestScore * 0.85 + loudness * 0.15));
+
+    let rank = "B", rankColor = "#F43F5E", stars = "💪", level = "low";
+    let comment = "声音再响亮一点，先点「🔊 听标准音」再跟读一遍！";
+    if (finalScore >= 92) {
+      rank = "S"; rankColor = "#10B981"; stars = "⭐⭐⭐"; level = "high";
+      comment = "S 级完美发音！清晰响亮，像英文小主播一样棒！";
+    } else if (finalScore >= 80) {
+      rank = "A+"; rankColor = "#22C55E"; stars = "⭐⭐⭐"; level = "high";
+      comment = "A+ 超棒表现！发音很准，再练一次就能冲 S 级满分！";
+    } else if (finalScore >= 65) {
+      rank = "A"; rankColor = "#F59E0B"; stars = "⭐⭐"; level = "mid";
+      comment = "已经很不错啦！注意看下面标红的词，对比标准音再读一次～";
     }
 
     return {
       target: targetText,
       heard: bestHeard,
-      score: bestScore,
+      score: finalScore,
+      accuracy: bestAcc,
+      fluency: bestFluency,
+      loudness,
+      rank,
+      rankColor,
       stars,
       comment,
       level,
-      wordDiffs: bestDiffs
+      wordDiffs: bestDiffs,
+      audioUrl: null
     };
   }
 
@@ -360,35 +373,74 @@
     const res = view.lastSpeechResult;
     if (!res || res.target !== targetText) return "";
 
+    const radius = 36;
+    const circumference = 2 * Math.PI * radius;
+    const offset = circumference * (1 - res.score / 100);
     const diffHtml = res.wordDiffs
       .map((d) => `<span class="${d.hit ? "word-hit" : "word-miss"}">${escapeHtml(d.word)}</span>`)
       .join(" ");
 
     return `
       <div class="speech-score-card score-${res.level}">
-        <div class="score-top-row">
-          <div style="display:flex; align-items:center; gap:10px;">
-            <span class="score-badge-circle"><span class="score-num">${res.score}</span><span>分</span></span>
-            <div>
-              <div style="font-weight:900; font-size:0.98rem;">${res.stars} ${escapeHtml(res.comment)}</div>
+        <div class="score-hero-row">
+          <div class="score-ring-wrap">
+            <svg class="score-ring-svg" viewBox="0 0 86 86">
+              <circle class="score-ring-bg" cx="43" cy="43" r="${radius}"></circle>
+              <circle class="score-ring-fg" cx="43" cy="43" r="${radius}"
+                      stroke="${res.rankColor}"
+                      stroke-dasharray="${circumference.toFixed(1)}"
+                      stroke-dashoffset="${offset.toFixed(1)}"></circle>
+            </svg>
+            <div class="score-ring-center">
+              <span class="score-ring-num">${res.score}</span>
+              <span class="score-rank-tag" style="background:${res.rankColor}">${res.rank} 级</span>
             </div>
+          </div>
+
+          <div style="flex:1;">
+            <div style="font-weight:900; font-size:1.05rem; margin-bottom:4px;">${res.stars} ${escapeHtml(res.comment)}</div>
+            <div style="font-size:0.82rem; color:var(--muted); font-weight:700;">
+              ${res.score >= 75 ? "🎉 已获得发音拼豆奖励，可以回放自己的声音对比标准音哦！" : "💡 建议先点「听标准音」再点「听我的录音」找找差别～"}
+            </div>
+          </div>
+        </div>
+
+        <div class="sub-metrics-grid">
+          <div class="sub-metric-box">
+            <div class="sub-metric-head"><span>🎯 准确度</span><span>${res.accuracy}%</span></div>
+            <div class="sub-metric-bar"><div class="sub-metric-fill" style="width:${res.accuracy}%; background:#10B981;"></div></div>
+          </div>
+          <div class="sub-metric-box">
+            <div class="sub-metric-head"><span>🌊 流畅度</span><span>${res.fluency}%</span></div>
+            <div class="sub-metric-bar"><div class="sub-metric-fill" style="width:${res.fluency}%; background:#4D96FF;"></div></div>
+          </div>
+          <div class="sub-metric-box">
+            <div class="sub-metric-head"><span>🔊 响亮自信</span><span>${res.loudness}%</span></div>
+            <div class="sub-metric-bar"><div class="sub-metric-fill" style="width:${res.loudness}%; background:#FF6B9D;"></div></div>
           </div>
         </div>
 
         <div class="score-compare-grid">
           <div class="compare-col">
-            <div class="compare-label">✅ 标准读音对比（绿=读准 / 红=需再练）</div>
+            <div class="compare-label">✅ 标准读音诊断（绿=准 / 红=再练）</div>
             <div class="compare-text">${diffHtml}</div>
           </div>
           <div class="compare-col">
-            <div class="compare-label">🎤 系统听到的你的发音</div>
+            <div class="compare-label">🎤 系统听到的发音</div>
             <div class="compare-text">“${escapeHtml(res.heard || "(未识别到清晰英文)")}”</div>
           </div>
         </div>
 
         <div class="score-actions">
-          <button class="btn btn-secondary btn-sm" id="btn-score-compare-listen">🔊 听标准音对比</button>
-          <button class="btn btn-mic btn-sm" id="btn-score-retry">🎤 再读一次冲 100 分</button>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button class="btn btn-secondary btn-sm" id="btn-score-compare-listen">🔊 听标准音</button>
+            ${
+              res.audioUrl
+                ? `<button class="btn btn-warning btn-sm" id="btn-score-play-mine">🎧 听我刚才的录音</button>`
+                : ""
+            }
+          </div>
+          <button class="btn btn-mic btn-sm" id="btn-score-retry">🎤 再读一次冲 S 级</button>
         </div>
       </div>
     `;
@@ -397,7 +449,7 @@
   function startSpeakCheck(targetText, btnEl, onResult) {
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRec) {
-      showToast("🎤 当前浏览器不支持语音打分，请用 Chrome 或 Edge 打开（需要 HTTPS 或本地）");
+      showToast("🎤 当前浏览器不支持语音打分，请用 Chrome 或 Edge 打开");
       speak(targetText);
       return;
     }
@@ -405,15 +457,109 @@
       try { activeRecognition.stop(); } catch (e) {}
       activeRecognition = null;
     }
+    if (activeMicCleanup) {
+      activeMicCleanup();
+      activeMicCleanup = null;
+    }
+
+    const origText = btnEl.textContent;
+    btnEl.classList.add("listening");
+    btnEl.textContent = "🎙️ 请大声读…";
+
+    // 在页面上挂载实时动态声波条
+    const waveHost = document.getElementById("mic-wave-host");
+    if (waveHost) {
+      waveHost.innerHTML = `
+        <div class="mic-live-wave">
+          <div style="font-size:0.86rem; font-weight:800; color:#BE185D;">🎙️ 正在倾听你的发音「${escapeHtml(targetText)}」…</div>
+          <div class="wave-bars" id="live-wave-bars">
+            ${Array.from({ length: 12 }, () => `<span class="wave-bar"></span>`).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    let peakVolume = 0.55;
+    let recordedAudioUrl = null;
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let micStream = null;
+    let rafId = null;
+
+    // 并行开启真实麦克风声波 + 录音回放（如果设备允许）
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      navigator.mediaDevices
+        .getUserMedia({ audio: true })
+        .then((stream) => {
+          micStream = stream;
+          const ctx = getAudioCtx();
+          if (ctx) {
+            const source = ctx.createMediaStreamSource(stream);
+            const analyser = ctx.createAnalyser();
+            analyser.fftSize = 64;
+            source.connect(analyser);
+            const data = new Uint8Array(analyser.frequencyBinCount);
+            const updateWave = () => {
+              analyser.getByteFrequencyData(data);
+              let sum = 0;
+              const bars = document.querySelectorAll("#live-wave-bars .wave-bar");
+              bars.forEach((bar, i) => {
+                const v = data[i + 1] || 0;
+                sum += v;
+                bar.style.height = `${Math.max(8, Math.min(34, 8 + v * 0.14))}px`;
+              });
+              const avg = sum / (bars.length * 255 || 1);
+              if (avg > peakVolume) peakVolume = avg;
+              rafId = requestAnimationFrame(updateWave);
+            };
+            updateWave();
+          }
+          if (typeof MediaRecorder !== "undefined") {
+            mediaRecorder = new MediaRecorder(stream);
+            mediaRecorder.ondataavailable = (ev) => {
+              if (ev.data && ev.data.size > 0) audioChunks.push(ev.data);
+            };
+            mediaRecorder.start();
+          }
+        })
+        .catch(() => {});
+    }
+
+    const stopMediaAndGetUrl = () =>
+      new Promise((resolve) => {
+        if (rafId) cancelAnimationFrame(rafId);
+        if (waveHost) waveHost.innerHTML = "";
+        const finishTracks = () => {
+          if (micStream) micStream.getTracks().forEach((t) => t.stop());
+          micStream = null;
+        };
+        if (mediaRecorder && mediaRecorder.state !== "inactive") {
+          mediaRecorder.onstop = () => {
+            if (audioChunks.length > 0) {
+              const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+              recordedAudioUrl = URL.createObjectURL(blob);
+            }
+            finishTracks();
+            resolve(recordedAudioUrl);
+          };
+          try { mediaRecorder.stop(); } catch (e) { finishTracks(); resolve(null); }
+        } else {
+          finishTracks();
+          resolve(null);
+        }
+      });
+
+    activeMicCleanup = () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      if (waveHost) waveHost.innerHTML = "";
+      if (micStream) micStream.getTracks().forEach((t) => t.stop());
+    };
+
     const rec = new SpeechRec();
     activeRecognition = rec;
     rec.lang = "en-US";
     rec.interimResults = false;
     rec.maxAlternatives = 5;
-
-    const origText = btnEl.textContent;
-    btnEl.classList.add("listening");
-    btnEl.textContent = "🎙️ 请大声读…";
 
     const resetBtn = () => {
       btnEl.classList.remove("listening");
@@ -421,7 +567,7 @@
       activeRecognition = null;
     };
 
-    rec.onresult = (event) => {
+    rec.onresult = async (event) => {
       const alternatives = [];
       for (let i = 0; i < event.results[0].length; i++) {
         alternatives.push({
@@ -430,9 +576,14 @@
         });
       }
       resetBtn();
-      const result = evaluatePronunciation(targetText, alternatives);
+      const audioUrl = await stopMediaAndGetUrl();
+      const result = evaluatePronunciation(targetText, alternatives, peakVolume);
+      result.audioUrl = audioUrl;
       view.lastSpeechResult = result;
-      if (result.score >= 75) {
+      if (result.score >= 80) {
+        playSfx("iron");
+        burstBeadParticles(28);
+      } else if (result.score >= 65) {
         playSfx("correct");
       } else {
         playSfx("wrong");
@@ -440,10 +591,11 @@
       if (onResult) onResult(result);
     };
 
-    rec.onerror = (e) => {
+    rec.onerror = async (e) => {
       resetBtn();
+      await stopMediaAndGetUrl();
       if (e.error === "not-allowed") {
-        showToast("🎤 请在浏览器地址栏点击锁图标，允许「麦克风」权限后再试哦～");
+        showToast("🎤 请在浏览器地址栏允许「麦克风」权限后再试哦～");
       } else if (e.error === "no-speech") {
         showToast("🎤 没有听到声音哦，点「我来读」后大声读出英文～");
       } else {
@@ -452,13 +604,17 @@
     };
 
     rec.onend = () => {
-      if (btnEl.classList.contains("listening")) resetBtn();
+      if (btnEl.classList.contains("listening")) {
+        resetBtn();
+        stopMediaAndGetUrl();
+      }
     };
 
     try {
       rec.start();
     } catch (e) {
       resetBtn();
+      stopMediaAndGetUrl();
       showToast("🎤 麦克风启动失败，请刷新页面重试～");
     }
   }
@@ -1330,6 +1486,7 @@
           </div>
         </div>
 
+        <div id="mic-wave-host"></div>
         ${renderSpeechScoreHtml(w.word)}
 
         <div class="flashcard-controls">
@@ -1374,6 +1531,13 @@
     const compareListenBtn = document.getElementById("btn-score-compare-listen");
     if (compareListenBtn) {
       compareListenBtn.addEventListener("click", () => speak(w.word));
+    }
+    const playMineBtn = document.getElementById("btn-score-play-mine");
+    if (playMineBtn && view.lastSpeechResult?.audioUrl) {
+      playMineBtn.addEventListener("click", () => {
+        const audio = new Audio(view.lastSpeechResult.audioUrl);
+        audio.play().catch(() => showToast("录音播放失败，请重试～"));
+      });
     }
     const scoreRetryBtn = document.getElementById("btn-score-retry");
     if (scoreRetryBtn) {
@@ -1485,7 +1649,8 @@
             <div style="font-size:3.5rem; margin-bottom:8px;">⚡🏆</div>
             <h3 style="font-size:1.5rem; margin-bottom:6px;">配对消消乐通关！用时 ${view.matchElapsed.toFixed(1)} 秒！</h3>
             <p style="color:var(--muted); margin-bottom:20px;">本单元最快纪录：<b>${best ? best.toFixed(1) + " 秒" : "--"}</b>（25秒内或破纪录额外送稀有闪豆！）</p>
-            ${renderSpeechScoreHtml(w.word)}
+            <div id="mic-wave-host"></div>
+        ${renderSpeechScoreHtml(w.word)}
 
         <div class="flashcard-controls">
               <button class="btn btn-warning" id="btn-match-again">⚡ 再刷一次破纪录</button>
@@ -1593,7 +1758,8 @@
           <div style="font-size:3.5rem; margin-bottom:10px;">🎉</div>
           <h3 style="font-size:1.5rem; margin-bottom:8px;">太厉害啦！本单元听音挑战全部通关！</h3>
           <p style="color:var(--muted); margin-bottom:22px;">你的小耳朵超灵敏，还可以试试旁边的「⚡ 拼豆配对消消乐」刷纪录！</p>
-          ${renderSpeechScoreHtml(w.word)}
+          <div id="mic-wave-host"></div>
+        ${renderSpeechScoreHtml(w.word)}
 
         <div class="flashcard-controls">
             <button class="btn btn-ghost" id="btn-quiz-retry">🔄 再玩一轮</button>
@@ -1749,7 +1915,8 @@
           <div style="font-size:3.5rem; margin-bottom:10px;">🏆</div>
           <h3 style="font-size:1.5rem; margin-bottom:8px;">字母拼豆大师！全部单词拼写通关！</h3>
           <p style="color:var(--muted); margin-bottom:22px;">快去第 4 关演小剧场，或者直接去第 5 关拼豆创作台吧！</p>
-          ${renderSpeechScoreHtml(w.word)}
+          <div id="mic-wave-host"></div>
+        ${renderSpeechScoreHtml(w.word)}
 
         <div class="flashcard-controls">
             <button class="btn btn-ghost" id="btn-spell-retry">🔄 再拼一轮</button>
@@ -1818,6 +1985,7 @@
         <div class="spell-slots">${slotsHtml}</div>
         <div class="bead-tray">${trayHtml}</div>
 
+        <div id="mic-wave-host"></div>
         ${renderSpeechScoreHtml(w.word)}
 
         <div class="flashcard-controls">
