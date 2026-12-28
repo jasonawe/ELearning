@@ -163,6 +163,7 @@ export function startSpeakCheck(targetText, btnEl, onResult) {
   const finalizeEvaluation = async () => {
     if (finished) return;
     finished = true;
+    activeMicCleanup = null;
     btnEl.classList.remove("listening");
     btnEl.textContent = origText;
     if (activeRecognition) {
@@ -203,6 +204,18 @@ export function startSpeakCheck(targetText, btnEl, onResult) {
     if (rafId) cancelAnimationFrame(rafId);
     if (autoStopTimer) clearTimeout(autoStopTimer);
     if (waveHost) waveHost.innerHTML = "";
+    if (mediaRecorder) {
+      mediaRecorder.onstop = null;
+      mediaRecorder.ondataavailable = null;
+      if (mediaRecorder.state !== "inactive") {
+        try {
+          mediaRecorder.stop();
+        } catch {
+          // ignore
+        }
+      }
+      mediaRecorder = null;
+    }
     if (micStream) micStream.getTracks().forEach((t) => t.stop());
     micStream = null;
   };

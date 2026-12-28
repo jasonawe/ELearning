@@ -40,6 +40,36 @@ describe("src/store 集中式状态管理", () => {
     expect(legacy.theme).toBe("sakura");
   });
 
+  it("migrateState 与 getUnitBoard 能防御 NaN/Infinity/数组伪装对象及缺失 placed 的旧单元存档", () => {
+    const weird = migrateState(
+      {
+        beads: Number.NaN,
+        rareBeads: -5,
+        xp: Infinity,
+        streakDays: Number.NaN,
+        dailyDate: "2026-12-28",
+        dailyBeads: "5",
+        dailyBonusClaimed: "yes",
+        mastered: [],
+        unitBoards: { sz26_u1: { ironed: true } }
+      },
+      "2026-12-28"
+    );
+    expect(weird.beads).toBe(12);
+    expect(weird.rareBeads).toBe(1);
+    expect(weird.xp).toBe(0);
+    expect(weird.streakDays).toBe(1);
+    expect(weird.dailyBeads).toBe(0);
+    expect(weird.dailyBonusClaimed).toBe(false);
+    expect(Array.isArray(weird.mastered)).toBe(false);
+
+    const backend = createMemoryBackend({
+      [STORAGE_KEY]: JSON.stringify({ unitBoards: { sz26_u1: { ironed: false } } })
+    });
+    const store = createStore({ storage: createStorage(backend), today: () => "2026-12-28" });
+    expect(store.actions.placeBead("sz26_u1", "0,4", "R")).toEqual({ ok: true, remainingBeads: 11 });
+  });
+
   it("跨日加载时自动清零当日豆数并重置 dailyBonusClaimed，同时保留连胜天数", () => {
     const backend = createMemoryBackend({
       [STORAGE_KEY]: JSON.stringify({

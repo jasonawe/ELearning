@@ -11,10 +11,14 @@ export function getCurrentUnit(state, ui) {
 }
 
 export function getUnitBoard(state, unitId) {
-  if (!state.unitBoards[unitId]) {
+  if (!state.unitBoards[unitId] || typeof state.unitBoards[unitId] !== "object") {
     state.unitBoards[unitId] = { placed: {}, ironed: false };
   }
-  return state.unitBoards[unitId];
+  const board = state.unitBoards[unitId];
+  if (!board.placed || typeof board.placed !== "object" || Array.isArray(board.placed)) {
+    board.placed = {};
+  }
+  return board;
 }
 
 export function getDueReviewWords(state, now = Date.now()) {

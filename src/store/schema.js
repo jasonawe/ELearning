@@ -77,22 +77,26 @@ export function defaultUiState() {
   };
 }
 
+function isPlainObject(v) {
+  return Boolean(v) && typeof v === "object" && !Array.isArray(v);
+}
+
 export function migrateState(raw, today = todayStr()) {
   const base = defaultPersistedState(today);
-  const merged = raw && typeof raw === "object" ? Object.assign({}, base, raw) : base;
+  const merged = isPlainObject(raw) ? Object.assign({}, base, raw) : base;
 
   merged.schemaVersion = SCHEMA_VERSION;
   if (!BOOKS_DATA[merged.bookId]) merged.bookId = "shenzhen_2026_5a";
   if (!THEMES.some((t) => t.id === merged.theme)) merged.theme = "sakura";
-  if (typeof merged.beads !== "number" || Number.isNaN(merged.beads)) merged.beads = base.beads;
-  if (typeof merged.rareBeads !== "number" || Number.isNaN(merged.rareBeads)) merged.rareBeads = 1;
-  if (typeof merged.xp !== "number" || Number.isNaN(merged.xp)) merged.xp = 0;
+  if (!Number.isFinite(merged.beads) || merged.beads < 0) merged.beads = base.beads;
+  if (!Number.isFinite(merged.rareBeads) || merged.rareBeads < 0) merged.rareBeads = base.rareBeads;
+  if (!Number.isFinite(merged.xp) || merged.xp < 0) merged.xp = 0;
   if (typeof merged.slowSpeech !== "boolean") merged.slowSpeech = false;
-  if (!merged.mastered || typeof merged.mastered !== "object") merged.mastered = {};
-  if (!merged.wordReviews || typeof merged.wordReviews !== "object") merged.wordReviews = {};
-  if (!merged.matchBest || typeof merged.matchBest !== "object") merged.matchBest = {};
+  if (!isPlainObject(merged.mastered)) merged.mastered = {};
+  if (!isPlainObject(merged.wordReviews)) merged.wordReviews = {};
+  if (!isPlainObject(merged.matchBest)) merged.matchBest = {};
   if (!Array.isArray(merged.mistakes)) merged.mistakes = [];
-  if (!merged.unitBoards || typeof merged.unitBoards !== "object") merged.unitBoards = {};
+  if (!isPlainObject(merged.unitBoards)) merged.unitBoards = {};
   if (!Array.isArray(merged.freeArtworks)) merged.freeArtworks = [];
   if (!Array.isArray(merged.vouchers)) merged.vouchers = [];
 
@@ -100,8 +104,11 @@ export function migrateState(raw, today = todayStr()) {
     merged.dailyDate = today;
     merged.dailyBeads = 0;
     merged.dailyBonusClaimed = false;
+  } else {
+    if (!Number.isFinite(merged.dailyBeads) || merged.dailyBeads < 0) merged.dailyBeads = 0;
+    if (typeof merged.dailyBonusClaimed !== "boolean") merged.dailyBonusClaimed = false;
   }
-  if (typeof merged.streakDays !== "number" || merged.streakDays < 1) {
+  if (!Number.isFinite(merged.streakDays) || merged.streakDays < 1) {
     merged.streakDays = 1;
   }
 
