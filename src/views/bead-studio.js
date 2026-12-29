@@ -545,6 +545,9 @@ export function renderBeadStudio(main, scope) {
       <header class="studio-topbar">
         <div class="studio-topbar-left">
           <button class="btn btn-ghost btn-sm" id="btn-studio-exit">⬅️ 退出工坊</button>
+          <button class="btn btn-ghost btn-sm" id="btn-studio-toggle-sidebar" title="收起或展开左侧图鉴，扩大画布空间">
+            ${ui.studioSidebarCollapsed ? "📚 展开图鉴" : "◀ 收起图鉴"}
+          </button>
           <h2 class="studio-heading">🫧 全屏拼豆创作工坊</h2>
         </div>
 
@@ -572,9 +575,12 @@ export function renderBeadStudio(main, scope) {
         </div>
       </header>
 
-      <div class="studio-body">
+      <div class="studio-body ${ui.studioSidebarCollapsed ? "sidebar-collapsed" : ""}">
         <aside class="studio-sidebar">
-          <div class="studio-sidebar-title">📚 全部图纸图鉴（${patternIds.length} 款）</div>
+          <div class="studio-sidebar-title" style="display:flex; justify-content:space-between; align-items:center;">
+            <span>📚 全部图纸图鉴（${patternIds.length} 款）</span>
+            <button type="button" class="icon-btn" id="btn-sidebar-close" style="width:26px; height:26px; font-size:0.78rem;" title="收起左侧图鉴">◀</button>
+          </div>
           <div class="studio-pat-list">${patternListHtml}</div>
         </aside>
 
@@ -606,6 +612,15 @@ export function renderBeadStudio(main, scope) {
       document.exitFullscreen().catch(() => {});
     }
     store.setUi({ page: ui.studioReturnPage || "home" }, "view");
+  });
+
+  document.getElementById("btn-studio-toggle-sidebar")?.addEventListener("click", () => {
+    store.setUi({ studioSidebarCollapsed: !ui.studioSidebarCollapsed }, "view");
+    playSfx("pop");
+  });
+  document.getElementById("btn-sidebar-close")?.addEventListener("click", () => {
+    store.setUi({ studioSidebarCollapsed: true }, "view");
+    playSfx("pop");
   });
 
   document.getElementById("btn-studio-fullscreen").addEventListener("click", () => {

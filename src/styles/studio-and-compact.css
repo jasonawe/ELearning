@@ -374,6 +374,14 @@ body.page-bead-studio .main-view {
   padding: 16px 20px;
 }
 
+.studio-body.sidebar-collapsed {
+  grid-template-columns: 1fr 330px;
+}
+
+.studio-body.sidebar-collapsed .studio-sidebar {
+  display: none;
+}
+
 .studio-sidebar {
   display: flex;
   flex-direction: column;
