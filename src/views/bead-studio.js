@@ -17,8 +17,11 @@ import {
   computeBeadBom,
   convertImageFileToBeadGrid,
   excludeAndRemapColor,
+  getBeadInfo,
+  loadImageFile,
   mergeNoiseBeads,
   pixelateImageElement,
+  pixelateImagePro,
   removeBackgroundFloodFill
 } from "../utils/image-to-bead.js";
 import { escapeHtml, showToast } from "../utils/dom.js";
@@ -27,6 +30,95 @@ import { bind3dStageEvents, build3dBoardHtml, renderMiniPatternHtml } from "./be
 
 const studioHistory = createHistory({});
 let lastUploadedPhoto = null; // { img, previewUrl }
+const photoState = {
+  img: null,
+  previewUrl: "",
+  granularity: 36,
+  similarity: 28,
+  mode: "dominant", // "dominant" | "average"
+  autoRemoveBg: true,
+  showMard: true,
+  excludedCodes: [],
+  grid: {},
+  cols: 36,
+  rows: 36
+};
+
+function recomputePhotoGrid() {
+  if (!photoState.img) return;
+  const res = pixelateImagePro(photoState.img, {
+    granularity: photoState.granularity,
+    mode: photoState.mode,
+    similarity: photoState.similarity,
+    autoRemoveBg: photoState.autoRemoveBg,
+    excludedCodes: photoState.excludedCodes,
+    useFullPalette: true
+  });
+  photoState.grid = res.grid;
+  photoState.cols = res.cols;
+  photoState.rows = res.rows;
+}
+
+function drawPhotoCanvas(canvas) {
+  if (!canvas || !photoState.img) return;
+  const { grid, cols, rows, showMard } = photoState;
+  const maxDim = Math.max(cols, rows);
+  const cellPx = Math.max(14, Math.min(24, Math.floor(660 / maxDim)));
+  canvas.width = cols * cellPx;
+  canvas.height = rows * cellPx;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  ctx.fillStyle = "#F8FAFC";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const x = c * cellPx;
+      const y = r * cellPx;
+      const code = grid[`${r},${c}`];
+      const info = code ? getBeadInfo(code) : null;
+
+      if (info) {
+        ctx.fillStyle = info.hex;
+        ctx.fillRect(x, y, cellPx, cellPx);
+
+        if (showMard && cellPx >= 16) {
+          const hex = info.hex.replace("#", "");
+          const n = parseInt(hex, 16);
+          const lum = ((n >> 16) & 255) * 0.299 + ((n >> 8) & 255) * 0.587 + (n & 255) * 0.114;
+          ctx.fillStyle = lum < 145 ? "#FFFFFF" : "#1E293B";
+          ctx.font = `bold ${cellPx >= 20 ? 9 : 7}px system-ui, sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(info.mard || code, x + cellPx / 2, y + cellPx / 2);
+        }
+      } else {
+        ctx.fillStyle = (r + c) % 2 === 0 ? "#F8FAFC" : "#F1F5F9";
+        ctx.fillRect(x, y, cellPx, cellPx);
+      }
+
+      ctx.strokeStyle = "rgba(148,163,184,0.35)";
+      ctx.lineWidth = 0.7;
+      ctx.strokeRect(x, y, cellPx, cellPx);
+    }
+  }
+
+  ctx.strokeStyle = "rgba(51,65,85,0.55)";
+  ctx.lineWidth = 1.4;
+  for (let c = 0; c <= cols; c += 5) {
+    ctx.beginPath();
+    ctx.moveTo(c * cellPx, 0);
+    ctx.lineTo(c * cellPx, canvas.height);
+    ctx.stroke();
+  }
+  for (let r = 0; r <= rows; r += 5) {
+    ctx.beginPath();
+    ctx.moveTo(0, r * cellPx);
+    ctx.lineTo(canvas.width, r * cellPx);
+    ctx.stroke();
+  }
+}
 
 export function openBeadStudio({ patternId = null, mode = null, returnPage = null } = {}) {
   const ui = store.getUi();
@@ -81,9 +173,31 @@ export function renderBeadStudio(main, scope) {
     })
     .join("");
 
-  // 中央主画布 / 3D 展台
+  // 中央主画布 / 照片转图纸 Canvas / 3D 展台
   let centerHtml = "";
-  if (ui.studioMode === "3d") {
+  if (ui.studioMode === "photo") {
+    centerHtml = photoState.img
+      ? `
+        <div class="photo-canvas-wrap">
+          <canvas id="photo-pro-canvas" class="photo-pro-canvas" title="点击任意格子可用当前画笔色手动精修（或橡皮擦除）"></canvas>
+          <div class="photo-hover-bar" id="photo-hover-bar">
+            📐 ${photoState.cols}×${photoState.rows} 格 · 移动鼠标看英文色名与 MARD 色号，点击格子可精修
+          </div>
+        </div>
+      `
+      : `
+        <div class="photo-canvas-wrap">
+          <div class="photo-empty-drop" id="photo-empty-drop">
+            <div style="font-size:3.6rem;">📸🫧</div>
+            <h3 style="font-size:1.25rem; font-weight:900; color:#1E1B4B;">上传任意卡通图 / 照片 → 秒变高清拼豆底稿！</h3>
+            <p style="font-size:0.9rem; color:var(--muted); max-width:380px;">
+              深度融合 <b>72 色真实 MARD 色号</b> + <b>主导色去灰边</b> + <b>BFS 区域杂色合并</b> + <b>最高 52 格高清渲染</b>，一键导出可打印带色号图纸与采购清单！
+            </p>
+            <button type="button" class="btn btn-primary" id="btn-photo-drop-pick">📁 选择一张图片开始生成</button>
+          </div>
+        </div>
+      `;
+  } else if (ui.studioMode === "3d") {
     const hasFree = Object.keys(ui.freeGrid || {}).length > 0;
     const displayGrid = hasFree ? ui.freeGrid : Object.keys(board.placed).length > 0 ? board.placed : importPatternToGrid(activePatId, 9);
     const displaySize = hasFree ? ui.studioSize : 9;
@@ -297,6 +411,81 @@ export function renderBeadStudio(main, scope) {
         </p>
       </div>
     `;
+  } else if (ui.studioMode === "photo") {
+    const photoBom = computeBeadBom(photoState.grid);
+    const photoBomHtml =
+      photoBom.items.length > 0
+        ? `<div class="bom-list" style="max-height:220px;">
+            ${photoBom.items
+              .map(
+                (item) => `
+              <div class="bom-row">
+                <div class="bom-left">
+                  <span class="bom-dot" style="background:${item.hex}"></span>
+                  <span class="bom-mard-tag">${escapeHtml(item.mard)}</span>
+                  <span title="${escapeHtml(item.en)}">${escapeHtml(item.name)}</span>
+                </div>
+                <div style="display:flex; align-items:center; gap:6px;">
+                  <b>×${item.count}</b>
+                  <button class="bom-exclude-btn" data-photo-exclude="${item.code}" title="排除此色并重映射">排除</button>
+                </div>
+              </div>
+            `
+              )
+              .join("")}
+          </div>`
+        : `<p style="font-size:0.8rem; color:var(--muted); margin-top:6px;">上传图片后自动统计全部 MARD 色号与用量～</p>`;
+
+    rightPanelHtml = `
+      <div class="studio-card" style="background:linear-gradient(155deg,#FFF5FA,#F0F7FF); border-color:#DDD6FE;">
+        <h4>📸 高清照片转拼豆（对标专业生成器）</h4>
+        <div class="studio-btn-row">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-photo-upload">📁 ${photoState.img ? "更换图片" : "上传图片"}</button>
+          <input type="file" id="input-photo-pro" accept="image/*" style="display:none;" />
+          ${photoState.excludedCodes.length ? `<button class="btn btn-ghost btn-sm" id="btn-photo-restore-colors">♻️ 恢复排除(${photoState.excludedCodes.length})</button>` : ""}
+        </div>
+        ${
+          photoState.previewUrl
+            ? `<div class="studio-photo-preview">
+                 <img src="${photoState.previewUrl}" alt="原图" />
+                 <span>原图已加载 · ${photoState.cols}×${photoState.rows} 格（共 ${photoBom.total} 颗豆）</span>
+               </div>`
+            : ""
+        }
+      </div>
+
+      <div class="studio-card">
+        <h4>🎛️ 核心像素化参数（实时生效）</h4>
+        <label class="studio-scale-row" style="margin-top:0;">
+          <span>📐 精细度（长边格数）：<b id="photo-gran-val">${photoState.granularity} 格</b></span>
+          <input type="range" id="input-photo-gran" min="16" max="52" step="2" value="${photoState.granularity}" />
+        </label>
+        <label class="studio-scale-row">
+          <span>✨ BFS 杂色合并阈值：<b id="photo-sim-val">${photoState.similarity}</b></span>
+          <input type="range" id="input-photo-sim" min="0" max="70" step="2" value="${photoState.similarity}" />
+        </label>
+        <div class="studio-btn-row" style="margin-top:10px;">
+          <button class="btn ${photoState.mode === "dominant" ? "btn-primary" : "btn-ghost"} btn-sm" data-photo-mode="dominant">🌟 卡通主导色</button>
+          <button class="btn ${photoState.mode === "average" ? "btn-secondary" : "btn-ghost"} btn-sm" data-photo-mode="average">📷 写实均值</button>
+        </div>
+        <div class="studio-btn-row" style="margin-top:8px;">
+          <button class="btn ${photoState.autoRemoveBg ? "btn-success" : "btn-ghost"} btn-sm" id="btn-photo-rmbg">✂️ 自动去背景${photoState.autoRemoveBg ? "：开" : "：关"}</button>
+          <button class="btn ${photoState.showMard ? "btn-secondary" : "btn-ghost"} btn-sm" id="btn-photo-mard">🏷️ 显示色号${photoState.showMard ? "：开" : "：关"}</button>
+        </div>
+      </div>
+
+      <div class="studio-card">
+        <h4>🧾 MARD 用豆清单（${photoBom.items.length} 色 · ${photoBom.total} 颗）</h4>
+        ${photoBomHtml}
+      </div>
+
+      <div class="studio-card">
+        <h4>📐 导出可打印实体图纸</h4>
+        <div class="studio-btn-row">
+          <button class="btn btn-primary btn-sm" id="btn-photo-export-bp" ${photoBom.total === 0 ? "disabled" : ""}>📐 导出带色号图纸 + 采购清单 PNG</button>
+        </div>
+      </div>
+    `;
   } else {
     rightPanelHtml = `
       <div class="studio-card">
@@ -324,6 +513,7 @@ export function renderBeadStudio(main, scope) {
         <div class="studio-mode-tabs">
           <button class="btn ${ui.studioMode === "pattern" ? "btn-primary" : "btn-ghost"} btn-sm" data-studio-mode="pattern">📐 按图纸拼豆</button>
           <button class="btn ${ui.studioMode === "free" ? "btn-secondary" : "btn-ghost"} btn-sm" data-studio-mode="free">🎨 自由画板</button>
+          <button class="btn ${ui.studioMode === "photo" ? "btn-success" : "btn-ghost"} btn-sm" data-studio-mode="photo">📸 照片转图纸</button>
           <button class="btn ${ui.studioMode === "3d" ? "btn-warning" : "btn-ghost"} btn-sm" data-studio-mode="3d">🧊 3D 立体挂件</button>
         </div>
 
@@ -392,6 +582,167 @@ export function renderBeadStudio(main, scope) {
       playSfx("pop");
     });
   });
+
+  if (ui.studioMode === "photo") {
+    const proCanvas = document.getElementById("photo-pro-canvas");
+    if (proCanvas && photoState.img) {
+      drawPhotoCanvas(proCanvas);
+
+      const getCellFromEvent = (e) => {
+        const rect = proCanvas.getBoundingClientRect();
+        const c = Math.floor(((e.clientX - rect.left) / rect.width) * photoState.cols);
+        const r = Math.floor(((e.clientY - rect.top) / rect.height) * photoState.rows);
+        if (r < 0 || r >= photoState.rows || c < 0 || c >= photoState.cols) return null;
+        return { r, c, key: `${r},${c}` };
+      };
+
+      proCanvas.addEventListener("mousemove", (e) => {
+        const hit = getCellFromEvent(e);
+        const bar = document.getElementById("photo-hover-bar");
+        if (!hit || !bar) return;
+        const code = photoState.grid[hit.key];
+        const info = code ? getBeadInfo(code) : null;
+        bar.textContent = info
+          ? `📍 (${hit.c + 1}, ${hit.r + 1}) · ${info.mard} · ${info.en}（${info.name}）`
+          : `📍 (${hit.c + 1}, ${hit.r + 1}) · 背景空位（点击可补豆）`;
+      });
+
+      proCanvas.addEventListener("click", (e) => {
+        const hit = getCellFromEvent(e);
+        if (!hit) return;
+        const curCode = photoState.grid[hit.key];
+        if (curCode) {
+          const info = getBeadInfo(curCode);
+          if (info?.en && speakColorOn) speak(info.en);
+        }
+        const nextCode = curCode === ui.freeColor ? null : ui.freeColor;
+        if (nextCode) photoState.grid[hit.key] = nextCode;
+        else delete photoState.grid[hit.key];
+        playSfx("pop");
+        store.notify("view");
+      });
+    }
+
+    const proInput = document.getElementById("input-photo-pro");
+    const openPicker = () => {
+      if (proInput) {
+        proInput.value = "";
+        proInput.click();
+      }
+    };
+    document.getElementById("btn-photo-upload")?.addEventListener("click", openPicker);
+    document.getElementById("btn-photo-drop-pick")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openPicker();
+    });
+    document.getElementById("photo-empty-drop")?.addEventListener("click", openPicker);
+
+    proInput?.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const { img, previewUrl } = await loadImageFile(file);
+        if (photoState.previewUrl) URL.revokeObjectURL(photoState.previewUrl);
+        photoState.img = img;
+        photoState.previewUrl = previewUrl;
+        photoState.excludedCodes = [];
+        recomputePhotoGrid();
+        playSfx("iron");
+        burstBeadParticles(28);
+        const bomRes = computeBeadBom(photoState.grid);
+        showToast(`📸 已生成 ${photoState.cols}×${photoState.rows} 高清拼豆底稿（${bomRes.items.length} 色 · ${bomRes.total} 颗豆）！`);
+        store.notify("view");
+      } catch (err) {
+        showToast(err?.message || "图片加载失败，请换一张 JPG/PNG 试试～");
+      } finally {
+        e.target.value = "";
+      }
+    });
+
+    document.getElementById("input-photo-gran")?.addEventListener("change", (e) => {
+      photoState.granularity = Number(e.target.value);
+      recomputePhotoGrid();
+      store.notify("view");
+    });
+    document.getElementById("input-photo-gran")?.addEventListener("input", (e) => {
+      const el = document.getElementById("photo-gran-val");
+      if (el) el.textContent = `${e.target.value} 格`;
+    });
+
+    document.getElementById("input-photo-sim")?.addEventListener("change", (e) => {
+      photoState.similarity = Number(e.target.value);
+      recomputePhotoGrid();
+      store.notify("view");
+    });
+    document.getElementById("input-photo-sim")?.addEventListener("input", (e) => {
+      const el = document.getElementById("photo-sim-val");
+      if (el) el.textContent = e.target.value;
+    });
+
+    main.querySelectorAll("[data-photo-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        photoState.mode = btn.dataset.photoMode;
+        recomputePhotoGrid();
+        playSfx("pop");
+        store.notify("view");
+      });
+    });
+
+    document.getElementById("btn-photo-rmbg")?.addEventListener("click", () => {
+      photoState.autoRemoveBg = !photoState.autoRemoveBg;
+      recomputePhotoGrid();
+      playSfx("pop");
+      store.notify("view");
+    });
+
+    document.getElementById("btn-photo-mard")?.addEventListener("click", () => {
+      photoState.showMard = !photoState.showMard;
+      playSfx("pop");
+      store.notify("view");
+    });
+
+    main.querySelectorAll("[data-photo-exclude]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const code = btn.dataset.photoExclude;
+        if (!photoState.excludedCodes.includes(code)) {
+          photoState.excludedCodes.push(code);
+        }
+        const { grid: nextGrid, replacement } = excludeAndRemapColor(
+          photoState.grid,
+          code,
+          photoState.excludedCodes,
+          true
+        );
+        photoState.grid = nextGrid;
+        playSfx("pop");
+        const newInfo = getBeadInfo(replacement);
+        showToast(`🔄 已排除并自动重映射为 ${newInfo?.mard || replacement}（${newInfo?.name || ""}）`);
+        store.notify("view");
+      });
+    });
+
+    document.getElementById("btn-photo-restore-colors")?.addEventListener("click", () => {
+      photoState.excludedCodes = [];
+      recomputePhotoGrid();
+      playSfx("pop");
+      showToast("♻️ 已恢复全部 MARD 色号并重新生成！");
+      store.notify("view");
+    });
+
+    document.getElementById("btn-photo-export-bp")?.addEventListener("click", () => {
+      const photoBom = computeBeadBom(photoState.grid);
+      if (photoBom.total === 0) return;
+      exportBeadBlueprintPng({
+        grid: photoState.grid,
+        cols: photoState.cols,
+        rows: photoState.rows,
+        title: "照片定制拼豆图纸",
+        bom: photoBom
+      });
+      playSfx("correct");
+      showToast("📐 已导出高清带 MARD 色号坐标与采购清单 PNG！");
+    });
+  }
 
   if (ui.studioMode === "3d") {
     bind3dStageEvents(main, scope);

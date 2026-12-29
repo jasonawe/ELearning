@@ -1,5 +1,6 @@
 import { BEAD_PALETTE } from "../data/palette.js";
 import { BEAD_PATTERNS } from "../data/patterns.js";
+import { getBeadInfo } from "./image-to-bead.js";
 
 export function applyBeadStroke(grid, { r, c, size = 9, color, mirror = false }) {
   const next = Object.assign({}, grid);
@@ -220,19 +221,22 @@ function isDarkHex(hex) {
 }
 
 /**
- * 导出「带 MARD 色号坐标与实体用豆清单」的高清打印图纸 PNG
+ * 导出「带 MARD 色号坐标与实体用豆清单」的高清打印图纸 PNG（支持正方形与 N×M 任意比例）
  */
-export function exportBeadBlueprintPng({ grid, size = 16, title = "拼豆实体图纸", bom }) {
+export function exportBeadBlueprintPng({ grid, size = 16, cols = size, rows = size, title = "拼豆实体图纸", bom }) {
   const items = bom?.items || [];
   const total = bom?.total || 0;
-  const bomRows = Math.max(1, Math.ceil(items.length / 4));
-  const cellPx = size >= 20 ? 32 : size >= 16 ? 38 : 48;
+  const maxDim = Math.max(cols, rows);
+  const bomCols = maxDim >= 32 ? 5 : 4;
+  const bomRows = Math.max(1, Math.ceil(items.length / bomCols));
+  const cellPx = maxDim >= 42 ? 26 : maxDim >= 30 ? 30 : maxDim >= 20 ? 34 : 44;
   const padLeft = 56;
   const padTop = 96;
-  const boardPx = size * cellPx;
-  const w = Math.max(760, boardPx + padLeft * 2);
-  const bomTop = padTop + boardPx + 48;
-  const h = bomTop + 66 + bomRows * 40 + 40;
+  const boardW = cols * cellPx;
+  const boardH = rows * cellPx;
+  const w = Math.max(820, boardW + padLeft * 2);
+  const bomTop = padTop + boardH + 48;
+  const h = bomTop + 66 + bomRows * 38 + 40;
 
   const canvas = document.createElement("canvas");
   canvas.width = w;
@@ -240,36 +244,34 @@ export function exportBeadBlueprintPng({ grid, size = 16, title = "拼豆实体�
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
 
-  // 白底打印友好背景
   ctx.fillStyle = "#FFFFFF";
   ctx.fillRect(0, 0, w, h);
 
-  // 顶部标题
   ctx.fillStyle = "#1E1B4B";
-  ctx.font = "bold 28px system-ui, -apple-system, sans-serif";
+  ctx.font = "bold 26px system-ui, -apple-system, sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText(`📐 ${title}（${size}×${size} · 共 ${total} 颗豆 · MARD 色号）`, w / 2, 48);
+  ctx.fillText(`📐 ${title}（${cols}×${rows} · 共 ${total} 颗豆 · MARD 色号）`, w / 2, 48);
 
-  const startX = Math.floor((w - boardPx) / 2);
+  const startX = Math.floor((w - boardW) / 2);
   const startY = padTop;
 
-  // 坐标编号（上/左）
-  ctx.font = "bold 13px system-ui, sans-serif";
+  ctx.font = "bold 12px system-ui, sans-serif";
   ctx.fillStyle = "#64748B";
-  for (let i = 0; i < size; i++) {
+  for (let c = 0; c < cols; c++) {
     ctx.textAlign = "center";
-    ctx.fillText(String(i + 1), startX + i * cellPx + cellPx / 2, startY - 12);
+    ctx.fillText(String(c + 1), startX + c * cellPx + cellPx / 2, startY - 10);
+  }
+  for (let r = 0; r < rows; r++) {
     ctx.textAlign = "right";
-    ctx.fillText(String(i + 1), startX - 10, startY + i * cellPx + cellPx / 2 + 4);
+    ctx.fillText(String(r + 1), startX - 10, startY + r * cellPx + cellPx / 2 + 4);
   }
 
-  // 绘制格子 + 色号
-  for (let r = 0; r < size; r++) {
-    for (let c = 0; c < size; c++) {
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
       const x = startX + c * cellPx;
       const y = startY + r * cellPx;
       const code = grid[`${r},${c}`];
-      const info = code ? BEAD_PALETTE[code] : null;
+      const info = code ? getBeadInfo(code) : null;
 
       ctx.fillStyle = info ? info.hex : "#F8FAFC";
       ctx.fillRect(x, y, cellPx, cellPx);
@@ -280,7 +282,7 @@ export function exportBeadBlueprintPng({ grid, size = 16, title = "拼豆实体�
 
       if (info) {
         ctx.fillStyle = isDarkHex(info.hex) ? "#FFFFFF" : "#1E293B";
-        ctx.font = `bold ${size >= 20 ? 10 : 12}px system-ui, sans-serif`;
+        ctx.font = `bold ${cellPx <= 28 ? 9 : 11}px system-ui, sans-serif`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText(info.mard || code, x + cellPx / 2, y + cellPx / 2);
@@ -288,38 +290,37 @@ export function exportBeadBlueprintPng({ grid, size = 16, title = "拼豆实体�
     }
   }
 
-  // 每 5 格加粗辅助线（方便实体拼豆数格！）
   ctx.strokeStyle = "#334155";
   ctx.lineWidth = 2;
-  for (let i = 0; i <= size; i += 5) {
+  for (let c = 0; c <= cols; c += 5) {
     ctx.beginPath();
-    ctx.moveTo(startX + i * cellPx, startY);
-    ctx.lineTo(startX + i * cellPx, startY + boardPx);
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.moveTo(startX, startY + i * cellPx);
-    ctx.lineTo(startX + boardPx, startY + i * cellPx);
+    ctx.moveTo(startX + c * cellPx, startY);
+    ctx.lineTo(startX + c * cellPx, startY + boardH);
     ctx.stroke();
   }
-  ctx.strokeRect(startX, startY, boardPx, boardPx);
+  for (let r = 0; r <= rows; r += 5) {
+    ctx.beginPath();
+    ctx.moveTo(startX, startY + r * cellPx);
+    ctx.lineTo(startX + boardW, startY + r * cellPx);
+    ctx.stroke();
+  }
+  ctx.strokeRect(startX, startY, boardW, boardH);
 
-  // 底部用豆采购清单
   ctx.textBaseline = "alphabetic";
   ctx.textAlign = "left";
   ctx.fillStyle = "#1E1B4B";
-  ctx.font = "bold 20px system-ui, sans-serif";
-  ctx.fillText(`🧾 实体拼豆用豆清单（共 ${items.length} 种色号 · 总计 ${total} 颗）`, 42, bomTop);
+  ctx.font = "bold 19px system-ui, sans-serif";
+  ctx.fillText(`🧾 实体拼豆用豆清单（共 ${items.length} 种 MARD 色号 · 总计 ${total} 颗）`, 40, bomTop);
 
-  const colW = (w - 84) / 4;
+  const colW = (w - 80) / bomCols;
   items.forEach((item, idx) => {
-    const col = idx % 4;
-    const row = Math.floor(idx / 4);
-    const ix = 42 + col * colW;
-    const iy = bomTop + 34 + row * 38;
+    const col = idx % bomCols;
+    const row = Math.floor(idx / bomCols);
+    const ix = 40 + col * colW;
+    const iy = bomTop + 34 + row * 36;
 
     ctx.beginPath();
-    ctx.arc(ix + 11, iy - 5, 10, 0, Math.PI * 2);
+    ctx.arc(ix + 10, iy - 5, 9, 0, Math.PI * 2);
     ctx.fillStyle = item.hex;
     ctx.fill();
     ctx.strokeStyle = "#94A3B8";
@@ -327,8 +328,8 @@ export function exportBeadBlueprintPng({ grid, size = 16, title = "拼豆实体�
     ctx.stroke();
 
     ctx.fillStyle = "#1E293B";
-    ctx.font = "bold 14px system-ui, sans-serif";
-    ctx.fillText(`${item.mard} ${item.name} × ${item.count}`, ix + 28, iy);
+    ctx.font = "bold 13px system-ui, sans-serif";
+    ctx.fillText(`${item.mard} ${item.name} × ${item.count}`, ix + 24, iy);
   });
 
   const dataUrl = canvas.toDataURL("image/png");
