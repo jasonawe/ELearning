@@ -222,24 +222,24 @@ export function renderHome(
       <div class="reward-step-card" id="card-reward-1">
         <div class="reward-step-icon" style="background:#FFF0F5;">🎁</div>
         <div>
-          <div class="reward-step-title">① 连击开盲盒 · 错题2倍悬赏</div>
-          <div class="reward-step-desc">听音连对 3 题爆 <b>✨ 稀有闪豆盲盒</b>；消灭错题赏双倍彩豆！</div>
+          <div class="reward-step-title">① 学英语攒豆 · 错题赏稀有豆</div>
+          <div class="reward-step-desc">学 1–5 关与跟读赚学习豆；听音连对 3 题或消灭错题拿 <b>✨ 稀有闪豆</b>！</div>
         </div>
       </div>
 
       <div class="reward-step-card" id="card-reward-2">
         <div class="reward-step-icon" style="background:#EEF5FF;">🧊</div>
         <div>
-          <div class="reward-step-title">② 熨烫 3D 挂件 · 解锁萌系 SSR</div>
-          <div class="reward-step-desc">攒豆拼出 3D 挂件，还能换 <b>🎀 蝴蝶结扣 / 🌙 夜光特效</b>！</div>
+          <div class="reward-step-title">② 通关解锁图鉴 · 熨烫 3D 作品</div>
+          <div class="reward-step-desc">通关单元 1–5 关解锁 <b>3D 拼豆台</b>；自由创作也能用学习豆拼出并熨烫定型！</div>
         </div>
       </div>
 
       <div class="reward-step-card" id="card-reward-3">
         <div class="reward-step-icon" style="background:#FFF7DF;">🎟️</div>
         <div>
-          <div class="reward-step-title">③ 兑换现实大礼（点我看奖品）</div>
-          <div class="reward-step-desc">换 <b>实体拼豆时间 / 奶茶甜品 / 马卡龙新色豆 / 贴纸盲袋</b>！</div>
+          <div class="reward-step-title">③ 兑换现实大礼（点我看规则）</div>
+          <div class="reward-step-desc">凭 <b>🔥 已熨烫 3D 作品 + ✨ 稀有闪豆</b> 换实体拼豆时光、奶茶甜品与新色豆！</div>
         </div>
       </div>
     </section>

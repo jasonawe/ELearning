@@ -37,7 +37,7 @@ export const DEFAULT_PRIZES = [
     "id": "p1",
     "icon": "🎨",
     "name": "实体拼豆自由创作 30 分钟",
-    "desc": "周末专属手作时光，妈妈不催作业！",
+    "desc": "熨烫 1 件 3D 作品（单元挂件或自由创作均可）即可兑换！",
     "costIroned": 1,
     "costRare": 0
   },
@@ -45,7 +45,7 @@ export const DEFAULT_PRIZES = [
     "id": "p2",
     "icon": "🧋",
     "name": "自选一杯奶茶 / 草莓小甜品",
-    "desc": "完成 2 枚 3D 挂件即可兑换甜蜜奖励",
+    "desc": "熨烫 2 件 3D 作品 + 2 颗稀有闪豆即可兑换甜蜜奖励",
     "costIroned": 2,
     "costRare": 2
   },
@@ -53,7 +53,7 @@ export const DEFAULT_PRIZES = [
     "id": "p3",
     "icon": "🫧",
     "name": "1 包马卡龙 / 珠光新色号拼豆",
-    "desc": "线上下单或逛文具店挑选心仪新色豆",
+    "desc": "熨烫 3 件 3D 作品 + 4 颗稀有闪豆，挑选心仪新色豆",
     "costIroned": 3,
     "costRare": 4
   },
@@ -61,7 +61,7 @@ export const DEFAULT_PRIZES = [
     "id": "p4",
     "icon": "🎀",
     "name": "可爱手账贴纸 / 文具盲袋",
-    "desc": "消灭错题攒满 5 颗稀有闪豆即可领！",
+    "desc": "连击开盲盒、达每日目标或消灭错题攒满 5 颗稀有闪豆即可领！",
     "costIroned": 0,
     "costRare": 5
   }
