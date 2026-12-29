@@ -43,28 +43,164 @@ function createPerlerBeadGeometry(isIroned) {
   return geom;
 }
 
+function buildStarPath(outerR, innerR, points = 5, isHole = false) {
+  const path = isHole ? new THREE.Path() : new THREE.Shape();
+  const step = Math.PI / points;
+  for (let i = 0; i < points * 2; i++) {
+    const r = i % 2 === 0 ? outerR : innerR;
+    const angle = Math.PI / 2 + (isHole ? -i : i) * step;
+    const x = Math.cos(angle) * r;
+    const y = Math.sin(angle) * r;
+    if (i === 0) path.moveTo(x, y);
+    else path.lineTo(x, y);
+  }
+  path.closePath();
+  return path;
+}
+
+function buildHeartPath(scale, isHole = false) {
+  const path = isHole ? new THREE.Path() : new THREE.Shape();
+  const steps = 36;
+  for (let i = 0; i <= steps; i++) {
+    const t = ((isHole ? steps - i : i) / steps) * Math.PI * 2;
+    const x = (16 * Math.pow(Math.sin(t), 3)) / 18 * scale;
+    const y =
+      (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 18 * scale;
+    if (i === 0) path.moveTo(x, y);
+    else path.lineTo(x, y);
+  }
+  path.closePath();
+  return path;
+}
+
+function buildDiamondPath(rx, ry, isHole = false) {
+  const path = isHole ? new THREE.Path() : new THREE.Shape();
+  const pts = isHole
+    ? [
+        [0, ry],
+        [-rx, 0],
+        [0, -ry],
+        [rx, 0]
+      ]
+    : [
+        [0, ry],
+        [rx, 0],
+        [0, -ry],
+        [-rx, 0]
+      ];
+  path.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) path.lineTo(pts[i][0], pts[i][1]);
+  path.closePath();
+  return path;
+}
+
+function extrudeHollowClasp(shape, depth = 0.14) {
+  const geom = new THREE.ExtrudeGeometry(shape, {
+    depth,
+    bevelEnabled: true,
+    bevelThickness: 0.045,
+    bevelSize: 0.035,
+    bevelSegments: 3,
+    curveSegments: 24
+  });
+  geom.center();
+  return geom;
+}
+
 /**
- * 构建 3D 金属钥匙扣挂环（挂在最高一排豆子顶部中央）
+ * 构建 6 款真实 3D 异形金属钥匙扣（圆环 / 星星 / 爱心 / 樱花 / 菱形 / 猫耳）
  */
 function createMetallicClaspGroup(charmObj, topY, zOffset) {
   const group = new THREE.Group();
-  const colorHex = (typeof charmObj === "object" && charmObj?.color) ? charmObj.color : "#F4B400";
+  const id = typeof charmObj === "object" && charmObj?.id ? charmObj.id : "ring";
+  const colorHex = typeof charmObj === "object" && charmObj?.color ? charmObj.color : "#F4B400";
   const mat = new THREE.MeshStandardMaterial({
     color: new THREE.Color(colorHex),
-    metalness: 0.84,
-    roughness: 0.18
+    metalness: 0.78,
+    roughness: 0.2
   });
 
-  // 连接小环
+  // 连接小环（所有异形扣底部共享）
   const jumpRing = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.075, 14, 28), mat);
   jumpRing.position.set(0, topY + 0.55, zOffset);
   jumpRing.rotation.y = Math.PI / 2;
   group.add(jumpRing);
 
-  // 主挂扣大环
-  const mainRing = new THREE.Mesh(new THREE.TorusGeometry(0.68, 0.12, 18, 40), mat);
-  mainRing.position.set(0, topY + 1.32, zOffset);
-  group.add(mainRing);
+  const centerY = topY + 1.38;
+
+  if (id === "star") {
+    const outer = buildStarPath(0.95, 0.46, 5, false);
+    const hole = buildStarPath(0.62, 0.28, 5, true);
+    outer.holes.push(hole);
+    const mesh = new THREE.Mesh(extrudeHollowClasp(outer, 0.14), mat);
+    mesh.position.set(0, centerY + 0.06, zOffset);
+    group.add(mesh);
+  } else if (id === "heart") {
+    const outer = buildHeartPath(0.92, false);
+    const hole = buildHeartPath(0.56, true);
+    outer.holes.push(hole);
+    const mesh = new THREE.Mesh(extrudeHollowClasp(outer, 0.14), mat);
+    mesh.position.set(0, centerY + 0.04, zOffset);
+    group.add(mesh);
+  } else if (id === "flower") {
+    // 5 瓣立体樱花环 + 中央小花蕊
+    const flowerGroup = new THREE.Group();
+    flowerGroup.position.set(0, centerY + 0.04, zOffset);
+    for (let i = 0; i < 5; i++) {
+      const angle = Math.PI / 2 + (i * Math.PI * 2) / 5;
+      const petal = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.1, 14, 24), mat);
+      petal.position.set(Math.cos(angle) * 0.44, Math.sin(angle) * 0.44, 0);
+      flowerGroup.add(petal);
+    }
+    const core = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.08, 12, 24), mat);
+    flowerGroup.add(core);
+    group.add(flowerGroup);
+  } else if (id === "diamond") {
+    const outer = buildDiamondPath(0.76, 0.96, false);
+    const hole = buildDiamondPath(0.45, 0.62, true);
+    outer.holes.push(hole);
+    const mesh = new THREE.Mesh(extrudeHollowClasp(outer, 0.15), mat);
+    mesh.position.set(0, centerY + 0.08, zOffset);
+    group.add(mesh);
+  } else if (id === "cat") {
+    // 萌系猫耳环：主圆环 + 左右两只立体小猫耳
+    const catGroup = new THREE.Group();
+    catGroup.position.set(0, centerY, zOffset);
+    const mainRing = new THREE.Mesh(new THREE.TorusGeometry(0.66, 0.115, 16, 36), mat);
+    catGroup.add(mainRing);
+
+    const makeEar = (sign) => {
+      const earShape = new THREE.Shape();
+      earShape.moveTo(sign * 0.16, 0.56);
+      earShape.lineTo(sign * 0.62, 1.06);
+      earShape.lineTo(sign * 0.64, 0.36);
+      earShape.closePath();
+      const earHole = new THREE.Path();
+      earHole.moveTo(sign * 0.32, 0.6);
+      earHole.lineTo(sign * 0.52, 0.84);
+      earHole.lineTo(sign * 0.53, 0.49);
+      earHole.closePath();
+      earShape.holes.push(earHole);
+      const earGeom = new THREE.ExtrudeGeometry(earShape, {
+        depth: 0.12,
+        bevelEnabled: true,
+        bevelThickness: 0.035,
+        bevelSize: 0.025,
+        bevelSegments: 2
+      });
+      earGeom.translate(0, 0, -0.06);
+      return new THREE.Mesh(earGeom, mat);
+    };
+
+    catGroup.add(makeEar(-1));
+    catGroup.add(makeEar(1));
+    group.add(catGroup);
+  } else {
+    // 默认：金色圆环扣
+    const mainRing = new THREE.Mesh(new THREE.TorusGeometry(0.68, 0.12, 18, 40), mat);
+    mainRing.position.set(0, topY + 1.32, zOffset);
+    group.add(mainRing);
+  }
 
   return { group, material: mat };
 }
