@@ -169,10 +169,13 @@ function applyStudioBoardZoom(scalePct) {
 }
 
 export function renderBeadStudio(main, scope) {
-  // 保留左侧图鉴、右侧工具栏及用豆清单滚动位置，防止点击任意按钮时跳回顶部
+  // 保留左侧图鉴、右侧工具栏、用豆清单及放大后主画布的滚动位置，防止点击按钮跳回顶部/左上角
   const prevInspectorScroll = main.querySelector(".studio-inspector")?.scrollTop || 0;
   const prevSidebarScroll = main.querySelector(".studio-pat-list")?.scrollTop || 0;
   const prevBomScroll = main.querySelector(".bom-list")?.scrollTop || 0;
+  const prevStageEl = main.querySelector(".studio-stage-center");
+  const prevStageScrollLeft = prevStageEl?.scrollLeft || 0;
+  const prevStageScrollTop = prevStageEl?.scrollTop || 0;
 
   const state = store.getState();
   const ui = store.getUi();
@@ -553,6 +556,17 @@ export function renderBeadStudio(main, scope) {
         </div>
 
         <div class="studio-topbar-right">
+          ${
+            ui.studioMode !== "3d"
+              ? `<div class="studio-topbar-zoom" title="缩放/拖拽画布（也支持按住空格+左键拖动、Cmd/Ctrl+滚轮缩放）">
+                   <button type="button" id="btn-zoom-pan" class="${ui.studioPanMode ? "active-pan" : ""}">✋ 拖拽</button>
+                   <button type="button" id="btn-zoom-out">➖</button>
+                   <span id="studio-zoom-val">${ui.studioBoardScale || 100}%</span>
+                   <button type="button" id="btn-zoom-in">➕</button>
+                   <button type="button" id="btn-zoom-fit">适配</button>
+                 </div>`
+              : ""
+          }
           <span class="studio-bead-chip">🫧 ${state.beads} · ✨${state.rareBeads}</span>
           <button class="btn btn-ghost btn-sm" id="btn-studio-fullscreen">⛶ ${document.fullscreenElement ? "退出全屏" : "浏览器全屏"}</button>
         </div>
@@ -566,17 +580,6 @@ export function renderBeadStudio(main, scope) {
 
         <section class="studio-stage-center ${ui.studioPanMode ? "pan-mode" : ""}" id="studio-stage-center">
           ${centerHtml}
-          ${
-            ui.studioMode !== "3d"
-              ? `<div class="studio-zoom-dock" title="缩放/拖拽画布（也可按住空格+左键拖动，或拖入本地图片）">
-                   <button type="button" id="btn-zoom-pan" class="${ui.studioPanMode ? "active-pan" : ""}" title="切换抓手拖拽平移画布">✋ 拖拽</button>
-                   <button type="button" id="btn-zoom-out">➖</button>
-                   <span id="studio-zoom-val">${ui.studioBoardScale || 100}%</span>
-                   <button type="button" id="btn-zoom-in">➕</button>
-                   <button type="button" id="btn-zoom-fit">适配</button>
-                 </div>`
-              : ""
-          }
         </section>
 
         <aside class="studio-inspector">${rightPanelHtml}</aside>
@@ -584,13 +587,18 @@ export function renderBeadStudio(main, scope) {
     </div>
   `;
 
-  // 立即恢复滚动位置，彻底杜绝点击工具栏按钮回弹顶部
+  // 立即恢复所有滚动位置（右侧工具栏、左侧图鉴、用豆清单、放大后的主画布）
   const newInspector = main.querySelector(".studio-inspector");
   if (newInspector && prevInspectorScroll > 0) newInspector.scrollTop = prevInspectorScroll;
   const newSidebar = main.querySelector(".studio-pat-list");
   if (newSidebar && prevSidebarScroll > 0) newSidebar.scrollTop = prevSidebarScroll;
   const newBom = main.querySelector(".bom-list");
   if (newBom && prevBomScroll > 0) newBom.scrollTop = prevBomScroll;
+  const newStage = main.querySelector(".studio-stage-center");
+  if (newStage && (prevStageScrollLeft > 0 || prevStageScrollTop > 0)) {
+    newStage.scrollLeft = prevStageScrollLeft;
+    newStage.scrollTop = prevStageScrollTop;
+  }
 
   // 顶栏事件
   document.getElementById("btn-studio-exit").addEventListener("click", () => {
