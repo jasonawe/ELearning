@@ -602,6 +602,317 @@
   box-shadow: 0 2.5px 0 #DBD5EB;
 }
 
+/* ---------- 4c. 第 2 关：短语与句型 3D 双栏莫兰迪卡片 ---------- */
+.ps-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.ps-col {
+  padding: 16px;
+  border-radius: 22px;
+  background: linear-gradient(175deg, rgba(248, 251, 249, 0.85) 0%, rgba(255, 255, 255, 0.72) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.96);
+  box-shadow:
+    inset 0 2px 6px rgba(70, 82, 76, 0.05),
+    0 6px 18px rgba(70, 62, 82, 0.05);
+}
+
+.ps-col-sentences {
+  background: linear-gradient(175deg, rgba(252, 247, 249, 0.88) 0%, rgba(255, 255, 255, 0.72) 100%);
+}
+
+.ps-col-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.ps-col-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ps-col-title h3 {
+  font-size: 1.04rem;
+  font-weight: 900;
+  color: var(--ink);
+  margin: 0 0 2px;
+}
+
+.ps-col-title p {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--muted);
+  margin: 0;
+}
+
+.ps-col-orb {
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+  background: linear-gradient(145deg, #FFFFFF 0%, #EAF4EF 100%);
+  border: 1.5px solid #fff;
+  box-shadow:
+    0 3.5px 0 #C8DFD4,
+    0 6px 12px rgba(76, 138, 113, 0.12),
+    inset 0 2px 2px #fff;
+}
+
+.ps-col-orb-rose {
+  background: linear-gradient(145deg, #FFFFFF 0%, #F7EAEF 100%);
+  box-shadow:
+    0 3.5px 0 #E0C8D1,
+    0 6px 12px rgba(164, 93, 116, 0.12),
+    inset 0 2px 2px #fff;
+}
+
+.ps-count-pill {
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 900;
+  color: #3F7A60;
+  background: #EAF5EF;
+  border: 1px solid #CBE3D7;
+  box-shadow: 0 2px 0 #D2E6DC;
+}
+
+.ps-count-rose {
+  color: #9A556B;
+  background: #F8EDF1;
+  border-color: #E6CDD6;
+  box-shadow: 0 2px 0 #E6D2D9;
+}
+
+.ps-card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ps-card {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 14px 15px;
+  border-radius: 18px;
+  background: linear-gradient(170deg, #FFFFFF 0%, #FAF9FB 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.98);
+  border-left: 5px solid #75B398;
+  box-shadow:
+    0 5px 0 #D8E2DC,
+    0 10px 20px rgba(70, 62, 82, 0.07),
+    inset 0 2px 0 #fff;
+  cursor: pointer;
+  transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.15s ease;
+}
+
+.ps-card:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 8px 0 #CDD9D2,
+    0 16px 26px rgba(70, 62, 82, 0.11),
+    inset 0 2px 0 #fff;
+}
+
+.ps-card:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #D8E2DC;
+}
+
+.ps-sentence-card {
+  background:
+    radial-gradient(circle at 95% 8%, rgba(235, 206, 218, 0.24) 0%, transparent 55%),
+    linear-gradient(170deg, #FFFFFF 0%, #FCF8FA 100%);
+  border-left-color: #CE8C9E;
+  box-shadow:
+    0 5px 0 #E3D3DA,
+    0 10px 20px rgba(130, 88, 102, 0.08),
+    inset 0 2px 0 #fff;
+}
+
+.ps-sentence-card:hover {
+  box-shadow:
+    0 8px 0 #DAC5CE,
+    0 16px 26px rgba(130, 88, 102, 0.13),
+    inset 0 2px 0 #fff;
+}
+
+.ps-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ps-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.ps-index-pill {
+  align-self: flex-start;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 900;
+  color: #fff;
+}
+
+.ps-index-phrase {
+  background: linear-gradient(180deg, #83BD9F 0%, #6AA789 100%);
+  box-shadow: 0 2px 0 #4D886B;
+}
+
+.ps-index-sent {
+  background: linear-gradient(180deg, #D996AA 0%, #C47C92 100%);
+  box-shadow: 0 2px 0 #9E596F;
+}
+
+.ps-en {
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: #342E40;
+  line-height: 1.3;
+  text-shadow: 0 1px 0 #fff, 0 2px 0 rgba(218, 212, 226, 0.65);
+}
+
+.ps-sent-en {
+  font-size: 1.06rem;
+}
+
+.ps-card .hl-letter {
+  background: linear-gradient(180deg, transparent 36%, #F2DCB2 36%, #F2DCB2 94%, transparent 94%);
+  color: #B45A72;
+  padding: 0 3px;
+  border-radius: 5px;
+}
+
+.ps-speak-rose {
+  background: linear-gradient(180deg, #D996AA 0%, #C47C92 100%);
+  box-shadow:
+    0 4px 0 #9E596F,
+    0 8px 14px rgba(158, 89, 111, 0.22),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.45);
+}
+
+.ps-speak-rose:hover {
+  box-shadow:
+    0 6px 0 #9E596F,
+    0 12px 18px rgba(158, 89, 111, 0.28),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.55);
+}
+
+.ps-zh-bar {
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: #4D6C5E;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(240, 247, 243, 0.72);
+  border: 1px solid rgba(212, 230, 220, 0.8);
+}
+
+.ps-sent-zh {
+  color: #8F4F63;
+  background: rgba(250, 240, 244, 0.72);
+  border-color: rgba(235, 214, 222, 0.85);
+}
+
+.ps-example-box {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 11px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #FFFFFF 0%, #F5F7FA 100%);
+  border: 1px solid #DAE4EE;
+  box-shadow: 0 2.5px 0 #CFDCE8;
+  transition: transform 0.13s ease, border-color 0.13s ease;
+}
+
+.ps-example-box:hover {
+  transform: translateY(-1.5px);
+  border-color: #769EC4;
+}
+
+.ps-ex-tag {
+  flex-shrink: 0;
+  font-size: 0.72rem;
+  font-weight: 900;
+  color: #4D7499;
+  background: #E8F1FA;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.ps-ex-text {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #4B4658;
+  line-height: 1.45;
+}
+
+.ps-point-box {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 11px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #FDFBF5 0%, #F6EFE2 100%);
+  border: 1px solid #E5D9C3;
+  box-shadow: 0 2.5px 0 #DDD0B8;
+}
+
+.ps-point-badge {
+  flex-shrink: 0;
+  font-size: 0.72rem;
+  font-weight: 900;
+  color: #845A28;
+  background: #F4E4C4;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.ps-point-text {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #5E4A36;
+  line-height: 1.45;
+}
+
+.ps-footer-cta {
+  margin-top: 16px;
+  text-align: right;
+}
+
+.ps-empty {
+  padding: 20px;
+  text-align: center;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+@media (max-width: 900px) {
+  .ps-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .combo-badge {
   background: linear-gradient(180deg, #DFAC7A 0%, #CE9268 100%);
   box-shadow:
