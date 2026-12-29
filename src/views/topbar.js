@@ -40,7 +40,7 @@ export function updateTopbar() {
   }
   const unitToggleBtn = document.getElementById("btn-toggle-unit-topbar");
   if (unitToggleBtn) {
-    unitToggleBtn.textContent = isCollapsed ? "🔽 展开顶栏" : "🔼 收起顶栏";
+    unitToggleBtn.textContent = isCollapsed ? "▶ 展开导航" : "◀ 收起导航";
   }
 }
 

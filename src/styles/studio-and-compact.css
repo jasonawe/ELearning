@@ -974,3 +974,94 @@ body.page-bead-studio .main-view {
   height: 24px;
   border-width: 2px;
 }
+
+
+/* ========================================================
+   macOS 左侧悬浮毛玻璃导航栏（降低页面高度，首屏内容直达顶部）
+   ======================================================== */
+
+@media (min-width: 960px) {
+  body:not(.page-bead-studio):not(.topbar-collapsed) .app-shell {
+    display: grid;
+    grid-template-columns: 222px minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+    max-width: 1480px;
+    padding: 14px 20px 36px;
+  }
+
+  body:not(.page-bead-studio):not(.topbar-collapsed) .topbar {
+    position: sticky;
+    top: 14px;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 12px;
+    padding: 16px 14px;
+    margin-bottom: 0;
+    max-height: calc(100vh - 28px);
+    overflow-y: auto;
+    border-radius: 24px;
+  }
+
+  body:not(.page-bead-studio):not(.topbar-collapsed) .brand {
+    padding-bottom: 10px;
+    border-bottom: 1px dashed rgba(244, 114, 182, 0.25);
+  }
+
+  body:not(.page-bead-studio):not(.topbar-collapsed) .brand-bead {
+    width: 34px;
+    height: 34px;
+  }
+
+  body:not(.page-bead-studio):not(.topbar-collapsed) .brand-bead::after {
+    inset: 9px;
+  }
+
+  body:not(.page-bead-studio):not(.topbar-collapsed) .brand-title {
+    font-size: 1.08rem;
+  }
+
+  body:not(.page-bead-studio):not(.topbar-collapsed) .brand-sub {
+    font-size: 0.72rem;
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  body:not(.page-bead-studio):not(.topbar-collapsed) .topbar-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 7px;
+  }
+
+  body:not(.page-bead-studio):not(.topbar-collapsed) .book-select {
+    width: 100%;
+    border-radius: 12px;
+    padding: 7px 10px;
+    font-size: 0.78rem;
+  }
+
+  body:not(.page-bead-studio):not(.topbar-collapsed) .pill-btn {
+    width: 100%;
+    justify-content: space-between;
+    border-radius: 13px;
+    padding: 8px 12px;
+    font-size: 0.84rem;
+  }
+
+  body:not(.page-bead-studio):not(.topbar-collapsed) .bead-jar-pill {
+    width: 100%;
+    justify-content: center;
+    border-radius: 14px;
+    padding: 8px 12px;
+    margin-top: 4px;
+  }
+
+  body:not(.page-bead-studio):not(.topbar-collapsed) .main-view {
+    min-width: 0;
+    padding-top: 0;
+  }
+}
