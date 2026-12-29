@@ -128,17 +128,25 @@ export function build3dBoardHtml(placedMap, isIroned, titleText, options = {}) {
     isIroned: Boolean(isIroned),
     charm,
     nightGlow,
-    autoSpin: Boolean(ui.autoSpin3d)
+    autoSpin: options.autoSpin !== undefined ? Boolean(options.autoSpin) : Boolean(ui.autoSpin3d),
+    interactive: Boolean(options.interactive),
+    activeColor: options.activeColor || "R",
+    tool: options.tool || "brush",
+    onCellAction: options.onCellAction || null
   };
+
+  const badgeHint = options.interactive
+    ? `🧊 3D 交互拼豆 · 左键点钉放豆 · 右键擦豆 · 拖动旋转 · ${escapeHtml(titleText)}`
+    : `🧊 3D 物理渲染 · 拖动旋转 · 滚轮缩放 · ${escapeHtml(titleText)}`;
 
   return `
     <div class="scene-3d-stage ${nightGlow ? "night-glow" : ""}" id="scene-3d-stage">
-      <div class="stage-3d-badge">🧊 3D 物理渲染 · 拖动旋转 · 滚轮缩放 · ${escapeHtml(titleText)}</div>
+      <div class="stage-3d-badge">${badgeHint}</div>
       <div class="three-mount-box three-mount-main" id="three-board-mount"></div>
       <div class="controls-3d-bar">
         <button class="btn btn-ghost btn-sm" id="btn-3d-zoom-in">🔍 放大</button>
         <button class="btn btn-ghost btn-sm" id="btn-3d-zoom-out">🔎 缩小</button>
-        <button class="btn btn-ghost btn-sm" id="btn-3d-spin">${ui.autoSpin3d ? "⏸️ 暂停旋转" : "🔄 自动旋转"}</button>
+        <button class="btn btn-ghost btn-sm" id="btn-3d-spin">${lastBoard3dConfig.autoSpin ? "⏸️ 暂停旋转" : "🔄 自动旋转"}</button>
         <button class="btn btn-ghost btn-sm" id="btn-3d-reset">🎯 重置视角</button>
       </div>
     </div>
@@ -183,4 +191,6 @@ export function bind3dStageEvents(container, scope) {
     viewer.resetView();
     if (spinBtn) spinBtn.textContent = "🔄 自动旋转";
   });
+
+  return viewer;
 }

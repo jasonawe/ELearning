@@ -219,7 +219,11 @@ export function mountThreeBeadViewer(container, options = {}) {
     isIroned = false,
     charm = null,
     nightGlow = false,
-    autoSpin = true
+    autoSpin = true,
+    interactive = false,
+    activeColor = "R",
+    tool = "brush",
+    onCellAction = null
   } = options;
 
   let renderer;
@@ -290,54 +294,53 @@ export function mountThreeBeadViewer(container, options = {}) {
   const halfCols = (cols - 1) / 2;
   const halfRows = (rows - 1) / 2;
 
-  // 收集所有有效拼豆坐标
-  const beads = [];
+  // 1. 实例化渲染全部 3D 中空倒角拼豆（预分配最大容量，支持 3D 实时放豆/擦豆 0.2ms 刷新！）
+  const beadGeom = createPerlerBeadGeometry(isIroned);
+  const beadMat = new THREE.MeshPhysicalMaterial({
+    color: 0xffffff,
+    roughness: isIroned ? 0.16 : 0.24,
+    metalness: 0.02,
+    clearcoat: isIroned ? 0.95 : 0.82,
+    clearcoatRoughness: 0.14,
+    emissive: new THREE.Color(nightGlow ? 0x241d4a : 0x000000),
+    emissiveIntensity: nightGlow ? 0.45 : 0
+  });
+  disposables.push(beadGeom, beadMat);
+
+  const maxInstances = Math.max(cols * rows, 1);
+  const instMesh = new THREE.InstancedMesh(beadGeom, beadMat, maxInstances);
+  const dummy = new THREE.Object3D();
+  const tmpColor = new THREE.Color();
+
   let minRow = rows;
-  let maxRow = -1;
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) {
-      const code = placedMap[`${r},${c}`];
-      const info = code ? getBeadInfo(code) : null;
-      if (info) {
-        beads.push({ r, c, hex: info.hex });
+  const syncBeadInstances = (mapObj) => {
+    let count = 0;
+    minRow = rows;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const code = mapObj?.[`${r},${c}`];
+        const info = code ? getBeadInfo(code) : null;
+        if (!info) continue;
         if (r < minRow) minRow = r;
-        if (r > maxRow) maxRow = r;
+        dummy.position.set(c - halfCols, halfRows - r, 0.25);
+        dummy.updateMatrix();
+        instMesh.setMatrixAt(count, dummy.matrix);
+        tmpColor.set(info.hex);
+        if (nightGlow) {
+          tmpColor.offsetHSL(0, 0.12, 0.08);
+        }
+        instMesh.setColorAt(count, tmpColor);
+        count++;
       }
     }
-  }
-
-  // 1. 实例化渲染全部 3D 中空倒角拼豆（1 次 GPU Draw Call 丝滑 60fps！）
-  if (beads.length > 0) {
-    const beadGeom = createPerlerBeadGeometry(isIroned);
-    const beadMat = new THREE.MeshPhysicalMaterial({
-      color: 0xffffff,
-      roughness: isIroned ? 0.16 : 0.24,
-      metalness: 0.02,
-      clearcoat: isIroned ? 0.95 : 0.82,
-      clearcoatRoughness: 0.14,
-      emissive: new THREE.Color(nightGlow ? 0x241d4a : 0x000000),
-      emissiveIntensity: nightGlow ? 0.45 : 0
-    });
-    disposables.push(beadGeom, beadMat);
-
-    const instMesh = new THREE.InstancedMesh(beadGeom, beadMat, beads.length);
-    const dummy = new THREE.Object3D();
-    const tmpColor = new THREE.Color();
-
-    beads.forEach((b, i) => {
-      dummy.position.set(b.c - halfCols, halfRows - b.r, 0.25);
-      dummy.updateMatrix();
-      instMesh.setMatrixAt(i, dummy.matrix);
-      tmpColor.set(b.hex);
-      if (nightGlow) {
-        tmpColor.offsetHSL(0, 0.12, 0.08);
-      }
-      instMesh.setColorAt(i, tmpColor);
-    });
+    instMesh.count = count;
     instMesh.instanceMatrix.needsUpdate = true;
     if (instMesh.instanceColor) instMesh.instanceColor.needsUpdate = true;
-    rootGroup.add(instMesh);
-  }
+    return count;
+  };
+
+  const initialBeadCount = syncBeadInstances(placedMap);
+  rootGroup.add(instMesh);
 
   // 2. 未熨烫时：半透明磨砂钉板 + 实例化小塑料钉
   if (!isIroned) {
@@ -365,20 +368,20 @@ export function mountThreeBeadViewer(container, options = {}) {
       });
       disposables.push(pinGeom, pinMat);
       const pinInst = new THREE.InstancedMesh(pinGeom, pinMat, pinCount);
-      const dummy = new THREE.Object3D();
+      const pinDummy = new THREE.Object3D();
       let idx = 0;
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
-          dummy.position.set(c - halfCols, halfRows - r, 0.02);
-          dummy.updateMatrix();
-          pinInst.setMatrixAt(idx++, dummy.matrix);
+          pinDummy.position.set(c - halfCols, halfRows - r, 0.02);
+          pinDummy.updateMatrix();
+          pinInst.setMatrixAt(idx++, pinDummy.matrix);
         }
       }
       pinInst.instanceMatrix.needsUpdate = true;
       rootGroup.add(pinInst);
     }
-  } else if (beads.length > 0) {
-    // 3. 已熨烫时：在最顶排豆子上方挂载 3D 金属挂扣环
+  } else if (initialBeadCount > 0) {
+    // 3. 已熨烫时：在最顶排豆子上方挂载 3D 异形金属挂扣
     const topY = halfRows - minRow;
     const { group: claspGroup, material: claspMat } = createMetallicClaspGroup(charm, topY, 0.24);
     disposables.push(claspMat);
@@ -386,6 +389,121 @@ export function mountThreeBeadViewer(container, options = {}) {
       if (obj.geometry) disposables.push(obj.geometry);
     });
     rootGroup.add(claspGroup);
+  }
+
+  // 3b. 3D 交互拼豆层（Raycaster 射线拾取 + 半透明 3D 悬浮预览豆）
+  let currentBrushColor = activeColor;
+  let currentTool = tool;
+  let ghostMesh = null;
+  let ghostMat = null;
+  const domEl = renderer.domElement;
+  const cleanupListeners = [];
+
+  const updateGhostAppearance = () => {
+    if (!ghostMat) return;
+    if (currentTool === "eraser") {
+      ghostMat.color.set("#FF5C77");
+      ghostMat.opacity = 0.45;
+    } else {
+      const info = getBeadInfo(currentBrushColor);
+      ghostMat.color.set(info?.hex || "#FF6B9D");
+      ghostMat.opacity = 0.68;
+    }
+  };
+
+  if (interactive && !isIroned && typeof onCellAction === "function") {
+    const hitPlaneGeom = new THREE.PlaneGeometry(cols, rows);
+    const hitPlaneMat = new THREE.MeshBasicMaterial({ visible: false, side: THREE.DoubleSide });
+    disposables.push(hitPlaneGeom, hitPlaneMat);
+    const hitPlane = new THREE.Mesh(hitPlaneGeom, hitPlaneMat);
+    hitPlane.position.set(0, 0, 0.25);
+    rootGroup.add(hitPlane);
+
+    ghostMat = new THREE.MeshPhysicalMaterial({
+      color: 0xff6b9d,
+      roughness: 0.2,
+      metalness: 0.05,
+      transparent: true,
+      opacity: 0.68,
+      depthWrite: false
+    });
+    disposables.push(ghostMat);
+    ghostMesh = new THREE.Mesh(beadGeom, ghostMat);
+    ghostMesh.scale.set(1.06, 1.06, 1.06);
+    ghostMesh.visible = false;
+    rootGroup.add(ghostMesh);
+    updateGhostAppearance();
+
+    const raycaster = new THREE.Raycaster();
+    const pointerNdc = new THREE.Vector2();
+
+    const pickCellFromEvent = (e) => {
+      const rect = domEl.getBoundingClientRect();
+      if (!rect.width || !rect.height) return null;
+      pointerNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointerNdc, camera);
+      const hits = raycaster.intersectObject(hitPlane, false);
+      if (!hits.length) return null;
+      const localPt = rootGroup.worldToLocal(hits[0].point.clone());
+      const c = Math.round(localPt.x + halfCols);
+      const r = Math.round(halfRows - localPt.y);
+      if (r < 0 || r >= rows || c < 0 || c >= cols) return null;
+      return { r, c };
+    };
+
+    let downX = 0;
+    let downY = 0;
+    let downBtn = -1;
+
+    const onPointerMove = (e) => {
+      const cell = pickCellFromEvent(e);
+      if (cell && ghostMesh) {
+        ghostMesh.position.set(cell.c - halfCols, halfRows - cell.r, 0.32);
+        ghostMesh.visible = true;
+        domEl.style.cursor = currentTool === "eraser" ? "cell" : "crosshair";
+      } else if (ghostMesh) {
+        ghostMesh.visible = false;
+        domEl.style.cursor = "grab";
+      }
+    };
+
+    const onPointerLeave = () => {
+      if (ghostMesh) ghostMesh.visible = false;
+    };
+
+    const onPointerDown = (e) => {
+      downX = e.clientX;
+      downY = e.clientY;
+      downBtn = e.button;
+    };
+
+    const onPointerUp = (e) => {
+      const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
+      if (moved > 6) return; // 拖动超过 6px 视为 3D 旋转，不误放豆
+      const cell = pickCellFromEvent(e);
+      if (!cell) return;
+      if (downBtn === 2) {
+        onCellAction(cell.r, cell.c, "erase");
+      } else if (downBtn === 0) {
+        onCellAction(cell.r, cell.c, currentTool === "eraser" ? "erase" : "place");
+      }
+    };
+
+    const onContextMenu = (e) => e.preventDefault();
+
+    domEl.addEventListener("pointermove", onPointerMove);
+    domEl.addEventListener("pointerleave", onPointerLeave);
+    domEl.addEventListener("pointerdown", onPointerDown);
+    domEl.addEventListener("pointerup", onPointerUp);
+    domEl.addEventListener("contextmenu", onContextMenu);
+    cleanupListeners.push(() => {
+      domEl.removeEventListener("pointermove", onPointerMove);
+      domEl.removeEventListener("pointerleave", onPointerLeave);
+      domEl.removeEventListener("pointerdown", onPointerDown);
+      domEl.removeEventListener("pointerup", onPointerUp);
+      domEl.removeEventListener("contextmenu", onContextMenu);
+    });
   }
 
   // 4. 夜光模式：柔和漂浮 3D 星尘粒子
@@ -449,6 +567,15 @@ export function mountThreeBeadViewer(container, options = {}) {
   animate();
 
   return {
+    updateBeads(nextPlacedMap) {
+      if (disposed) return 0;
+      return syncBeadInstances(nextPlacedMap);
+    },
+    setBrush(colorCode, nextTool = "brush") {
+      currentBrushColor = colorCode;
+      currentTool = nextTool;
+      updateGhostAppearance();
+    },
     setAutoSpin(enabled) {
       controls.autoRotate = Boolean(enabled);
     },
@@ -468,6 +595,7 @@ export function mountThreeBeadViewer(container, options = {}) {
     dispose() {
       if (disposed) return;
       disposed = true;
+      cleanupListeners.forEach((fn) => fn());
       if (rafId) cancelAnimationFrame(rafId);
       if (resizeObserver) resizeObserver.disconnect();
       controls.dispose();
