@@ -913,6 +913,335 @@
   }
 }
 
+/* ---------- 8. 第 5 关：Extend 绘本分句伴读 + 糯米兔点词即译小词典 ---------- */
+.story-book-box {
+  margin-top: 22px;
+  padding: 20px;
+  border-radius: 24px;
+  background: linear-gradient(170deg, rgba(255, 253, 250, 0.96) 0%, rgba(248, 245, 251, 0.9) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.98);
+  box-shadow:
+    0 7px 0 #DFD8E5,
+    0 16px 32px rgba(70, 62, 82, 0.08),
+    inset 0 2px 0 #fff;
+}
+
+.story-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.story-header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.story-book-orb {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.45rem;
+  background: linear-gradient(145deg, #FFFFFF 0%, #F7EFE6 100%);
+  border: 1.5px solid #fff;
+  box-shadow:
+    0 4px 0 #DFD2C4,
+    0 8px 14px rgba(150, 120, 92, 0.14),
+    inset 0 2px 2px #fff;
+}
+
+.story-header h3 {
+  font-size: 1.08rem;
+  font-weight: 900;
+  color: var(--ink);
+  margin: 0 0 2px;
+}
+
+.story-sub-tip {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--muted);
+  margin: 0;
+}
+
+.story-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* 🐰 糯米兔点词即译词典条 */
+.story-word-helper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 16px;
+  margin-bottom: 14px;
+  border-radius: 18px;
+  background: linear-gradient(168deg, #FFFDF8 0%, #FBF3F6 100%);
+  border: 1.5px solid rgba(206, 140, 158, 0.55);
+  box-shadow:
+    0 5px 0 #DFC6CF,
+    0 12px 24px rgba(164, 93, 116, 0.14),
+    inset 0 2px 0 #fff;
+  animation: macReveal 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.story-word-helper.hidden {
+  display: none;
+}
+
+.swh-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.swh-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.45rem;
+  background: #FFFFFF;
+  border: 1.5px solid #fff;
+  box-shadow: 0 3px 0 #E0CBD3;
+}
+
+.swh-top-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+
+.swh-word {
+  font-size: 1.18rem;
+  font-weight: 900;
+  color: #342E40;
+}
+
+.swh-ipa {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #6B627B;
+  background: #FFFFFF;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid #E5DFEC;
+}
+
+.swh-tag {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: #527598;
+  background: #EEF4FA;
+}
+
+.swh-tag.is-unit {
+  color: #fff;
+  background: linear-gradient(180deg, #DCAC78 0%, #CC8C98 100%);
+}
+
+.swh-zh {
+  font-size: 0.96rem;
+  font-weight: 900;
+  color: #A4556E;
+}
+
+.swh-tip {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #6E5F7A;
+  margin-top: 2px;
+}
+
+.swh-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* 分句绘本 3D 卡片流 */
+.story-cards-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.story-sent-card {
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: linear-gradient(175deg, #FFFFFF 0%, #FAF8FC 100%);
+  border: 1.5px solid rgba(236, 231, 242, 0.95);
+  box-shadow:
+    0 4px 0 #E2DCE8,
+    0 8px 16px rgba(70, 62, 82, 0.05),
+    inset 0 1.5px 0 #fff;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+
+.story-sent-card.is-reading {
+  background: linear-gradient(175deg, #FFFDF8 0%, #FAF0F4 100%);
+  border-color: #CE8C9E;
+  transform: translateY(-2px);
+  box-shadow:
+    0 6px 0 #DFC4CE,
+    0 14px 24px rgba(164, 93, 116, 0.15),
+    inset 0 2px 0 #fff;
+}
+
+.story-sent-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.story-sent-num {
+  flex-shrink: 0;
+  margin-top: 2px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 900;
+  color: #fff;
+  background: linear-gradient(180deg, #A99BCC 0%, #9284BA 100%);
+  box-shadow: 0 2px 0 #74679C;
+}
+
+.story-sent-en {
+  flex: 1;
+  font-size: 1.03rem;
+  font-weight: 700;
+  line-height: 1.7;
+  color: #342E40;
+}
+
+.story-word {
+  display: inline;
+  padding: 1px 3px;
+  margin: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.story-word:hover {
+  background: #EFE9F7;
+  color: #6B4D8C;
+}
+
+.story-word.is-unit-word {
+  border-bottom: 2px dashed rgba(206, 132, 155, 0.75);
+  color: #8C475E;
+  font-weight: 800;
+}
+
+.story-word.is-active {
+  background: #F3E0E7;
+  color: #8F3F59;
+  box-shadow: 0 2px 0 #D8B4C2;
+}
+
+.story-sent-btns {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.story-mini-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  border: 1px solid rgba(226, 220, 234, 0.95);
+  background: linear-gradient(180deg, #FFFFFF 0%, #F4F1F8 100%);
+  color: #5C556E;
+  font-size: 0.82rem;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2.5px 0 #DBD4E4;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.story-mini-btn:hover {
+  transform: translateY(-1.5px);
+  box-shadow: 0 4px 0 #D0C8DC;
+}
+
+.story-mini-btn:active {
+  transform: translateY(1.5px);
+  box-shadow: 0 1px 0 #DBD4E4;
+}
+
+.story-mini-zh.active {
+  background: linear-gradient(180deg, #EBF4FA 0%, #DCEBF6 100%);
+  color: #486E94;
+  border-color: #B8D2E8;
+}
+
+.story-sent-zh {
+  margin-top: 8px;
+  margin-left: 38px;
+  padding: 6px 11px;
+  border-radius: 10px;
+  background: #F7F5FA;
+  border: 1px solid #E8E2F0;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #6B627B;
+}
+
+.story-sent-zh.collapsed {
+  display: none;
+}
+
+.story-full-zh {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #FBF9F5;
+  border: 1px solid #EAE2D6;
+  font-size: 0.88rem;
+  color: #685F54;
+  line-height: 1.65;
+}
+
+.story-quiz-wrap {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1.5px dashed rgba(180, 170, 195, 0.45);
+}
+
+.story-quiz-title {
+  font-size: 0.94rem;
+  font-weight: 900;
+  color: var(--ink);
+  margin-bottom: 10px;
+}
+
 .combo-badge {
   background: linear-gradient(180deg, #DFAC7A 0%, #CE9268 100%);
   box-shadow:

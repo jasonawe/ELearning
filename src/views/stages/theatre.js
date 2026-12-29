@@ -1,9 +1,18 @@
 import { store } from "../../store/index.js";
+import { lookupStoryWord, normalizeWordToken, splitStorySentences } from "../../data/story-dictionary.js";
 import { playSfx, speak } from "../../services/audio.js";
 import { startSpeakCheck, stopActiveSpeech } from "../../services/speech-recorder.js";
 import { escapeHtml, showToast } from "../../utils/dom.js";
 import { shuffle } from "../../utils/helpers.js";
 import { rewardBeads } from "../feedback.js";
+
+function renderClickableStorySentence(sentence, unitTokenSet) {
+  return sentence.replace(/[A-Za-z]+(?:['’-][A-Za-z]+)*/g, (match) => {
+    const norm = normalizeWordToken(match);
+    const isUnit = unitTokenSet.has(norm);
+    return `<button type="button" class="story-word ${isUnit ? "is-unit-word" : ""}" data-story-word="${escapeHtml(match)}">${escapeHtml(match)}</button>`;
+  });
+}
 
 function prepareSentence(unit) {
   const ui = store.getUi();
@@ -93,41 +102,93 @@ export function renderStageTheatre(panel, unit, { scope, switchStage }) {
       </div>
     `;
 
+  const storySentences = unit.reading
+    ? splitStorySentences(unit.reading.text, unit.reading.zh)
+    : [];
+  const unitTokenSet = new Set();
+  (unit.words || []).forEach((w) => {
+    w.word
+      .toLowerCase()
+      .split(/[^a-z]+/)
+      .forEach((t) => t.length >= 3 && unitTokenSet.add(t));
+  });
+
   const readingHtml = unit.reading
     ? `
-      <div class="reading-box">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-          <h3 style="font-size:1.08rem; font-weight:900;">${escapeHtml(unit.reading.title)}</h3>
-          <div style="display:flex; gap:8px;">
-            <button class="btn btn-secondary btn-sm" id="btn-read-story">🔊 朗读全文</button>
-            <button class="btn btn-ghost btn-sm" id="btn-toggle-story-zh">${ui.showReadingZh ? "🙈 隐藏译文" : "👀 查看中文译文"}</button>
+      <section class="reading-box story-book-box">
+        <div class="story-header">
+          <div class="story-header-left">
+            <span class="story-book-orb">📖</span>
+            <div>
+              <h3>${escapeHtml(unit.reading.title.replace(/^📖\s*/, ""))}</h3>
+              <p class="story-sub-tip">👆 点任意<b>不认识的英文词</b>，糯米兔立刻帮你读音+翻译！带下划线的是本单元词哦～</p>
+            </div>
+          </div>
+          <div class="story-header-actions">
+            <button class="btn btn-secondary btn-sm" id="btn-read-story-step">▶ 逐句伴读</button>
+            <button class="btn btn-ghost btn-sm" id="btn-toggle-story-zh">${ui.showReadingZh ? "🙈 隐藏译文" : "👀 全部译文"}</button>
           </div>
         </div>
-        <div class="reading-text-en" id="reading-text-en" title="点击朗读整篇短文">${escapeHtml(unit.reading.text)}</div>
-        ${ui.showReadingZh ? `<p style="font-size:0.9rem; color:var(--muted); margin-bottom:10px;">${escapeHtml(unit.reading.zh)}</p>` : ""}
-        ${unit.reading.questions
-          .map((item, qIdx) => {
-            const solved = !!ui.readingAnswers[`${unit.id}:${qIdx}`];
-            return `
-              <div class="reading-q-card">
-                <div style="font-weight:800; font-size:0.94rem;">Q${qIdx + 1}. ${escapeHtml(item.q)} ${solved ? `<span style="color:#15803D;">✅ 答对啦！</span>` : ""}</div>
-                <div class="reading-opts">
-                  ${item.options
-                    .map(
-                      (opt, oIdx) => `
-                    <button class="btn ${solved && oIdx === item.answer ? "btn-success" : "btn-ghost"} btn-sm"
-                            data-reading-q="${qIdx}" data-reading-opt="${oIdx}" ${solved ? "disabled" : ""}>
-                      ${escapeHtml(opt)}
-                    </button>
-                  `
-                    )
-                    .join("")}
+
+        <div class="story-word-helper hidden" id="story-word-helper" aria-live="polite"></div>
+
+        <div class="story-cards-list">
+          ${storySentences
+            .map(
+              (item, sIdx) => `
+            <article class="story-sent-card" data-story-sent-idx="${sIdx}">
+              <div class="story-sent-head">
+                <span class="story-sent-num">${String(sIdx + 1).padStart(2, "0")}</span>
+                <div class="story-sent-en">${renderClickableStorySentence(item.en, unitTokenSet)}</div>
+                <div class="story-sent-btns">
+                  <button type="button" class="story-mini-btn" data-speak-story-sent="${sIdx}" title="听这一句">🔊</button>
+                  <button type="button" class="story-mini-btn story-mini-mic" data-mic-story-sent="${sIdx}" title="跟读这一句">🎤</button>
+                  ${item.zh ? `<button type="button" class="story-mini-btn story-mini-zh" data-toggle-sent-zh="${sIdx}" title="查看这一句中文">译</button>` : ""}
                 </div>
               </div>
-            `;
-          })
-          .join("")}
-      </div>
+              ${
+                item.zh
+                  ? `<div class="story-sent-zh ${ui.showReadingZh ? "" : "collapsed"}" data-sent-zh-box="${sIdx}">${escapeHtml(item.zh)}</div>`
+                  : ""
+              }
+            </article>
+          `
+            )
+            .join("")}
+        </div>
+
+        ${
+          ui.showReadingZh
+            ? `<div class="story-full-zh"><b>📝 全文参考译文：</b>${escapeHtml(unit.reading.zh)}</div>`
+            : ""
+        }
+
+        <div class="story-quiz-wrap">
+          <div class="story-quiz-title">🧠 读完小挑战（每答对 1 题 +4 颗豆）</div>
+          ${unit.reading.questions
+            .map((item, qIdx) => {
+              const solved = !!ui.readingAnswers[`${unit.id}:${qIdx}`];
+              return `
+                <div class="reading-q-card">
+                  <div style="font-weight:800; font-size:0.94rem;">Q${qIdx + 1}. ${escapeHtml(item.q)} ${solved ? `<span style="color:#3A785D;">✅ 答对啦！</span>` : ""}</div>
+                  <div class="reading-opts">
+                    ${item.options
+                      .map(
+                        (opt, oIdx) => `
+                      <button class="btn ${solved && oIdx === item.answer ? "btn-success" : "btn-ghost"} btn-sm"
+                              data-reading-q="${qIdx}" data-reading-opt="${oIdx}" ${solved ? "disabled" : ""}>
+                        ${escapeHtml(opt)}
+                      </button>
+                    `
+                      )
+                      .join("")}
+                  </div>
+                </div>
+              `;
+            })
+            .join("")}
+        </div>
+      </section>
     `
     : "";
 
@@ -151,11 +212,137 @@ export function renderStageTheatre(panel, unit, { scope, switchStage }) {
   `;
 
   if (unit.reading) {
-    document.getElementById("btn-read-story").addEventListener("click", () => speak(unit.reading.text));
-    document.getElementById("reading-text-en").addEventListener("click", () => speak(unit.reading.text));
-    document.getElementById("btn-toggle-story-zh").addEventListener("click", () => {
+    let stepReadTimer = null;
+    let isStepReading = false;
+    const stepBtn = document.getElementById("btn-read-story-step");
+    const helperEl = document.getElementById("story-word-helper");
+
+    const stopStepRead = () => {
+      isStepReading = false;
+      if (stepReadTimer) {
+        clearTimeout(stepReadTimer);
+        stepReadTimer = null;
+      }
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      panel.querySelectorAll(".story-sent-card.is-reading").forEach((c) => c.classList.remove("is-reading"));
+      if (stepBtn) stepBtn.textContent = "▶ 逐句伴读";
+    };
+    scope.onCleanup(stopStepRead);
+
+    const playStepAt = (idx) => {
+      if (!isStepReading || idx >= storySentences.length) {
+        stopStepRead();
+        return;
+      }
+      panel.querySelectorAll(".story-sent-card.is-reading").forEach((c) => c.classList.remove("is-reading"));
+      const card = panel.querySelector(`[data-story-sent-idx="${idx}"]`);
+      if (card) {
+        card.classList.add("is-reading");
+        card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+      const text = storySentences[idx].en;
+      speak(text);
+      const estMs = Math.max(2400, Math.min(7200, text.split(/\s+/).length * 460 + 900));
+      stepReadTimer = setTimeout(() => playStepAt(idx + 1), estMs);
+    };
+
+    stepBtn?.addEventListener("click", () => {
+      if (isStepReading) {
+        stopStepRead();
+      } else {
+        isStepReading = true;
+        stepBtn.textContent = "⏹ 停止伴读";
+        playStepAt(0);
+      }
+    });
+
+    document.getElementById("btn-toggle-story-zh")?.addEventListener("click", () => {
       store.setUi({ showReadingZh: !ui.showReadingZh }, "view");
     });
+
+    // 点词即译：点击任意英文单词，立即读音并弹出糯米兔词典卡片
+    panel.querySelectorAll("[data-story-word]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const raw = btn.dataset.storyWord;
+        const info = lookupStoryWord(raw, unit);
+        if (!info || !helperEl) return;
+
+        panel.querySelectorAll(".story-word.is-active").forEach((el) => el.classList.remove("is-active"));
+        btn.classList.add("is-active");
+        speak(raw);
+        playSfx("pop");
+
+        helperEl.classList.remove("hidden");
+        helperEl.innerHTML = `
+          <div class="swh-left">
+            <span class="swh-avatar">🐰</span>
+            <div>
+              <div class="swh-top-row">
+                <span class="swh-word">${escapeHtml(info.word)}</span>
+                ${info.ipa ? `<span class="swh-ipa">${escapeHtml(info.ipa)}</span>` : ""}
+                <span class="swh-tag ${info.isUnitWord ? "is-unit" : ""}">${info.isUnitWord ? "⭐ 本单元词" : "📖 课文词典"}</span>
+              </div>
+              <div class="swh-zh">${escapeHtml(info.zh)}</div>
+              ${info.tip ? `<div class="swh-tip">💡 ${escapeHtml(info.tip)}</div>` : ""}
+            </div>
+          </div>
+          <div class="swh-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-swh-slow">🐢 慢速读</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-swh-normal">🔊 再读一遍</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-swh-close" aria-label="关闭词典">✕</button>
+          </div>
+        `;
+
+        helperEl.querySelector("#btn-swh-slow")?.addEventListener("click", () => speak(info.word, { rate: 0.7 }));
+        helperEl.querySelector("#btn-swh-normal")?.addEventListener("click", () => speak(info.word));
+        helperEl.querySelector("#btn-swh-close")?.addEventListener("click", () => {
+          helperEl.classList.add("hidden");
+          btn.classList.remove("is-active");
+        });
+      });
+    });
+
+    panel.querySelectorAll("[data-speak-story-sent]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        stopStepRead();
+        const idx = Number(btn.dataset.speakStorySent);
+        const item = storySentences[idx];
+        if (!item) return;
+        const card = panel.querySelector(`[data-story-sent-idx="${idx}"]`);
+        card?.classList.add("is-reading");
+        setTimeout(() => card?.classList.remove("is-reading"), 2200);
+        speak(item.en);
+      });
+    });
+
+    panel.querySelectorAll("[data-mic-story-sent]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        stopStepRead();
+        const idx = Number(btn.dataset.micStorySent);
+        const item = storySentences[idx];
+        if (!item) return;
+        startSpeakCheck(item.en, btn, (res) => {
+          if (res.score >= 75) {
+            rewardBeads(res.score >= 90 ? 3 : 2, `🎤 课文跟读 ${res.score} 分！`);
+          } else {
+            showToast(`🎤 本次得分 ${res.score} 分，先听一遍原音再试试～`);
+          }
+        });
+      });
+    });
+
+    panel.querySelectorAll("[data-toggle-sent-zh]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.toggleSentZh);
+        const zhBox = panel.querySelector(`[data-sent-zh-box="${idx}"]`);
+        if (zhBox) {
+          zhBox.classList.toggle("collapsed");
+          btn.classList.toggle("active", !zhBox.classList.contains("collapsed"));
+        }
+      });
+    });
+
     panel.querySelectorAll("[data-reading-q]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const qIdx = Number(btn.dataset.readingQ);
