@@ -74,7 +74,7 @@ export function buildHero3dShowcaseHtml(patternId) {
   for (let r = 0; r < 9; r++) {
     for (let c = 0; c < 9; c++) {
       const code = pat.grid[r][c];
-      const info = code !== "." ? BEAD_PALETTE[code] : null;
+      const info = code !== "." ? getBeadInfo(code) : null;
       if (info) {
         cells += `
           <div class="cell-3d">
