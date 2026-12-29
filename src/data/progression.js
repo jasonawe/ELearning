@@ -36,7 +36,7 @@ export const DEFAULT_PRIZES = [
   {
     "id": "p1",
     "icon": "🎨",
-    "name": "实体拼豆自由创作 30 分钟",
+    "name": "实体拼豆自由创作 15 分钟",
     "desc": "熨烫 1 件 3D 作品（单元挂件或自由创作均可）即可兑换！",
     "costIroned": 1,
     "costRare": 0
