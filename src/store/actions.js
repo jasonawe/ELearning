@@ -116,18 +116,65 @@ export function createActions({ state, ui, persist, notify, now, today }) {
       return true;
     },
 
-    saveFreeArtwork(title, grid, dateStr = new Date().toLocaleDateString(), size = 9) {
+    saveFreeArtwork(title, grid, dateStr = new Date().toLocaleDateString(), size = 9, fromDraftId = null) {
       const artwork = {
         id: "free_" + now(),
-        title,
+        title: String(title || "我的拼豆作品").trim() || "我的拼豆作品",
         grid: Object.assign({}, grid),
         size,
+        ironed: true,
         date: dateStr
       };
       state.freeArtworks.unshift(artwork);
+      if (fromDraftId && Array.isArray(state.freeDrafts)) {
+        state.freeDrafts = state.freeDrafts.filter((d) => d.id !== fromDraftId);
+      }
       persist();
       notify("topbar");
       return artwork;
+    },
+
+    saveFreeDraft(title, grid, size = 9, draftId = null) {
+      if (!Array.isArray(state.freeDrafts)) state.freeDrafts = [];
+      const cleanTitle = String(title || "未命名拼豆草稿").trim() || "未命名拼豆草稿";
+      const nowStr = new Date().toLocaleDateString();
+      if (draftId) {
+        const existing = state.freeDrafts.find((d) => d.id === draftId);
+        if (existing) {
+          existing.title = cleanTitle;
+          existing.grid = Object.assign({}, grid);
+          existing.size = size;
+          existing.updatedAt = nowStr;
+          persist();
+          notify("topbar");
+          return existing;
+        }
+      }
+      const draft = {
+        id: "draft_" + now(),
+        title: cleanTitle,
+        grid: Object.assign({}, grid),
+        size,
+        updatedAt: nowStr
+      };
+      state.freeDrafts.unshift(draft);
+      persist();
+      notify("topbar");
+      return draft;
+    },
+
+    deleteFreeDraft(draftId, refundBeads = true) {
+      if (!Array.isArray(state.freeDrafts)) return { ok: false, refunded: 0 };
+      const idx = state.freeDrafts.findIndex((d) => d.id === draftId);
+      if (idx < 0) return { ok: false, refunded: 0 };
+      const [removed] = state.freeDrafts.splice(idx, 1);
+      const count = Object.keys(removed.grid || {}).length;
+      if (refundBeads && count > 0) {
+        state.beads += count;
+      }
+      persist();
+      notify("topbar");
+      return { ok: true, refunded: refundBeads ? count : 0 };
     },
 
     redeemPrize(prizeId, dateStr = new Date().toLocaleDateString()) {

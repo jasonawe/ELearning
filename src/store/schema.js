@@ -23,6 +23,7 @@ export function defaultPersistedState(today = todayStr()) {
     mistakes: [],
     unitBoards: {},
     freeArtworks: [],
+    freeDrafts: [],
     vouchers: []
   };
 }
@@ -85,6 +86,8 @@ export function defaultUiState() {
     studio3dEdit: true,
     studio3dReadonly: false,
     studioReadonlyItem: null,
+    activeDraftId: null,
+    freeDraftTitle: "我的 3D 拼豆作品",
     studioSize: 9, // 9 | 12 | 16 | 20
     studioBoardScale: 100, // 60 - 100 (%)
     studioTool: "brush", // "brush" | "fill" | "eraser"
@@ -116,6 +119,7 @@ export function migrateState(raw, today = todayStr()) {
   if (!Array.isArray(merged.mistakes)) merged.mistakes = [];
   if (!isPlainObject(merged.unitBoards)) merged.unitBoards = {};
   if (!Array.isArray(merged.freeArtworks)) merged.freeArtworks = [];
+  if (!Array.isArray(merged.freeDrafts)) merged.freeDrafts = [];
   if (!Array.isArray(merged.vouchers)) merged.vouchers = [];
 
   if (merged.dailyDate !== today) {

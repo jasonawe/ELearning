@@ -71,15 +71,15 @@ function openGallery3dPreview(item) {
 
   document.getElementById("btn-gal-fullscreen")?.addEventListener("click", () => {
     closeModal();
-    store.setUi({
-      freeGrid: Object.assign({}, item.placed),
-      studioSize: item.size,
-      zoom3d: 1.3,
-      autoSpin3d: false
-    });
     openBeadStudio({
       patternId: item.patternId || ui.studioPatternId,
-      mode: "3d"
+      mode: "3d",
+      readonly: true,
+      readonlyItem: {
+        grid: item.placed,
+        size: item.size,
+        title: item.title
+      }
     });
   });
 
@@ -166,15 +166,15 @@ export function openGalleryModal() {
       const item = items[Number(btn.dataset.fullscreenIdx)];
       if (!item) return;
       closeModal();
-      store.setUi({
-        freeGrid: Object.assign({}, item.placed),
-        studioSize: item.size,
-        zoom3d: 1.3,
-        autoSpin3d: false
-      });
       openBeadStudio({
         patternId: item.patternId || store.getUi().studioPatternId,
-        mode: "3d"
+        mode: "3d",
+        readonly: true,
+        readonlyItem: {
+          grid: item.placed,
+          size: item.size,
+          title: item.title
+        }
       });
     });
   });

@@ -1331,3 +1331,21 @@ body.page-bead-studio .main-view {
     grid-template-columns: 1fr;
   }
 }
+
+.studio-title-input {
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1.5px solid #DFD8E8;
+  background: #FFFFFF;
+  color: var(--ink);
+  font-size: 0.84rem;
+  font-weight: 800;
+  outline: none;
+  box-shadow: inset 0 2px 4px rgba(70, 62, 82, 0.06);
+  transition: border-color 0.15s ease;
+}
+
+.studio-title-input:focus {
+  border-color: var(--primary);
+}

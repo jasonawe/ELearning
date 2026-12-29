@@ -286,8 +286,51 @@ export function renderBeadStudio(main, scope) {
             .join("")
         : `<div class="atlas-empty">还没有保存的熨烫作品哦！去「🧊 3D 立体拼豆」或单元第 6 关完成你的第一枚 3D 挂件吧～</div>`;
 
+    const drafts = state.freeDrafts || [];
+    const draftsHtml =
+      drafts.length > 0
+        ? drafts
+            .map(
+              (d) => `
+          <article class="atlas-card unlocked" data-atlas-draft="${d.id}">
+            <div class="atlas-preview-wrap">
+              ${renderMiniPatternHtml(null, d.grid, false, d.grid, d.size || 9)}
+              <span class="atlas-status-pill" style="background:linear-gradient(180deg,#8BB0D2,#6F96BA);">📝 草稿</span>
+            </div>
+            <div class="atlas-title">${escapeHtml(d.title)}</div>
+            <div class="atlas-req">${d.size || 9}×${d.size || 9} · ${Object.keys(d.grid || {}).length} 颗豆 · ${escapeHtml(d.updatedAt || "")}</div>
+            <div style="display:flex; gap:6px; width:100%; margin-top:6px;">
+              <button type="button" class="btn btn-primary btn-sm" style="flex:1;" data-load-draft="${d.id}">✏️ 继续编辑</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-del-draft="${d.id}" title="删除草稿并退还拼豆">🗑️</button>
+            </div>
+          </article>
+        `
+            )
+            .join("")
+        : `<div class="atlas-empty">暂无草稿～在「🧊 3D 立体拼豆」或「🎨 2D 自由画板」里点「💾 保存草稿」就能随时存下来以后继续拼！</div>`;
+
     centerHtml = `
       <div class="atlas-page">
+        <section class="atlas-section">
+          <div class="atlas-section-head">
+            <div>
+              <h3>📝 我的创作草稿（${drafts.length} 份 · 可继续编辑或删除退豆）</h3>
+              <p>草稿尚未熨烫，可随时打开继续修改、命名或熨烫定型；删除草稿会全额退还已放拼豆！</p>
+            </div>
+          </div>
+          <div class="atlas-grid">${draftsHtml}</div>
+        </section>
+
+        <section class="atlas-section">
+          <div class="atlas-section-head">
+            <div>
+              <h3>🎨 我的已熨烫作品墙（${savedWorks.length} 件 · 不可修改）</h3>
+              <p>包含你所有熨烫定型的单元挂件与自由创作熨烫作品，也会同步展示在首页 3D 展台，仅支持 3D 只读欣赏！</p>
+            </div>
+          </div>
+          <div class="atlas-grid">${worksHtml}</div>
+        </section>
+
         <section class="atlas-section">
           <div class="atlas-section-head">
             <div>
@@ -296,16 +339,6 @@ export function renderBeadStudio(main, scope) {
             </div>
           </div>
           <div class="atlas-grid">${atlasCardsHtml}</div>
-        </section>
-
-        <section class="atlas-section">
-          <div class="atlas-section-head">
-            <div>
-              <h3>🎨 我的 3D 拼豆作品集（${savedWorks.length} 件）</h3>
-              <p>这里珍藏了你所有熨烫定型的单元挂件与原创自由作品，点击即可 3D 只读欣赏或导出纪念卡！</p>
-            </div>
-          </div>
-          <div class="atlas-grid">${worksHtml}</div>
         </section>
       </div>
     `;
@@ -807,19 +840,41 @@ export function renderBeadStudio(main, scope) {
         </div>
 
         <div class="studio-card">
-          <div class="studio-btn-row">
-            <button class="btn btn-warning btn-sm" id="btn-3d-iron-now">🔥 熨烫预览</button>
-            <button class="btn btn-success btn-sm" id="btn-3d-save-work">💾 收藏到作品集</button>
+          <h4>📝 作品命名 · 草稿与熨烫</h4>
+          <input
+            type="text"
+            id="input-studio-work-title"
+            class="studio-title-input"
+            maxlength="24"
+            placeholder="给作品起个名字..."
+            value="${escapeHtml(ui.freeDraftTitle || "我的 3D 拼豆作品")}"
+          />
+          <div class="studio-btn-row" style="margin-top:8px;">
+            <button class="btn btn-secondary btn-sm" id="btn-3d-save-draft">💾 保存草稿${ui.activeDraftId ? "（更新）" : ""}</button>
+            <button class="btn btn-ghost btn-sm" id="btn-3d-new-blank" title="新建空白画布（不影响已存草稿）">➕ 新建</button>
+          </div>
+          <div class="studio-btn-row" style="margin-top:8px;">
+            <button class="btn btn-warning btn-sm" id="btn-3d-save-work" style="width:100%;">🔥 熨烫定型（加入作品墙·不可修改）</button>
           </div>
         </div>
       `
           : `
         <div class="studio-card">
-          <h4>🧊 3D 挂件装饰台</h4>
-          <div class="studio-btn-row">
+          <h4>🧊 3D 挂件预览台</h4>
+          <input
+            type="text"
+            id="input-studio-work-title"
+            class="studio-title-input"
+            maxlength="24"
+            placeholder="给作品起个名字..."
+            value="${escapeHtml(ui.freeDraftTitle || "我的 3D 拼豆作品")}"
+          />
+          <div class="studio-btn-row" style="margin-top:8px;">
             <button class="btn btn-ghost btn-sm" id="btn-studio-charm">${charm.icon} ${charm.name}</button>
-            <button class="btn btn-success btn-sm" id="btn-3d-save-work">💾 收藏到作品集</button>
-            <button class="btn btn-warning btn-sm" id="btn-studio-export">📸 导出 PNG 卡</button>
+            <button class="btn btn-secondary btn-sm" id="btn-3d-save-draft">💾 存草稿</button>
+          </div>
+          <div class="studio-btn-row" style="margin-top:8px;">
+            <button class="btn btn-warning btn-sm" id="btn-3d-save-work" style="width:100%;">🔥 正式熨烫定型（不可修改）</button>
           </div>
         </div>
       `
@@ -933,6 +988,14 @@ export function renderBeadStudio(main, scope) {
       }
     }
     store.setUi({ freeGrid: nextGrid });
+    if (curUi.activeDraftId) {
+      store.actions.saveFreeDraft(
+        curUi.freeDraftTitle || "未命名拼豆草稿",
+        nextGrid,
+        curUi.studioSize,
+        curUi.activeDraftId
+      );
+    }
     syncBeadCounters(nextCount);
     return { ok: true, count: nextCount };
   };
@@ -953,6 +1016,54 @@ export function renderBeadStudio(main, scope) {
   });
 
   if (ui.studioMode === "atlas") {
+    main.querySelectorAll("[data-load-draft]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const draftId = btn.dataset.loadDraft;
+        const draft = (store.getState().freeDrafts || []).find((d) => d.id === draftId);
+        if (!draft) return;
+        const curUi = store.getUi();
+        // 若当前有未保存的临时画板，先退还临时豆子避免重复扣费
+        if (!curUi.activeDraftId && Object.keys(curUi.freeGrid || {}).length > 0) {
+          store.actions.adjustBeads(Object.keys(curUi.freeGrid).length);
+        }
+        const loadedGrid = Object.assign({}, draft.grid);
+        studioHistory.reset(loadedGrid);
+        store.setUi(
+          {
+            studioMode: "3d",
+            studio3dEdit: true,
+            studio3dReadonly: false,
+            studioReadonlyItem: null,
+            studioSize: draft.size || 9,
+            freeGrid: loadedGrid,
+            activeDraftId: draft.id,
+            freeDraftTitle: draft.title
+          },
+          "view"
+        );
+        playSfx("pop");
+        showToast(`📝 已打开草稿「${draft.title}」，可继续 3D 拼豆或熨烫！`);
+      });
+    });
+
+    main.querySelectorAll("[data-del-draft]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const draftId = btn.dataset.delDraft;
+        const res = store.actions.deleteFreeDraft(draftId, true);
+        if (res.ok) {
+          if (store.getUi().activeDraftId === draftId) {
+            studioHistory.reset({});
+            store.setUi({ activeDraftId: null, freeGrid: {} });
+          }
+          playSfx("pop");
+          showToast(`🗑️ 已删除草稿并退还 ${res.refunded} 颗拼豆！`);
+          store.notify("view");
+        }
+      });
+    });
+
     main.querySelectorAll("[data-atlas-pat]").forEach((card) => {
       card.addEventListener("click", () => {
         const pid = card.dataset.atlasPat;
@@ -1367,19 +1478,82 @@ export function renderBeadStudio(main, scope) {
     document.getElementById("btn-3d-mode-preview")?.addEventListener("click", switchToIronedPreview);
     document.getElementById("btn-3d-iron-now")?.addEventListener("click", switchToIronedPreview);
 
-    document.getElementById("btn-3d-save-work")?.addEventListener("click", () => {
-      const curGrid = store.getUi().freeGrid || {};
-      if (Object.keys(curGrid).length < 3) {
-        showToast("至少放 3 颗豆子才能收藏为 3D 作品哦～");
+    const titleInput = document.getElementById("input-studio-work-title");
+    titleInput?.addEventListener("input", (e) => {
+      store.setUi({ freeDraftTitle: e.target.value });
+    });
+
+    document.getElementById("btn-3d-save-draft")?.addEventListener("click", () => {
+      const curUi = store.getUi();
+      const curGrid = curUi.freeGrid || {};
+      if (Object.keys(curGrid).length === 0) {
+        showToast("画板还是空的，先放几颗豆子再存草稿吧～");
         return;
       }
-      const title = prompt("给你的 3D 原创拼豆作品起个名字吧：", "我的 3D 拼豆挂件") || "我的 3D 拼豆挂件";
-      store.actions.saveFreeArtwork(title, curGrid, new Date().toLocaleDateString(), store.getUi().studioSize);
+      const rawTitle = (titleInput?.value || curUi.freeDraftTitle || "我的 3D 拼豆草稿").trim() || "我的 3D 拼豆草稿";
+      const saved = store.actions.saveFreeDraft(rawTitle, curGrid, curUi.studioSize, curUi.activeDraftId);
+      store.setUi({ activeDraftId: saved.id, freeDraftTitle: saved.title }, "view");
+      playSfx("correct");
+      showToast(`💾 草稿「${saved.title}」已保存！以后可随时打开继续拼～`);
+    });
+
+    document.getElementById("btn-3d-new-blank")?.addEventListener("click", () => {
+      const curUi = store.getUi();
+      if (!curUi.activeDraftId && Object.keys(curUi.freeGrid || {}).length > 0) {
+        store.actions.adjustBeads(Object.keys(curUi.freeGrid).length);
+      }
       studioHistory.reset({});
-      store.setUi({ freeGrid: {}, studioMode: "atlas", studio3dReadonly: false }, "view");
+      store.setUi(
+        {
+          activeDraftId: null,
+          freeDraftTitle: "我的 3D 拼豆作品",
+          freeGrid: {},
+          studio3dEdit: true,
+          studio3dReadonly: false
+        },
+        "view"
+      );
+      playSfx("pop");
+      showToast("✨ 已新建空白 3D 画布，开始新作品吧！");
+    });
+
+    document.getElementById("btn-3d-save-work")?.addEventListener("click", () => {
+      const curUi = store.getUi();
+      const curGrid = curUi.freeGrid || {};
+      if (Object.keys(curGrid).length < 3) {
+        showToast("至少放 3 颗豆子才能熨烫定型哦～");
+        return;
+      }
+      const rawTitle = (titleInput?.value || curUi.freeDraftTitle || "").trim();
+      const title = rawTitle || prompt("给你的 3D 原创拼豆作品起个名字吧：", "我的 3D 拼豆挂件") || "我的 3D 拼豆挂件";
+      const art = store.actions.saveFreeArtwork(
+        title,
+        curGrid,
+        new Date().toLocaleDateString(),
+        curUi.studioSize,
+        curUi.activeDraftId
+      );
+      studioHistory.reset({});
+      store.setUi(
+        {
+          freeGrid: {},
+          activeDraftId: null,
+          freeDraftTitle: "我的 3D 拼豆作品",
+          studioMode: "3d",
+          studio3dEdit: false,
+          studio3dReadonly: true,
+          autoSpin3d: true,
+          studioReadonlyItem: {
+            grid: art.grid,
+            size: art.size,
+            title: `🎨 ${art.title}`
+          }
+        },
+        "view"
+      );
       playSfx("iron");
       burstBeadParticles(36);
-      showToast(`🔥 「${title}」已永久收藏到「📚 图鉴与作品」！`);
+      showToast(`🔥 「${art.title}」已正式熨烫定型（不可修改），并同步至作品墙与首页 3D 展台！`);
     });
 
     document.getElementById("btn-3d-tool-brush")?.addEventListener("click", () => {
@@ -1798,17 +1972,42 @@ export function renderBeadStudio(main, scope) {
     });
 
     document.getElementById("btn-studio-save")?.addEventListener("click", () => {
-      if (Object.keys(ui.freeGrid).length < 3) {
-        showToast("先在底板上多放几颗豆子再收藏吧～");
+      const curUi = store.getUi();
+      if (Object.keys(curUi.freeGrid).length < 3) {
+        showToast("先在底板上多放 3 颗豆子再熨烫定型吧～");
         return;
       }
-      const title = prompt("给你的原创拼豆作品起个名字吧：", "我的像素挂件") || "我的像素挂件";
-      store.actions.saveFreeArtwork(title, ui.freeGrid, new Date().toLocaleDateString(), ui.studioSize);
+      const title =
+        prompt("给你的原创拼豆作品起个名字（熨烫后将不可修改）：", curUi.freeDraftTitle || "我的像素挂件") ||
+        "我的像素挂件";
+      const art = store.actions.saveFreeArtwork(
+        title,
+        curUi.freeGrid,
+        new Date().toLocaleDateString(),
+        curUi.studioSize,
+        curUi.activeDraftId
+      );
       studioHistory.reset({});
-      store.setUi({ freeGrid: {}, studioMode: "atlas" }, "view");
+      store.setUi(
+        {
+          freeGrid: {},
+          activeDraftId: null,
+          freeDraftTitle: "我的 3D 拼豆作品",
+          studioMode: "3d",
+          studio3dEdit: false,
+          studio3dReadonly: true,
+          autoSpin3d: true,
+          studioReadonlyItem: {
+            grid: art.grid,
+            size: art.size,
+            title: `🎨 ${art.title}`
+          }
+        },
+        "view"
+      );
       playSfx("iron");
       burstBeadParticles(36);
-      showToast(`🔥 「${title}」已熨烫并收藏到「📚 图鉴与作品」！`);
+      showToast(`🔥 「${art.title}」已熨烫定型（不可修改），并加入作品墙与首页 3D 展台！`);
     });
   }
 }

@@ -1,3 +1,4 @@
+import { BOOKS_DATA } from "../data/books/index.js";
 import { BEAD_PATTERNS } from "../data/patterns.js";
 import { CHARM_STYLES, DAILY_GOAL, STAGE_3D_BACKGROUNDS } from "../data/progression.js";
 import { store } from "../store/index.js";
@@ -14,7 +15,62 @@ import { getPatternRequiredCells } from "../utils/helpers.js";
 import { buildHero3dShowcaseHtml, mountHero3dShowcase, renderMiniPatternHtml } from "./bead-3d.js";
 import { openBeadStudio } from "./bead-studio.js";
 
-const SHOWCASE_LIST = ["bunny", "boba", "ribbon", "lantern", "apple", "kite", "earth", "smile"];
+function buildHomeShowcaseItems(state) {
+  const owned = [];
+  // 1. 自由创作已熨烫的原创作品（最新优先）
+  (state.freeArtworks || []).forEach((art) => {
+    owned.push({
+      id: art.id,
+      title: `🎨 ${art.title}`,
+      badge: `🔥 我的作品 · ${art.title}`,
+      placedMap: art.grid || {},
+      size: art.size || 9,
+      patternId: null,
+      isDemo: false
+    });
+  });
+
+  // 2. 单元已熨烫通关挂件
+  Object.values(BOOKS_DATA).forEach((bk) => {
+    (bk.units || []).forEach((u) => {
+      const b = state.unitBoards?.[u.id];
+      if (b && b.ironed) {
+        const p = BEAD_PATTERNS[u.patternId];
+        if (p) {
+          owned.push({
+            id: `unit_${u.id}`,
+            title: `${p.emoji} ${p.name}`,
+            badge: `🏆 ${u.number} 作品 · ${p.emoji} ${p.name}`,
+            placedMap: b.placed || {},
+            size: 9,
+            patternId: u.patternId,
+            isDemo: false
+          });
+        }
+      }
+    });
+  });
+
+  // 3. 附带 1 个官方示例 Demo（垂耳奶油兔）
+  const demoPat = BEAD_PATTERNS.bunny;
+  const demoMap = {};
+  demoPat.grid.forEach((row, r) => {
+    for (let c = 0; c < row.length; c++) {
+      if (row[c] !== ".") demoMap[`${r},${c}`] = row[c];
+    }
+  });
+  owned.push({
+    id: "demo_bunny",
+    title: `${demoPat.emoji} ${demoPat.name}`,
+    badge: `✨ 示例 Demo · ${demoPat.emoji} ${demoPat.name}`,
+    placedMap: demoMap,
+    size: 9,
+    patternId: "bunny",
+    isDemo: true
+  });
+
+  return owned;
+}
 
 export function renderHome(
   main,
@@ -25,7 +81,8 @@ export function renderHome(
   const ui = store.getUi();
   const book = getCurrentBook(state);
   const { cur: lvl, next: nextLvl, pct: lvlPct } = getCurrentLevelInfo(state);
-  const curPatId = SHOWCASE_LIST[ui.heroPatternIdx % SHOWCASE_LIST.length];
+  const showcaseItems = buildHomeShowcaseItems(state);
+  const curShowcase = showcaseItems[ui.heroPatternIdx % showcaseItems.length] || showcaseItems[0];
 
   const nextUnit =
     book.units.find((u) => u.words.some((w) => !state.mastered[`${u.id}:${w.word}`])) || book.units[0];
@@ -157,7 +214,7 @@ export function renderHome(
         </div>
       </div>
 
-      ${buildHero3dShowcaseHtml(curPatId)}
+      ${buildHero3dShowcaseHtml(curShowcase)}
     </section>
 
     <section class="reward-strip">
@@ -208,13 +265,27 @@ export function renderHome(
       zoom3d: 1.35,
       autoSpin3d: false
     });
-    openBeadStudio({ patternId: curPatId, mode: "3d", edit3d: false, returnPage: "home" });
+    openBeadStudio({
+      patternId: curShowcase.patternId || "bunny",
+      mode: "3d",
+      readonly: true,
+      readonlyItem: {
+        grid: curShowcase.placedMap,
+        size: curShowcase.size,
+        title: curShowcase.title
+      },
+      returnPage: "home"
+    });
   });
 
   document.getElementById("btn-hero-next-pat").addEventListener("click", (e) => {
     e.stopPropagation();
+    if (showcaseItems.length <= 1) {
+      playSfx("pop");
+      return;
+    }
     store.setUi(
-      { heroPatternIdx: (ui.heroPatternIdx + 1) % SHOWCASE_LIST.length, autoSpin3d: true },
+      { heroPatternIdx: (ui.heroPatternIdx + 1) % showcaseItems.length, autoSpin3d: true },
       "view"
     );
     playSfx("pop");

@@ -78,22 +78,38 @@ export function get3dBgPreset(bgId, fallbackDark = false) {
   return STAGE_3D_BACKGROUNDS.find((b) => b.id === bgId) || STAGE_3D_BACKGROUNDS[0];
 }
 
-export function buildHero3dShowcaseHtml(patternId) {
+export function buildHero3dShowcaseHtml(showcaseOrPatId) {
   const ui = store.getUi();
-  const pat = BEAD_PATTERNS[patternId] || BEAD_PATTERNS.bunny;
   const charm = CHARM_STYLES[ui.charmIdx % CHARM_STYLES.length];
   const bgPreset = get3dBgPreset(ui.hero3dBg || "aurora");
   const isNight = Boolean(bgPreset.isDark);
-  const placedMap = {};
-  pat.grid.forEach((row, r) => {
-    for (let c = 0; c < row.length; c++) {
-      if (row[c] !== ".") placedMap[`${r},${c}`] = row[c];
-    }
-  });
+
+  let placedMap = {};
+  let cols = 9;
+  let rows = 9;
+  let badgeText = "";
+
+  if (showcaseOrPatId && typeof showcaseOrPatId === "object") {
+    placedMap = showcaseOrPatId.placedMap || {};
+    cols = showcaseOrPatId.size || 9;
+    rows = showcaseOrPatId.size || 9;
+    badgeText = showcaseOrPatId.badge || showcaseOrPatId.title || "🧊 3D 拼豆作品";
+  } else {
+    const pat = BEAD_PATTERNS[showcaseOrPatId] || BEAD_PATTERNS.bunny;
+    pat.grid.forEach((row, r) => {
+      for (let c = 0; c < row.length; c++) {
+        if (row[c] !== ".") placedMap[`${r},${c}`] = row[c];
+      }
+    });
+    cols = pat.grid[0]?.length || 9;
+    rows = pat.grid.length || 9;
+    badgeText = `${pat.ssr ? "✨ 示例 Demo · " : "🧊 Three.js 3D · "}${pat.emoji} ${pat.name}`;
+  }
+
   lastHero3dConfig = {
     placedMap,
-    cols: pat.grid[0]?.length || 9,
-    rows: pat.grid.length || 9,
+    cols,
+    rows,
     isIroned: true,
     charm,
     nightGlow: isNight,
@@ -101,10 +117,10 @@ export function buildHero3dShowcaseHtml(patternId) {
   };
   return `
     <div class="hero-3d-stage ${isNight ? "night-glow" : ""}" id="hero-3d-stage" style="background:${bgPreset.cssBg};" title="拖动可 360° 旋转 · 滚轮缩放">
-      <div class="stage-3d-badge">${pat.ssr ? "🌟 SSR 萌系限定 · " : "🧊 Three.js 3D · "}${pat.emoji} ${pat.name}</div>
+      <div class="stage-3d-badge">${escapeHtml(badgeText)}</div>
       <div class="three-mount-box" id="three-hero-mount"></div>
       <div class="hero-3d-toolbar">
-        <button class="glass-mini-btn" id="btn-hero-next-pat">🎲 换挂件</button>
+        <button class="glass-mini-btn" id="btn-hero-next-pat">🎲 换展品</button>
         <button class="glass-mini-btn" id="btn-hero-charm">${charm.icon} ${charm.name}</button>
         <button class="glass-mini-btn" id="btn-hero-glow">${bgPreset.icon} ${bgPreset.name}</button>
         <button class="glass-mini-btn" id="btn-hero-fullscreen-3d" title="全屏放大并手势旋转缩放">⛶ 全屏放大</button>
