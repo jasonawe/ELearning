@@ -773,3 +773,15 @@ body.page-bead-studio .main-view {
   border-radius: 999px;
   padding: 4px 14px;
 }
+
+
+.studio-board-frame .studio-grid-32,
+.studio-board-frame .studio-grid-40 {
+  gap: 1px;
+  padding: 3px;
+}
+
+.studio-board-frame .studio-grid-32 .cell-mard-code,
+.studio-board-frame .studio-grid-40 .cell-mard-code {
+  font-size: 0.42rem;
+}

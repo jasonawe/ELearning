@@ -141,6 +141,11 @@ function findUnitIdForPattern(patternId) {
 }
 
 export function renderBeadStudio(main, scope) {
+  // 保留左侧图鉴、右侧工具栏及用豆清单滚动位置，防止点击任意按钮时跳回顶部
+  const prevInspectorScroll = main.querySelector(".studio-inspector")?.scrollTop || 0;
+  const prevSidebarScroll = main.querySelector(".studio-pat-list")?.scrollTop || 0;
+  const prevBomScroll = main.querySelector(".bom-list")?.scrollTop || 0;
+
   const state = store.getState();
   const ui = store.getUi();
   const patternIds = Object.keys(BEAD_PATTERNS);
@@ -338,6 +343,8 @@ export function renderBeadStudio(main, scope) {
           <button class="btn ${ui.studioSize === 16 ? "btn-primary" : "btn-ghost"} btn-sm" data-studio-size="16">16×16</button>
           <button class="btn ${ui.studioSize === 20 ? "btn-primary" : "btn-ghost"} btn-sm" data-studio-size="20">20×20</button>
           <button class="btn ${ui.studioSize === 24 ? "btn-primary" : "btn-ghost"} btn-sm" data-studio-size="24">24×24</button>
+          <button class="btn ${ui.studioSize === 32 ? "btn-primary" : "btn-ghost"} btn-sm" data-studio-size="32">32×32</button>
+          <button class="btn ${ui.studioSize === 40 ? "btn-primary" : "btn-ghost"} btn-sm" data-studio-size="40">40×40</button>
         </div>
         <div class="studio-btn-row" style="margin-top:8px;">
           <button class="btn ${speakColorOn ? "btn-primary" : "btn-ghost"} btn-sm" id="btn-studio-speak-color">🔊 英语报色${speakColorOn ? "：开" : "：关"}</button>
@@ -458,7 +465,7 @@ export function renderBeadStudio(main, scope) {
         <h4>🎛️ 核心像素化参数（实时生效）</h4>
         <label class="studio-scale-row" style="margin-top:0;">
           <span>📐 精细度（长边格数）：<b id="photo-gran-val">${photoState.granularity} 格</b></span>
-          <input type="range" id="input-photo-gran" min="16" max="52" step="2" value="${photoState.granularity}" />
+          <input type="range" id="input-photo-gran" min="16" max="60" step="2" value="${photoState.granularity}" />
         </label>
         <label class="studio-scale-row">
           <span>✨ BFS 杂色合并阈值：<b id="photo-sim-val">${photoState.similarity}</b></span>
@@ -535,6 +542,14 @@ export function renderBeadStudio(main, scope) {
       </div>
     </div>
   `;
+
+  // 立即恢复滚动位置，彻底杜绝点击工具栏按钮回弹顶部
+  const newInspector = main.querySelector(".studio-inspector");
+  if (newInspector && prevInspectorScroll > 0) newInspector.scrollTop = prevInspectorScroll;
+  const newSidebar = main.querySelector(".studio-pat-list");
+  if (newSidebar && prevSidebarScroll > 0) newSidebar.scrollTop = prevSidebarScroll;
+  const newBom = main.querySelector(".bom-list");
+  if (newBom && prevBomScroll > 0) newBom.scrollTop = prevBomScroll;
 
   // 顶栏事件
   document.getElementById("btn-studio-exit").addEventListener("click", () => {
