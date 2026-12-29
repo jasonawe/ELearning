@@ -29,7 +29,7 @@ export function updateTopbar() {
   document.getElementById("speed-label").textContent = state.slowSpeech ? "慢速" : "正常";
 
   const isStudio = ui.page === "bead-studio";
-  const isCollapsed = ui.page === "unit" && ui.topbarCollapsed;
+  const isCollapsed = !isStudio && ui.topbarCollapsed;
   document.body.classList.toggle("page-bead-studio", isStudio);
   document.body.classList.toggle("page-unit", ui.page === "unit");
   document.body.classList.toggle("topbar-collapsed", isCollapsed);
@@ -73,6 +73,11 @@ export function bindTopbarEvents({
 
   document.getElementById("btn-bead-studio")?.addEventListener("click", () => {
     openBeadStudio({ mode: "free" });
+  });
+
+  document.getElementById("btn-sidebar-collapse")?.addEventListener("click", () => {
+    store.setUi({ topbarCollapsed: true }, "topbar");
+    playSfx("pop");
   });
 
   document.getElementById("btn-topbar-restore")?.addEventListener("click", () => {

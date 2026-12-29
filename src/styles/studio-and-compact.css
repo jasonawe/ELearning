@@ -1065,3 +1065,29 @@ body.page-bead-studio .main-view {
     padding-top: 0;
   }
 }
+
+
+/* 侧边导航栏一键收纳与左上角展开胶囊 */
+.sidebar-collapse-btn {
+  justify-content: center !important;
+  color: var(--muted) !important;
+  font-size: 0.78rem !important;
+  background: rgba(255, 255, 255, 0.55) !important;
+}
+
+@media (min-width: 960px) {
+  .topbar-restore-btn {
+    top: 14px;
+    left: 16px;
+    transform: none;
+    padding: 7px 14px;
+    font-size: 0.84rem;
+  }
+  .topbar-restore-btn:hover {
+    transform: translateY(-1px);
+  }
+  body.topbar-collapsed .app-shell {
+    max-width: 1440px;
+    padding: 14px 24px 36px 24px;
+  }
+}
