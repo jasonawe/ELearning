@@ -29,6 +29,19 @@ export function renderSpeechScoreHtml(targetText, lastResult = store.getUi().las
 
   if (res.offlineMode) {
     const secStr = ((res.spokenMs || 0) / 1000).toFixed(1);
+    const errReasonMap = {
+      unsupported: "当前浏览器不支持内置语音识别，建议换用正版 Chrome 或 Edge 浏览器。",
+      network:
+        "浏览器语音服务返回网络错误（常见原因：1. 使用了 Brave / Arc 等无 Google 语音密钥的浏览器；2. VPN 规则模式未代理语音连接，请切到「全局/TUN 模式」或改用正版 Chrome）。",
+      "not-allowed": "浏览器或系统未授予语音识别权限，请在浏览器地址栏左侧允许麦克风权限。",
+      "service-not-allowed": "系统或浏览器禁用了语音识别服务（Safari 请在 macOS「系统设置 → 键盘」开启听写）。",
+      "audio-capture": "未能捕获到麦克风音频，请检查麦克风设备是否正常连接。",
+      "no-speech": "语音识别未检测到清晰英文，请靠近麦克风大声读完后再点停止。",
+      "no-result": "录音已结束但语音服务未返回识别文字，可能是网速较慢或声音偏轻，请大声再试一次。"
+    };
+    const reasonText =
+      errReasonMap[res.speechError] ||
+      `浏览器语音识别未返回结果（原因：${escapeHtml(res.speechError || "未知")}），可回放对比标准音自查。`;
     return `
       <div class="speech-score-card score-mid">
         <div class="score-hero-row">
@@ -42,14 +55,14 @@ export function renderSpeechScoreHtml(targetText, lastResult = store.getUi().las
             </svg>
             <div class="score-ring-center">
               <span class="score-ring-num" style="font-size:1.35rem;">🎙️</span>
-              <span class="score-rank-tag" style="background:${res.rankColor}">离线录音</span>
+              <span class="score-rank-tag" style="background:${res.rankColor}">原声自查</span>
             </div>
           </div>
 
           <div style="flex:1;">
             <div style="font-weight:900; font-size:1.02rem; margin-bottom:4px;">${res.stars} ${escapeHtml(res.comment)}</div>
-            <div style="font-size:0.82rem; color:var(--muted); font-weight:700;">
-              ⚠️ 当前网络未连上浏览器语音识别，<b>未进行 AI 打分</b>（不会误判对错）；请回放对比标准音自查！
+            <div style="font-size:0.8rem; color:var(--muted); font-weight:700; line-height:1.45;">
+              ⚠️ <b>本次未打分</b>：${reasonText}
             </div>
           </div>
         </div>
@@ -179,6 +192,7 @@ export function startSpeakCheck(targetText, btnEl, onResult) {
   const recAlternatives = [];
   const finalSegments = [];
   let latestInterim = "";
+  let speechError = null;
   let recordedAudioUrl = null;
   let mediaRecorder = null;
   const audioChunks = [];
@@ -261,7 +275,8 @@ export function startSpeakCheck(targetText, btnEl, onResult) {
       const recToStop = activeRecognition;
       activeRecognition = null;
       await new Promise((resolve) => {
-        const timer = setTimeout(resolve, 320);
+        // VPN 场景下 Google 语音最终结果返回约需 500~1400ms，留足等待窗口
+        const timer = setTimeout(resolve, 1500);
         recToStop.onend = () => {
           clearTimeout(timer);
           resolve();
@@ -275,7 +290,7 @@ export function startSpeakCheck(targetText, btnEl, onResult) {
       });
     }
 
-    // 句子连续识别模式下汇总所有已说片段
+    // 汇总所有已识别的最终片段与实时临时片段
     const combinedTranscript = [...finalSegments, latestInterim].join(" ").trim();
     if (combinedTranscript && recAlternatives.length === 0) {
       recAlternatives.push({ transcript: combinedTranscript, confidence: 0.85 });
@@ -287,6 +302,9 @@ export function startSpeakCheck(targetText, btnEl, onResult) {
     const audioUrl = await stopMediaAndGetUrl();
     const result = evaluatePronunciation(targetText, recAlternatives, peakVolume, spokenMs);
     result.audioUrl = audioUrl;
+    if (result.offlineMode) {
+      result.speechError = speechError || "no-result";
+    }
     store.setUi({ lastSpeechResult: result });
 
     if (result.offlineMode) {
@@ -390,54 +408,62 @@ export function startSpeakCheck(targetText, btnEl, onResult) {
       });
   }
 
-  // 2. 并行尝试浏览器语音转文字（句子模式开启 continuous + interimResults，不因中途换气/停顿打断）
+  // 2. 并行尝试浏览器语音转文字（单词与句子均开启 interimResults，实时显示识别结果并兼容 VPN 延迟）
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (SpeechRec) {
+  if (!SpeechRec) {
+    speechError = "unsupported";
+  } else {
     const rec = new SpeechRec();
     activeRecognition = rec;
     rec.lang = "en-US";
     rec.continuous = isSentence;
-    rec.interimResults = isSentence;
+    rec.interimResults = true;
     rec.maxAlternatives = 5;
     rec.onresult = (event) => {
-      if (isSentence) {
-        finalSegments.length = 0;
-        let interim = "";
-        for (let i = 0; i < event.results.length; i++) {
-          const r = event.results[i];
-          if (r.isFinal) {
-            finalSegments.push(r[0].transcript);
-          } else {
-            interim += r[0].transcript;
+      finalSegments.length = 0;
+      let interim = "";
+      let gotFinalWord = false;
+      for (let i = 0; i < event.results.length; i++) {
+        const r = event.results[i];
+        if (r.isFinal) {
+          finalSegments.push(r[0].transcript);
+          if (!isSentence) {
+            gotFinalWord = true;
+            for (let j = 0; j < r.length; j++) {
+              recAlternatives.push({
+                transcript: r[j].transcript,
+                confidence: r[j].confidence
+              });
+            }
           }
+        } else {
+          interim += r[0].transcript;
         }
-        latestInterim = interim.trim();
-        const preview = [...finalSegments, latestInterim].join(" ").trim();
-        if (preview) {
-          hasSpoken = true;
-          lastVoiceAt = Date.now();
-        }
-        const liveEl = document.getElementById("mic-live-transcript");
-        if (liveEl && preview) {
-          liveEl.textContent = `👂 已识别：${preview}`;
-        }
-      } else {
-        for (let i = 0; i < event.results[0].length; i++) {
-          recAlternatives.push({
-            transcript: event.results[0][i].transcript,
-            confidence: event.results[0][i].confidence
-          });
-        }
+      }
+      latestInterim = interim.trim();
+      const preview = [...finalSegments, latestInterim].join(" ").trim();
+      if (preview) {
+        hasSpoken = true;
+        lastVoiceAt = Date.now();
+      }
+      const liveEl = document.getElementById("mic-live-transcript");
+      if (liveEl && preview) {
+        liveEl.textContent = `👂 已识别：${preview}`;
+      }
+      if (!isSentence && gotFinalWord) {
         finalizeEvaluation();
       }
     };
-    rec.onerror = () => {
-      // 国内网络访问谷歌语音失败时不中断录音
+    rec.onerror = (ev) => {
+      // 记录真实错误码（network / not-allowed / service-not-allowed / no-speech / audio-capture）但不中断录音
+      if (ev && ev.error && ev.error !== "aborted") {
+        speechError = ev.error;
+      }
     };
     try {
       rec.start();
     } catch {
-      // ignore
+      speechError = "service-not-allowed";
     }
   }
 
