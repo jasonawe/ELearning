@@ -1,9 +1,9 @@
 import { BEAD_PALETTE } from "../data/palette.js";
 import { BEAD_PATTERNS } from "../data/patterns.js";
-import { CHARM_STYLES } from "../data/progression.js";
+import { BEAD_MISSIONS, CHARM_STYLES } from "../data/progression.js";
 import { store } from "../store/index.js";
 import { getCurrentBook, getUnitBoard } from "../store/selectors.js";
-import { playSfx } from "../services/audio.js";
+import { playSfx, speak } from "../services/audio.js";
 import { burstBeadParticles } from "../services/fx-canvas.js";
 import {
   applyBeadStroke,
@@ -174,24 +174,42 @@ export function renderBeadStudio(main, scope) {
         </div>`
       : `<p style="font-size:0.8rem; color:var(--muted); margin-top:6px;">画上豆子或上传图片后，这里会自动统计 MARD 色号和用量～</p>`;
 
+  // 当前选中的颜色英文名 + 英语拼豆挑战任务
+  const activeColorInfo = BEAD_PALETTE[ui.freeColor] || BEAD_PALETTE.R;
+  const speakColorOn = ui.studioSpeakColor !== false; // 默认开启英语报色！
+  const missionIdx = (ui.studioMissionIdx || 0) % BEAD_MISSIONS.length;
+  const mission = BEAD_MISSIONS[missionIdx];
+
   // 右侧工具面板
   let rightPanelHtml = "";
   if (ui.studioMode === "free") {
     rightPanelHtml = `
+      <div class="studio-card" style="background:linear-gradient(155deg,#FFF8E7,#FFF0F6); border-color:#FBCFE8;">
+        <h4>🎯 英语拼豆挑战 · <span style="color:#BE185D;">${escapeHtml(mission.unit)}</span></h4>
+        <div style="font-size:0.9rem; font-weight:900; color:#1E1B4B; margin:6px 0 4px;">${mission.emoji} ${escapeHtml(mission.en)}</div>
+        ${ui.studioShowMissionZh ? `<div style="font-size:0.8rem; color:var(--muted); margin-bottom:6px;">${escapeHtml(mission.zh)}</div>` : ""}
+        <div class="studio-btn-row" style="margin-top:6px;">
+          <button class="btn btn-secondary btn-sm" id="btn-mission-speak">🔊 听英语任务</button>
+          <button class="btn btn-ghost btn-sm" id="btn-mission-zh">${ui.studioShowMissionZh ? "🙈 藏中文" : "👀 看提示"}</button>
+          <button class="btn btn-success btn-sm" id="btn-mission-check">✅ 交作品 +5豆</button>
+          <button class="btn btn-ghost btn-sm" id="btn-mission-next">🎲 换题</button>
+        </div>
+      </div>
+
       <div class="studio-card" style="background:linear-gradient(155deg,#FFF5FA,#F0F7FF); border-color:#DDD6FE;">
-        <h4>📸 图片转拼豆底稿（智能像素化）</h4>
+        <h4>📸 Photo → Beads 图片转底稿</h4>
         <div class="studio-btn-row">
           <label class="btn btn-primary btn-sm studio-upload-label">
             📁 上传任意图片
             <input type="file" id="input-studio-image" accept="image/*" />
           </label>
           <button class="btn btn-ghost btn-sm" id="btn-studio-rmbg" title="边界洪水填充剥离外部背景">✂️ 去背景</button>
-          <button class="btn btn-ghost btn-sm" id="btn-studio-denoise" title="BFS 合并孤立杂色点">✨ 清理杂色</button>
+          <button class="btn btn-ghost btn-sm" id="btn-studio-denoise" title="BFS 合并孤立杂色点">✨ 清杂色</button>
         </div>
       </div>
 
       <div class="studio-card">
-        <h4>📐 拼豆盘格数 & 显示设置</h4>
+        <h4>📐 Pegboard 格数 & 显示</h4>
         <div class="studio-btn-row">
           <button class="btn ${ui.studioSize === 9 ? "btn-primary" : "btn-ghost"} btn-sm" data-studio-size="9">9×9</button>
           <button class="btn ${ui.studioSize === 12 ? "btn-primary" : "btn-ghost"} btn-sm" data-studio-size="12">12×12</button>
@@ -200,7 +218,8 @@ export function renderBeadStudio(main, scope) {
           <button class="btn ${ui.studioSize === 24 ? "btn-primary" : "btn-ghost"} btn-sm" data-studio-size="24">24×24</button>
         </div>
         <div class="studio-btn-row" style="margin-top:8px;">
-          <button class="btn ${ui.studioShowMard ? "btn-secondary" : "btn-ghost"} btn-sm" id="btn-studio-mard">🏷️ 显示MARD色号${ui.studioShowMard ? "：开" : "：关"}</button>
+          <button class="btn ${speakColorOn ? "btn-primary" : "btn-ghost"} btn-sm" id="btn-studio-speak-color">🔊 英语报色${speakColorOn ? "：开" : "：关"}</button>
+          <button class="btn ${ui.studioShowMard ? "btn-secondary" : "btn-ghost"} btn-sm" id="btn-studio-mard">🏷️ MARD色号${ui.studioShowMard ? "：开" : "：关"}</button>
         </div>
         <label class="studio-scale-row">
           <span>🔍 拼豆盘大小：<b id="studio-scale-val">${ui.studioBoardScale || 100}%</b></span>
@@ -209,21 +228,21 @@ export function renderBeadStudio(main, scope) {
       </div>
 
       <div class="studio-card">
-        <h4>🛠️ 创作工具</h4>
+        <h4>🛠️ Tools 创作工具</h4>
         <div class="studio-btn-row">
-          <button class="btn ${ui.studioTool === "brush" ? "btn-primary" : "btn-ghost"} btn-sm" data-studio-tool="brush">🖌️ 画笔</button>
-          <button class="btn ${ui.studioTool === "fill" ? "btn-warning" : "btn-ghost"} btn-sm" data-studio-tool="fill">🪣 填色桶</button>
-          <button class="btn ${ui.studioTool === "eraser" ? "btn-secondary" : "btn-ghost"} btn-sm" data-studio-tool="eraser">🧽 橡皮</button>
+          <button class="btn ${ui.studioTool === "brush" ? "btn-primary" : "btn-ghost"} btn-sm" data-studio-tool="brush">🖌️ Brush 画笔</button>
+          <button class="btn ${ui.studioTool === "fill" ? "btn-warning" : "btn-ghost"} btn-sm" data-studio-tool="fill">🪣 Fill 填色</button>
+          <button class="btn ${ui.studioTool === "eraser" ? "btn-secondary" : "btn-ghost"} btn-sm" data-studio-tool="eraser">🧽 Eraser 橡皮</button>
         </div>
         <div class="studio-btn-row" style="margin-top:8px;">
-          <button class="btn ${ui.studioMirror ? "btn-success" : "btn-ghost"} btn-sm" id="btn-studio-mirror">🪞 左右对称${ui.studioMirror ? "：开" : "：关"}</button>
-          <button class="btn btn-ghost btn-sm" id="btn-studio-undo" ${studioHistory.canUndo() ? "" : "disabled"}>↩️ 撤销</button>
-          <button class="btn btn-ghost btn-sm" id="btn-studio-redo" ${studioHistory.canRedo() ? "" : "disabled"}>↪️ 重做</button>
+          <button class="btn ${ui.studioMirror ? "btn-success" : "btn-ghost"} btn-sm" id="btn-studio-mirror">🪞 Mirror 对称${ui.studioMirror ? "：开" : "：关"}</button>
+          <button class="btn btn-ghost btn-sm" id="btn-studio-undo" ${studioHistory.canUndo() ? "" : "disabled"}>↩️ Undo</button>
+          <button class="btn btn-ghost btn-sm" id="btn-studio-redo" ${studioHistory.canRedo() ? "" : "disabled"}>↪️ Redo</button>
         </div>
       </div>
 
       <div class="studio-card">
-        <h4>🎨 36 色 MARD 拼豆盒（悬停看色号）</h4>
+        <h4>🎨 Colours 拼豆盒 · <span style="color:#4F46E5;">${escapeHtml(activeColorInfo.en || "")} (${activeColorInfo.mard || ""})</span></h4>
         <div class="studio-palette-grid">${paletteButtons}</div>
       </div>
 
@@ -233,15 +252,15 @@ export function renderBeadStudio(main, scope) {
       </div>
 
       <div class="studio-card">
-        <h4>✨ 保存 & 实体图纸导出</h4>
+        <h4>✨ Save & Export 保存与导出</h4>
         <div class="studio-btn-row">
           <button class="btn btn-ghost btn-sm" id="btn-studio-import">📥 导入当前图纸</button>
           <button class="btn btn-ghost btn-sm" id="btn-studio-clear">🧹 清空</button>
         </div>
         <div class="studio-btn-row" style="margin-top:8px;">
           <button class="btn btn-primary btn-sm" id="btn-studio-save">🔥 熨烫收藏</button>
-          <button class="btn btn-secondary btn-sm" id="btn-studio-blueprint">📐 导出带色号图纸</button>
-          <button class="btn btn-warning btn-sm" id="btn-studio-export">📸 纪念卡</button>
+          <button class="btn btn-secondary btn-sm" id="btn-studio-blueprint">📐 带色号图纸</button>
+          <button class="btn btn-warning btn-sm" id="btn-studio-export">📸 双语纪念卡</button>
         </div>
       </div>
     `;
@@ -466,6 +485,49 @@ export function renderBeadStudio(main, scope) {
   }
 
   if (ui.studioMode === "free") {
+    // 🎯 英语拼豆挑战任务事件
+    document.getElementById("btn-mission-speak")?.addEventListener("click", () => {
+      speak(mission.en);
+    });
+    document.getElementById("btn-mission-zh")?.addEventListener("click", () => {
+      store.setUi({ studioShowMissionZh: !ui.studioShowMissionZh }, "view");
+    });
+    document.getElementById("btn-mission-next")?.addEventListener("click", () => {
+      store.setUi({ studioMissionIdx: (missionIdx + 1) % BEAD_MISSIONS.length, studioShowMissionZh: false }, "view");
+      playSfx("pop");
+    });
+    document.getElementById("btn-mission-check")?.addEventListener("click", () => {
+      const curBom = computeBeadBom(ui.freeGrid);
+      const usedSet = new Set(curBom.items.map((x) => x.code));
+      const hasEnoughBeads = curBom.total >= (mission.minBeads || 8);
+      const hasMinColors = !mission.minColors || curBom.items.length >= mission.minColors;
+      const hasReqColors = (mission.requiredColors || []).every((c) => usedSet.has(c));
+      if (!hasEnoughBeads || !hasMinColors || !hasReqColors) {
+        playSfx("wrong");
+        const missing = (mission.requiredColors || [])
+          .filter((c) => !usedSet.has(c))
+          .map((c) => BEAD_PALETTE[c]?.en || c)
+          .join(", ");
+        showToast(
+          missing
+            ? `还需要用到 ${missing} 颜色的豆子哦（且总数 ≥ ${mission.minBeads} 颗）！`
+            : `再多拼几颗豆子（需 ≥ ${mission.minBeads} 颗${mission.minColors ? `、至少 ${mission.minColors} 种颜色` : ""}）就能交作品领奖啦！`
+        );
+        return;
+      }
+      store.actions.addBeads(5, 0, false);
+      playSfx("iron");
+      burstBeadParticles(32);
+      speak(mission.sayEn);
+      showToast(`🎉 英语拼豆挑战成功！+5 颗拼豆！“${mission.sayEn}”`);
+      store.setUi({ studioMissionIdx: (missionIdx + 1) % BEAD_MISSIONS.length, studioShowMissionZh: false }, "view");
+    });
+
+    document.getElementById("btn-studio-speak-color")?.addEventListener("click", () => {
+      store.setUi({ studioSpeakColor: !speakColorOn }, "view");
+      playSfx("pop");
+    });
+
     // 📸 上传任意图片智能生成拼豆底稿
     document.getElementById("input-studio-image")?.addEventListener("change", async (e) => {
       const file = e.target.files?.[0];
@@ -555,8 +617,14 @@ export function renderBeadStudio(main, scope) {
 
     main.querySelectorAll("[data-studio-swatch]").forEach((btn) => {
       btn.addEventListener("click", () => {
+        const code = btn.dataset.studioSwatch;
+        const info = BEAD_PALETTE[code];
         const nextTool = ui.studioTool === "eraser" ? "brush" : ui.studioTool;
-        store.setUi({ freeColor: btn.dataset.studioSwatch, studioTool: nextTool }, "view");
+        store.setUi({ freeColor: code, studioTool: nextTool }, "view");
+        if (speakColorOn && info?.en) {
+          speak(info.en);
+          showToast(`🎨 ${info.en} · ${info.name}（${info.mard || code}）`);
+        }
       });
     });
 

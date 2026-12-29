@@ -183,10 +183,23 @@ export function exportBeadCardPng({ grid, size = 9, title = "我的拼豆作品"
     }
   }
 
-  // 底部落款
-  ctx.font = "600 22px system-ui, -apple-system, sans-serif";
+  // 底部双语英语夸夸印章与落款
+  const usedColors = Array.from(
+    new Set(
+      Object.values(grid || {})
+        .map((c) => BEAD_PALETTE[c]?.en)
+        .filter(Boolean)
+    )
+  ).slice(0, 3);
+  const beadCount = Object.keys(grid || {}).length;
+  ctx.font = "bold 22px system-ui, -apple-system, sans-serif";
+  ctx.fillStyle = nightGlow ? "#FFD93D" : "#BE185D";
+  ctx.fillText(`✨ Wonderful! I am proud of my ${beadCount}-bead art!`, w / 2, 728);
+
+  ctx.font = "600 18px system-ui, -apple-system, sans-serif";
   ctx.fillStyle = nightGlow ? "#B8C4F0" : "#8D7B99";
-  ctx.fillText(`拼豆英语工坊 · ${size}×${size} 像素纪念卡 · ${new Date().toLocaleDateString()}`, w / 2, 745);
+  const colorSub = usedColors.length ? `Colours: ${usedColors.join(", ")} · ` : "";
+  ctx.fillText(`${colorSub}${size}×${size} · ${new Date().toLocaleDateString()}`, w / 2, 762);
 
   const dataUrl = canvas.toDataURL("image/png");
   const a = document.createElement("a");

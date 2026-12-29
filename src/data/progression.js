@@ -93,3 +93,69 @@ export const BEAD_COLORS = [
 
 export const DAILY_GOAL = 15;
 export const REVIEW_DAYS = [1, 3, 7, 15];
+
+
+// 英语拼豆创作挑战卡（紧扣 2026 深圳沪教版五上单元主题，玩拼豆顺便练英语！）
+export const BEAD_MISSIONS = [
+  {
+    id: "m1",
+    emoji: "🍎",
+    unit: "Unit 2 · Healthy living",
+    en: "Make a healthy red apple with a green leaf!",
+    zh: "拼一颗带绿叶的健康红苹果！",
+    requiredColors: ["R", "G"],
+    minBeads: 8,
+    sayEn: "An apple a day keeps the doctor away!"
+  },
+  {
+    id: "m2",
+    emoji: "🏮",
+    unit: "Unit 7 · Chinese festivals",
+    en: "Design a red and yellow lantern for the Spring Festival!",
+    zh: "为春节设计一盏红黄配色的喜庆灯笼！",
+    requiredColors: ["R", "Y"],
+    minBeads: 10,
+    sayEn: "Happy Spring Festival!"
+  },
+  {
+    id: "m3",
+    emoji: "🌍",
+    unit: "Unit 6 · Environment",
+    en: "Create a blue and green Earth to protect the environment!",
+    zh: "用蓝豆和绿豆拼一颗保护环境的地球！",
+    requiredColors: ["B", "G"],
+    minBeads: 10,
+    sayEn: "Let's protect the Earth together!"
+  },
+  {
+    id: "m4",
+    emoji: "🐰",
+    unit: "Unit 1 · Hobbies and interests",
+    en: "Make a cute white rabbit with pink ears!",
+    zh: "拼一只粉红耳朵的可爱小白兔！",
+    requiredColors: ["W", "K"],
+    minBeads: 10,
+    sayEn: "Making Perler beads is my favourite hobby!"
+  },
+  {
+    id: "m5",
+    emoji: "😊",
+    unit: "Unit 8 · Feelings",
+    en: "Draw a bright yellow happy face to cheer up your friend!",
+    zh: "画一张明黄色的开心笑脸，鼓励你的好朋友振作起来！",
+    requiredColors: ["Y"],
+    minBeads: 8,
+    sayEn: "Cheer up! I feel happy and relaxed!"
+  },
+  {
+    id: "m6",
+    emoji: "🌈",
+    unit: "Bonus · Perler Bead Studio",
+    en: "Make a colourful rainbow using at least 4 different colours!",
+    zh: "用至少 4 种不同颜色拼一道彩虹！",
+    requiredColors: [],
+    minColors: 4,
+    minBeads: 12,
+    sayEn: "I am proud of my colourful bead art!"
+  }
+];
