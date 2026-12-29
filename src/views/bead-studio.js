@@ -2,7 +2,7 @@ import { BEAD_PALETTE } from "../data/palette.js";
 import { BEAD_PATTERNS } from "../data/patterns.js";
 import { BEAD_MISSIONS, CHARM_STYLES, STAGE_3D_BACKGROUNDS } from "../data/progression.js";
 import { store } from "../store/index.js";
-import { getCurrentBook, getUnitBoard } from "../store/selectors.js";
+import { countClearedUnits, getCurrentBook, getPatternUnlockInfo, getUnitBoard } from "../store/selectors.js";
 import { playSfx, speak } from "../services/audio.js";
 import { burstBeadParticles } from "../services/fx-canvas.js";
 import {
@@ -121,25 +121,36 @@ function drawPhotoCanvas(canvas) {
   }
 }
 
-export function openBeadStudio({ patternId = null, mode = null, edit3d = null, returnPage = null } = {}) {
+export function openBeadStudio({
+  patternId = null,
+  mode = null,
+  edit3d = null,
+  readonly = null,
+  readonlyItem = null,
+  returnPage = null
+} = {}) {
   const ui = store.getUi();
   const nextReturn = returnPage || (ui.page === "bead-studio" ? ui.studioReturnPage : ui.page);
   const nextMode = mode || ui.studioMode || "3d";
   const nextPatId = patternId || ui.studioPatternId || "bunny";
-  const nextEdit3d = edit3d !== null ? Boolean(edit3d) : nextMode === "3d" ? ui.studio3dEdit !== false : false;
-  const patch = {
-    page: "bead-studio",
-    studioReturnPage: nextReturn,
-    studioPatternId: nextPatId,
-    studioMode: nextMode,
-    studio3dEdit: nextEdit3d
-  };
-  if (nextMode === "3d" && nextEdit3d && Object.keys(ui.freeGrid || {}).length === 0) {
-    const imported = importPatternToGrid(nextPatId, ui.studioSize || 9);
-    studioHistory.push(imported);
-    patch.freeGrid = imported;
-  }
-  store.setUi(patch, "view");
+  const isReadonly = readonly !== null ? Boolean(readonly) : edit3d === false;
+  const nextEdit3d = isReadonly
+    ? false
+    : edit3d !== null
+    ? Boolean(edit3d)
+    : nextMode === "3d";
+  store.setUi(
+    {
+      page: "bead-studio",
+      studioReturnPage: nextReturn,
+      studioPatternId: nextPatId,
+      studioMode: nextMode,
+      studio3dEdit: nextEdit3d,
+      studio3dReadonly: isReadonly,
+      studioReadonlyItem: isReadonly ? readonlyItem : null
+    },
+    "view"
+  );
 }
 
 function findUnitIdForPattern(patternId) {
@@ -198,29 +209,107 @@ export function renderBeadStudio(main, scope) {
   const charm = CHARM_STYLES[ui.charmIdx % CHARM_STYLES.length];
   const size = ui.studioMode === "free" ? ui.studioSize : 9;
 
-  // 左侧图鉴列表
-  const patternListHtml = patternIds
-    .map((pid) => {
-      const p = BEAD_PATTERNS[pid];
-      const uKey = findUnitIdForPattern(pid);
-      const b = state.unitBoards[uKey];
-      const isSelected = pid === activePatId;
-      return `
-        <button class="studio-pat-item ${isSelected ? "active" : ""}" data-studio-pat="${pid}">
-          ${renderMiniPatternHtml(pid, b ? b.placed : null, b ? b.ironed : false)}
-          <div class="studio-pat-meta">
-            <div class="studio-pat-name">${p.emoji} ${escapeHtml(p.name)}</div>
-            <div class="studio-pat-sub">${p.ssr ? "🌟 SSR限定" : b && b.ironed ? "🔥 已熨烫" : "📐 9×9 图纸"}</div>
-          </div>
-        </button>
-      `;
-    })
-    .join("");
+  // 收集全部已熨烫与原创作品（供「📚 图鉴与作品」只读欣赏）
+  const savedWorks = [];
+  Object.values(getCurrentBook(state).units || []).forEach((u) => {
+    const b = state.unitBoards?.[u.id];
+    if (b && b.ironed) {
+      const p = BEAD_PATTERNS[u.patternId];
+      if (p) {
+        savedWorks.push({
+          id: `unit_${u.id}`,
+          title: `${p.emoji} ${p.name}`,
+          sub: `${u.number} 通关熨烫挂件`,
+          grid: b.placed,
+          patternId: u.patternId,
+          size: 9
+        });
+      }
+    }
+  });
+  (state.freeArtworks || []).forEach((art) => {
+    savedWorks.push({
+      id: art.id,
+      title: `🎨 ${art.title}`,
+      sub: `原创 ${art.size || 9}×${art.size || 9} · ${art.date}`,
+      grid: art.grid,
+      patternId: null,
+      size: art.size || 9
+    });
+  });
 
-  // 中央主画布 / 照片转图纸 Canvas / 3D 展台
+  const unlockedCount = patternIds.filter((pid) => getPatternUnlockInfo(state, pid).unlocked).length;
+  const clearedUnitsCount = countClearedUnits(state);
+
+  // 中央主画布 / 照片转图纸 Canvas / 3D 展台 / 图鉴与作品只读墙
   let centerHtml = "";
   let active3dEditAction = null;
-  if (ui.studioMode === "photo") {
+  if (ui.studioMode === "atlas") {
+    const atlasCardsHtml = patternIds
+      .map((pid) => {
+        const p = BEAD_PATTERNS[pid];
+        const info = getPatternUnlockInfo(state, pid);
+        const uKey = findUnitIdForPattern(pid);
+        const b = state.unitBoards?.[uKey];
+        return `
+          <article class="atlas-card ${info.unlocked ? "unlocked" : "locked"}" data-atlas-pat="${pid}">
+            <div class="atlas-preview-wrap">
+              ${renderMiniPatternHtml(pid, b ? b.placed : null, info.unlocked)}
+              ${info.unlocked ? `<span class="atlas-status-pill is-open">🔓 已解锁</span>` : `<span class="atlas-status-pill is-lock">🔒 待通关</span>`}
+            </div>
+            <div class="atlas-title">${p.emoji} ${escapeHtml(p.name)}</div>
+            <div class="atlas-req">${escapeHtml(info.requirementText)}</div>
+            <button type="button" class="btn ${info.unlocked ? "btn-primary" : "btn-ghost"} btn-sm" style="width:100%; margin-top:6px;">
+              ${info.unlocked ? "👁️ 3D 只读欣赏" : "🔒 通关解锁"}
+            </button>
+          </article>
+        `;
+      })
+      .join("");
+
+    const worksHtml =
+      savedWorks.length > 0
+        ? savedWorks
+            .map(
+              (w, idx) => `
+          <article class="atlas-card unlocked" data-atlas-work="${idx}">
+            <div class="atlas-preview-wrap">
+              ${renderMiniPatternHtml(w.patternId, w.grid, true, w.patternId ? null : w.grid, w.size)}
+              <span class="atlas-status-pill is-open">🔥 作品</span>
+            </div>
+            <div class="atlas-title">${escapeHtml(w.title)}</div>
+            <div class="atlas-req">${escapeHtml(w.sub)}</div>
+            <button type="button" class="btn btn-warning btn-sm" style="width:100%; margin-top:6px;">👁️ 3D 只读欣赏</button>
+          </article>
+        `
+            )
+            .join("")
+        : `<div class="atlas-empty">还没有保存的熨烫作品哦！去「🧊 3D 立体拼豆」或单元第 6 关完成你的第一枚 3D 挂件吧～</div>`;
+
+    centerHtml = `
+      <div class="atlas-page">
+        <section class="atlas-section">
+          <div class="atlas-section-head">
+            <div>
+              <h3>🏆 单元通关图纸图鉴（已解锁 ${unlockedCount} / ${patternIds.length} 款）</h3>
+              <p>每通关 1 个英语单元即可解锁对应图纸！点击已解锁图鉴可 3D 旋转欣赏（只读不可编辑） · 当前已通关 <b>${clearedUnitsCount}</b> 个单元</p>
+            </div>
+          </div>
+          <div class="atlas-grid">${atlasCardsHtml}</div>
+        </section>
+
+        <section class="atlas-section">
+          <div class="atlas-section-head">
+            <div>
+              <h3>🎨 我的 3D 拼豆作品集（${savedWorks.length} 件）</h3>
+              <p>这里珍藏了你所有熨烫定型的单元挂件与原创自由作品，点击即可 3D 只读欣赏或导出纪念卡！</p>
+            </div>
+          </div>
+          <div class="atlas-grid">${worksHtml}</div>
+        </section>
+      </div>
+    `;
+  } else if (ui.studioMode === "photo") {
     centerHtml = photoState.img
       ? `
         <div class="photo-canvas-wrap">
@@ -243,10 +332,14 @@ export function renderBeadStudio(main, scope) {
         </div>
       `;
   } else if (ui.studioMode === "3d") {
-    const is3dEdit = Boolean(ui.studio3dEdit);
-    const hasPhoto = !is3dEdit && Boolean(photoState.img) && Object.keys(photoState.grid || {}).length > 0;
+    const isReadonly = Boolean(ui.studio3dReadonly);
+    const is3dEdit = !isReadonly && Boolean(ui.studio3dEdit);
+    const roItem = ui.studioReadonlyItem;
+    const hasPhoto = !is3dEdit && !isReadonly && Boolean(photoState.img) && Object.keys(photoState.grid || {}).length > 0;
     const hasFree = Object.keys(ui.freeGrid || {}).length > 0;
-    const displayGrid = is3dEdit
+    const displayGrid = isReadonly
+      ? roItem?.grid || importPatternToGrid(activePatId, 9)
+      : is3dEdit
       ? ui.freeGrid
       : hasPhoto
       ? photoState.grid
@@ -255,19 +348,37 @@ export function renderBeadStudio(main, scope) {
       : Object.keys(board.placed).length > 0
       ? board.placed
       : importPatternToGrid(activePatId, 9);
-    const displayCols = is3dEdit ? ui.studioSize : hasPhoto ? photoState.cols : hasFree ? ui.studioSize : 9;
-    const displayRows = is3dEdit ? ui.studioSize : hasPhoto ? photoState.rows : hasFree ? ui.studioSize : 9;
-    const displayTitle = is3dEdit
-      ? `3D 立体拼豆（${displayCols}×${displayRows}）`
+    const displayCols = isReadonly
+      ? roItem?.size || 9
+      : is3dEdit
+      ? ui.studioSize
+      : hasPhoto
+      ? photoState.cols
+      : hasFree
+      ? ui.studioSize
+      : 9;
+    const displayRows = isReadonly
+      ? roItem?.size || 9
+      : is3dEdit
+      ? ui.studioSize
+      : hasPhoto
+      ? photoState.rows
+      : hasFree
+      ? ui.studioSize
+      : 9;
+    const displayTitle = isReadonly
+      ? `👁️ 只读欣赏 · ${roItem?.title || `${pat.emoji} ${pat.name}`}`
+      : is3dEdit
+      ? `3D 自由拼豆（${displayCols}×${displayRows}）`
       : hasPhoto
       ? `照片定制 3D（${displayCols}×${displayRows}）`
       : hasFree
-      ? `我的自由拼豆（${displayCols}×${displayRows}）`
+      ? `我的 3D 作品（${displayCols}×${displayRows}）`
       : `${pat.emoji} ${pat.name}`;
 
     centerHtml = build3dBoardHtml(
       displayGrid,
-      is3dEdit ? false : hasPhoto || hasFree || board.ironed || Object.keys(board.placed).length === 0,
+      isReadonly ? true : is3dEdit ? false : true,
       displayTitle,
       {
         cols: displayCols,
@@ -593,8 +704,11 @@ export function renderBeadStudio(main, scope) {
         </div>
       </div>
     `;
+  } else if (ui.studioMode === "atlas") {
+    rightPanelHtml = "";
   } else {
-    const is3dEdit = Boolean(ui.studio3dEdit);
+    const isReadonly = Boolean(ui.studio3dReadonly);
+    const is3dEdit = !isReadonly && Boolean(ui.studio3dEdit);
     const count3d = Object.keys(ui.freeGrid || {}).length;
     const curBgId = ui.studio3dBg || "aurora";
     const bgPickerHtml = `
@@ -613,18 +727,41 @@ export function renderBeadStudio(main, scope) {
       </div>
     `;
 
-    rightPanelHtml = `
-      <div class="studio-card">
-        <h4>🧊 3D 模式切换</h4>
+    rightPanelHtml = isReadonly
+      ? `
+      <div class="studio-card" style="background:linear-gradient(160deg,#FFFBF5,#F5F1FA);">
+        <h4>👁️ 作品只读欣赏</h4>
+        <p style="font-size:0.8rem; color:var(--muted); margin-bottom:10px;">
+          当前为图鉴/作品只读模式（不可编辑），可 360° 旋转、换挂扣与背景欣赏！
+        </p>
         <div class="studio-btn-row">
-          <button class="btn ${is3dEdit ? "btn-primary" : "btn-ghost"} btn-sm" id="btn-3d-mode-edit">🎨 3D 立体拼豆</button>
-          <button class="btn ${!is3dEdit ? "btn-warning" : "btn-ghost"} btn-sm" id="btn-3d-mode-preview">🔥 3D 熨烫挂件</button>
+          <button class="btn btn-ghost btn-sm" id="btn-3d-back-atlas">⬅️ 返回图鉴与作品</button>
+          <button class="btn btn-primary btn-sm" id="btn-3d-start-free">🎨 去自由创作</button>
+        </div>
+      </div>
+
+      ${bgPickerHtml}
+
+      <div class="studio-card">
+        <h4>🧊 3D 挂件装饰台</h4>
+        <div class="studio-btn-row">
+          <button class="btn btn-ghost btn-sm" id="btn-studio-charm">${charm.icon} ${charm.name}</button>
+          <button class="btn btn-warning btn-sm" id="btn-studio-export">📸 导出高清 PNG 纪念卡</button>
+        </div>
+      </div>
+    `
+      : `
+      <div class="studio-card">
+        <h4>🧊 3D 自由创作（消耗学习豆）</h4>
+        <div class="studio-btn-row">
+          <button class="btn ${is3dEdit ? "btn-primary" : "btn-ghost"} btn-sm" id="btn-3d-mode-edit">🎨 3D 自由拼豆</button>
+          <button class="btn ${!is3dEdit ? "btn-warning" : "btn-ghost"} btn-sm" id="btn-3d-mode-preview">🔥 3D 熨烫预览</button>
         </div>
         <p style="font-size:0.78rem; color:var(--muted); margin-top:8px;">
           ${
             is3dEdit
-              ? `左键点钉放豆、右键擦豆、按住拖动 360° 旋转视角！已放 <b id="studio-3d-count">${count3d}</b> 颗豆`
-              : "鼠标拖动左侧 360° 欣赏立体拼豆与 6 款异形金属扣！"
+              ? `每放 1 颗豆消耗 1 颗学习库存豆（擦除/清空全额退豆）！已放 <b id="studio-3d-count">${count3d}</b> 颗 · 剩余 <b id="studio-3d-remain">${state.beads}</b> 颗`
+              : "拖动 360° 欣赏你的原创 3D 作品，满意后可永久收藏到作品集！"
           }
         </p>
       </div>
@@ -650,9 +787,8 @@ export function renderBeadStudio(main, scope) {
               .join("")}
           </div>
           <div class="studio-btn-row">
-            <button class="btn btn-ghost btn-sm" id="btn-3d-undo">↩️ 撤销</button>
-            <button class="btn btn-ghost btn-sm" id="btn-3d-import">📥 导图纸</button>
-            <button class="btn btn-ghost btn-sm" id="btn-3d-clear">🧹 清空</button>
+            <button class="btn btn-ghost btn-sm" id="btn-3d-undo">↩️ 撤销退豆</button>
+            <button class="btn btn-ghost btn-sm" id="btn-3d-clear">🧹 清空退豆</button>
           </div>
         </div>
 
@@ -672,7 +808,8 @@ export function renderBeadStudio(main, scope) {
 
         <div class="studio-card">
           <div class="studio-btn-row">
-            <button class="btn btn-warning btn-sm" id="btn-3d-iron-now">🔥 熨烫成 3D 挂件</button>
+            <button class="btn btn-warning btn-sm" id="btn-3d-iron-now">🔥 熨烫预览</button>
+            <button class="btn btn-success btn-sm" id="btn-3d-save-work">💾 收藏到作品集</button>
           </div>
         </div>
       `
@@ -681,7 +818,8 @@ export function renderBeadStudio(main, scope) {
           <h4>🧊 3D 挂件装饰台</h4>
           <div class="studio-btn-row">
             <button class="btn btn-ghost btn-sm" id="btn-studio-charm">${charm.icon} ${charm.name}</button>
-            <button class="btn btn-warning btn-sm" id="btn-studio-export">📸 导出高清 PNG 纪念卡</button>
+            <button class="btn btn-success btn-sm" id="btn-3d-save-work">💾 收藏到作品集</button>
+            <button class="btn btn-warning btn-sm" id="btn-studio-export">📸 导出 PNG 卡</button>
           </div>
         </div>
       `
@@ -694,22 +832,19 @@ export function renderBeadStudio(main, scope) {
       <header class="studio-topbar">
         <div class="studio-topbar-left">
           <button class="btn btn-ghost btn-sm" id="btn-studio-exit">⬅️ 退出工坊</button>
-          <button class="btn btn-ghost btn-sm" id="btn-studio-toggle-sidebar" title="收起或展开左侧图鉴，扩大画布空间">
-            ${ui.studioSidebarCollapsed ? "📚 展开图鉴" : "◀ 收起图鉴"}
-          </button>
           <h2 class="studio-heading">🫧 全屏拼豆创作工坊</h2>
         </div>
 
         <div class="studio-mode-tabs">
-          <button class="btn ${ui.studioMode === "3d" ? "btn-warning" : "btn-ghost"} btn-sm" data-studio-mode="3d">🧊 3D 立体拼豆</button>
-          <button class="btn ${ui.studioMode === "pattern" ? "btn-primary" : "btn-ghost"} btn-sm" data-studio-mode="pattern">📐 2D 图纸拼豆</button>
+          <button class="btn ${ui.studioMode === "3d" && !ui.studio3dReadonly ? "btn-warning" : "btn-ghost"} btn-sm" data-studio-mode="3d">🧊 3D 立体拼豆</button>
           <button class="btn ${ui.studioMode === "free" ? "btn-secondary" : "btn-ghost"} btn-sm" data-studio-mode="free">🎨 2D 自由画板</button>
           <button class="btn ${ui.studioMode === "photo" ? "btn-success" : "btn-ghost"} btn-sm" data-studio-mode="photo">📸 照片转图纸</button>
+          <button class="btn ${ui.studioMode === "atlas" || ui.studio3dReadonly ? "btn-primary" : "btn-ghost"} btn-sm" data-studio-mode="atlas">📚 图鉴与作品 (${unlockedCount}/${patternIds.length})</button>
         </div>
 
         <div class="studio-topbar-right">
           ${
-            ui.studioMode !== "3d"
+            ui.studioMode === "free" || ui.studioMode === "photo"
               ? `<div class="studio-topbar-zoom" title="缩放/拖拽画布（也支持按住空格+左键拖动、Cmd/Ctrl+滚轮缩放）">
                    <button type="button" id="btn-zoom-pan" class="${ui.studioPanMode ? "active-pan" : ""}">✋ 拖拽</button>
                    <button type="button" id="btn-zoom-out">➖</button>
@@ -719,25 +854,17 @@ export function renderBeadStudio(main, scope) {
                  </div>`
               : ""
           }
-          <span class="studio-bead-chip">🫧 ${state.beads} · ✨${state.rareBeads}</span>
+          <span class="studio-bead-chip" id="studio-bead-chip" title="通过学英语闯关赚取的可用拼豆库存">🫧 <span id="studio-bead-num">${state.beads}</span> · ✨${state.rareBeads}</span>
           <button class="btn btn-ghost btn-sm" id="btn-studio-fullscreen">⛶ ${document.fullscreenElement ? "退出全屏" : "浏览器全屏"}</button>
         </div>
       </header>
 
-      <div class="studio-body ${ui.studioSidebarCollapsed ? "sidebar-collapsed" : ""}">
-        <aside class="studio-sidebar">
-          <div class="studio-sidebar-title" style="display:flex; justify-content:space-between; align-items:center;">
-            <span>📚 全部图纸图鉴（${patternIds.length} 款）</span>
-            <button type="button" class="icon-btn" id="btn-sidebar-close" style="width:26px; height:26px; font-size:0.78rem;" title="收起左侧图鉴">◀</button>
-          </div>
-          <div class="studio-pat-list">${patternListHtml}</div>
-        </aside>
-
+      <div class="studio-body studio-no-sidebar ${ui.studioMode === "atlas" ? "studio-full-atlas" : ""}">
         <section class="studio-stage-center ${ui.studioPanMode ? "pan-mode" : ""}" id="studio-stage-center">
           ${centerHtml}
         </section>
 
-        <aside class="studio-inspector">${rightPanelHtml}</aside>
+        ${ui.studioMode === "atlas" ? "" : `<aside class="studio-inspector">${rightPanelHtml}</aside>`}
       </div>
     </div>
   `;
@@ -780,11 +907,103 @@ export function renderBeadStudio(main, scope) {
     }
   });
 
+  const syncBeadCounters = (placedCountNow = null) => {
+    const curState = store.getState();
+    const numEl = document.getElementById("studio-bead-num");
+    if (numEl) numEl.textContent = String(curState.beads);
+    const remainEl = document.getElementById("studio-3d-remain");
+    if (remainEl) remainEl.textContent = String(curState.beads);
+    if (placedCountNow !== null) {
+      const countEl = document.getElementById("studio-3d-count");
+      if (countEl) countEl.textContent = String(placedCountNow);
+    }
+  };
+
+  const commitFreeGridWithBeads = (nextGrid) => {
+    const curUi = store.getUi();
+    const prevCount = Object.keys(curUi.freeGrid || {}).length;
+    const nextCount = Object.keys(nextGrid || {}).length;
+    const diff = nextCount - prevCount;
+    if (diff !== 0) {
+      const res = store.actions.adjustBeads(-diff);
+      if (!res.ok) {
+        playSfx("wrong");
+        showToast(`🫧 库存拼豆不足（还剩 ${res.beads} 颗，需要 ${diff} 颗）！快去学英语闯关赚彩豆吧～`);
+        return { ok: false };
+      }
+    }
+    store.setUi({ freeGrid: nextGrid });
+    syncBeadCounters(nextCount);
+    return { ok: true, count: nextCount };
+  };
+
   main.querySelectorAll("[data-studio-mode]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      store.setUi({ studioMode: btn.dataset.studioMode }, "view");
+      const nextMode = btn.dataset.studioMode;
+      store.setUi(
+        {
+          studioMode: nextMode,
+          studio3dReadonly: false,
+          studioReadonlyItem: null,
+          studio3dEdit: nextMode === "3d"
+        },
+        "view"
+      );
     });
   });
+
+  if (ui.studioMode === "atlas") {
+    main.querySelectorAll("[data-atlas-pat]").forEach((card) => {
+      card.addEventListener("click", () => {
+        const pid = card.dataset.atlasPat;
+        const p = BEAD_PATTERNS[pid];
+        const info = getPatternUnlockInfo(state, pid);
+        if (!info.unlocked) {
+          playSfx("wrong");
+          showToast(`🔒 「${p.name}」尚未解锁：${info.requirementText}！`);
+          return;
+        }
+        playSfx("pop");
+        store.setUi(
+          {
+            studioMode: "3d",
+            studioPatternId: pid,
+            studio3dReadonly: true,
+            studio3dEdit: false,
+            autoSpin3d: true,
+            studioReadonlyItem: {
+              grid: importPatternToGrid(pid, 9),
+              size: 9,
+              title: `${p.emoji} ${p.name}`
+            }
+          },
+          "view"
+        );
+      });
+    });
+
+    main.querySelectorAll("[data-atlas-work]").forEach((card) => {
+      card.addEventListener("click", () => {
+        const w = savedWorks[Number(card.dataset.atlasWork)];
+        if (!w) return;
+        playSfx("pop");
+        store.setUi(
+          {
+            studioMode: "3d",
+            studio3dReadonly: true,
+            studio3dEdit: false,
+            autoSpin3d: true,
+            studioReadonlyItem: {
+              grid: w.grid,
+              size: w.size || 9,
+              title: w.title
+            }
+          },
+          "view"
+        );
+      });
+    });
+  }
 
   // 实时调节拼豆盘显示大小（50%–220% 丝滑缩放，支持滑块、右下角按钮、Ctrl/⌘+滚轮、✋ 抓手拖拽平移 & 📂 拖入本地图片）
   const stageCenterEl = document.getElementById("studio-stage-center");
@@ -1101,9 +1320,9 @@ export function renderBeadStudio(main, scope) {
 
     active3dEditAction = (r, c, action) => {
       const curUi = store.getUi();
+      if (curUi.studio3dReadonly) return;
       const key = `${r},${c}`;
       const existing = curUi.freeGrid?.[key];
-      // 智能手感：擦豆/右键删除；放豆模式下再点同色已放豆子可直接取下！
       const shouldErase = action === "erase" || (action === "place" && existing === curUi.freeColor);
       const color = shouldErase ? "." : curUi.freeColor;
       const nextGrid = applyBeadStroke(curUi.freeGrid, {
@@ -1113,23 +1332,33 @@ export function renderBeadStudio(main, scope) {
         color,
         mirror: Boolean(curUi.studioMirror)
       });
+      const committed = commitFreeGridWithBeads(nextGrid);
+      if (!committed.ok) return;
       studioHistory.push(nextGrid);
-      store.setUi({ freeGrid: nextGrid });
-      const count = viewer3d ? viewer3d.updateBeads(nextGrid) : Object.keys(nextGrid).length;
-      const countEl = document.getElementById("studio-3d-count");
-      if (countEl) countEl.textContent = String(count);
+      viewer3d?.updateBeads(nextGrid);
       playSfx("pop");
     };
 
+    document.getElementById("btn-3d-back-atlas")?.addEventListener("click", () => {
+      store.setUi({ studioMode: "atlas", studio3dReadonly: false, studioReadonlyItem: null }, "view");
+      playSfx("pop");
+    });
+
+    document.getElementById("btn-3d-start-free")?.addEventListener("click", () => {
+      store.setUi({ studioMode: "3d", studio3dReadonly: false, studioReadonlyItem: null, studio3dEdit: true, autoSpin3d: false }, "view");
+      playSfx("pop");
+    });
+
     document.getElementById("btn-3d-mode-edit")?.addEventListener("click", () => {
-      const hasFree = Object.keys(ui.freeGrid || {}).length > 0;
-      const nextFree = hasFree ? ui.freeGrid : importPatternToGrid(activePatId, ui.studioSize);
-      if (!hasFree) studioHistory.push(nextFree);
-      store.setUi({ studio3dEdit: true, freeGrid: nextFree, autoSpin3d: false }, "view");
+      store.setUi({ studio3dEdit: true, studio3dReadonly: false, autoSpin3d: false }, "view");
       playSfx("pop");
     });
 
     const switchToIronedPreview = () => {
+      if (Object.keys(store.getUi().freeGrid || {}).length === 0) {
+        showToast("先在 3D 钉板上放几颗豆子再预览熨烫效果吧～");
+        return;
+      }
       store.setUi({ studio3dEdit: false, autoSpin3d: true }, "view");
       playSfx("iron");
       burstBeadParticles(26);
@@ -1137,6 +1366,21 @@ export function renderBeadStudio(main, scope) {
 
     document.getElementById("btn-3d-mode-preview")?.addEventListener("click", switchToIronedPreview);
     document.getElementById("btn-3d-iron-now")?.addEventListener("click", switchToIronedPreview);
+
+    document.getElementById("btn-3d-save-work")?.addEventListener("click", () => {
+      const curGrid = store.getUi().freeGrid || {};
+      if (Object.keys(curGrid).length < 3) {
+        showToast("至少放 3 颗豆子才能收藏为 3D 作品哦～");
+        return;
+      }
+      const title = prompt("给你的 3D 原创拼豆作品起个名字吧：", "我的 3D 拼豆挂件") || "我的 3D 拼豆挂件";
+      store.actions.saveFreeArtwork(title, curGrid, new Date().toLocaleDateString(), store.getUi().studioSize);
+      studioHistory.reset({});
+      store.setUi({ freeGrid: {}, studioMode: "atlas", studio3dReadonly: false }, "view");
+      playSfx("iron");
+      burstBeadParticles(36);
+      showToast(`🔥 「${title}」已永久收藏到「📚 图鉴与作品」！`);
+    });
 
     document.getElementById("btn-3d-tool-brush")?.addEventListener("click", () => {
       store.setUi({ studioTool: "brush" });
@@ -1165,7 +1409,11 @@ export function renderBeadStudio(main, scope) {
     main.querySelectorAll("[data-3d-size]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const nextSz = Number(btn.dataset["3dSize"]);
-        store.setUi({ studioSize: nextSz }, "view");
+        if (nextSz === ui.studioSize) return;
+        const committed = commitFreeGridWithBeads({});
+        if (!committed.ok) return;
+        studioHistory.reset({});
+        store.setUi({ studioSize: nextSz, freeGrid: {} }, "view");
         playSfx("pop");
       });
     });
@@ -1173,31 +1421,19 @@ export function renderBeadStudio(main, scope) {
     document.getElementById("btn-3d-undo")?.addEventListener("click", () => {
       if (!studioHistory.canUndo()) return;
       const prev = studioHistory.undo();
-      store.setUi({ freeGrid: prev });
-      const count = viewer3d ? viewer3d.updateBeads(prev) : Object.keys(prev).length;
-      const countEl = document.getElementById("studio-3d-count");
-      if (countEl) countEl.textContent = String(count);
+      const committed = commitFreeGridWithBeads(prev);
+      if (!committed.ok) return;
+      viewer3d?.updateBeads(prev);
       playSfx("pop");
-    });
-
-    document.getElementById("btn-3d-import")?.addEventListener("click", () => {
-      const imported = importPatternToGrid(activePatId, ui.studioSize);
-      studioHistory.push(imported);
-      store.setUi({ freeGrid: imported });
-      const count = viewer3d ? viewer3d.updateBeads(imported) : Object.keys(imported).length;
-      const countEl = document.getElementById("studio-3d-count");
-      if (countEl) countEl.textContent = String(count);
-      playSfx("correct");
-      showToast(`📥 已将「${pat.name}」导入 3D 拼豆板！`);
     });
 
     document.getElementById("btn-3d-clear")?.addEventListener("click", () => {
+      const committed = commitFreeGridWithBeads({});
+      if (!committed.ok) return;
       studioHistory.push({});
-      store.setUi({ freeGrid: {} });
       viewer3d?.updateBeads({});
-      const countEl = document.getElementById("studio-3d-count");
-      if (countEl) countEl.textContent = "0";
       playSfx("pop");
+      showToast("🧹 已清空 3D 钉板并全额退还库存拼豆！");
     });
 
     main.querySelectorAll("[data-3d-color-group]").forEach((btn) => {
@@ -1475,13 +1711,19 @@ export function renderBeadStudio(main, scope) {
 
     document.getElementById("btn-studio-undo")?.addEventListener("click", () => {
       if (!studioHistory.canUndo()) return;
-      store.setUi({ freeGrid: studioHistory.undo() }, "view");
+      const prev = studioHistory.undo();
+      const committed = commitFreeGridWithBeads(prev);
+      if (!committed.ok) return;
+      store.notify("view");
       playSfx("pop");
     });
 
     document.getElementById("btn-studio-redo")?.addEventListener("click", () => {
       if (!studioHistory.canRedo()) return;
-      store.setUi({ freeGrid: studioHistory.redo() }, "view");
+      const next = studioHistory.redo();
+      const committed = commitFreeGridWithBeads(next);
+      if (!committed.ok) return;
+      store.notify("view");
       playSfx("pop");
     });
 
@@ -1506,14 +1748,20 @@ export function renderBeadStudio(main, scope) {
 
     const applyAt = (key, pushSnapshot = true) => {
       const [r, c] = key.split(",").map(Number);
-      const color = ui.studioTool === "eraser" ? "." : ui.freeColor;
+      const curUi = store.getUi();
+      const color = curUi.studioTool === "eraser" ? "." : curUi.freeColor;
       const nextGrid =
-        ui.studioTool === "fill"
-          ? floodFillGrid(ui.freeGrid, { r, c, size, color })
-          : applyBeadStroke(ui.freeGrid, { r, c, size, color, mirror: ui.studioMirror });
+        curUi.studioTool === "fill"
+          ? floodFillGrid(curUi.freeGrid, { r, c, size, color })
+          : applyBeadStroke(curUi.freeGrid, { r, c, size, color, mirror: curUi.studioMirror });
+      const committed = commitFreeGridWithBeads(nextGrid);
+      if (!committed.ok) {
+        ui.isPointerDown = false;
+        return;
+      }
       if (pushSnapshot) studioHistory.push(nextGrid);
       playSfx("pop");
-      store.setUi({ freeGrid: nextGrid }, "view");
+      store.notify("view");
     };
 
     main.querySelectorAll("[data-studio-free]").forEach((cell) => {
@@ -1542,20 +1790,25 @@ export function renderBeadStudio(main, scope) {
     document.getElementById("btn-studio-clear")?.addEventListener("click", () => {
       if (lastUploadedPhoto?.previewUrl) URL.revokeObjectURL(lastUploadedPhoto.previewUrl);
       lastUploadedPhoto = null;
+      const committed = commitFreeGridWithBeads({});
+      if (!committed.ok) return;
       studioHistory.push({});
-      store.setUi({ freeGrid: {} }, "view");
+      store.notify("view");
+      showToast("🧹 已清空画板并全额退还库存拼豆！");
     });
 
     document.getElementById("btn-studio-save")?.addEventListener("click", () => {
       if (Object.keys(ui.freeGrid).length < 3) {
-        showToast("先在底板上多放几颗豆子再熨烫吧～");
+        showToast("先在底板上多放几颗豆子再收藏吧～");
         return;
       }
       const title = prompt("给你的原创拼豆作品起个名字吧：", "我的像素挂件") || "我的像素挂件";
       store.actions.saveFreeArtwork(title, ui.freeGrid, new Date().toLocaleDateString(), ui.studioSize);
+      studioHistory.reset({});
+      store.setUi({ freeGrid: {}, studioMode: "atlas" }, "view");
       playSfx("iron");
       burstBeadParticles(36);
-      showToast(`🔥 「${title}」已熨烫并收藏到作品墙啦！`);
+      showToast(`🔥 「${title}」已熨烫并收藏到「📚 图鉴与作品」！`);
     });
   }
 }

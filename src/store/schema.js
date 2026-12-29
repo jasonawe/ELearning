@@ -81,8 +81,10 @@ export function defaultUiState() {
     focusDrawerOpen: false,
     // 独立全屏拼豆工坊状态（默认 3D 立体拼豆！）
     studioPatternId: "bunny",
-    studioMode: "3d", // "3d" | "pattern" | "free" | "photo"
+    studioMode: "3d", // "3d" | "free" | "photo" | "atlas"
     studio3dEdit: true,
+    studio3dReadonly: false,
+    studioReadonlyItem: null,
     studioSize: 9, // 9 | 12 | 16 | 20
     studioBoardScale: 100, // 60 - 100 (%)
     studioTool: "brush", // "brush" | "fill" | "eraser"

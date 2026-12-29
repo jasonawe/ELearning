@@ -94,6 +94,19 @@ export function createActions({ state, ui, persist, notify, now, today }) {
       return { ok: true, remainingBeads: state.beads };
     },
 
+    // 自由创作（3D / 2D）同步扣减或退还学习赚取的库存拼豆
+    adjustBeads(delta) {
+      const n = Math.trunc(Number(delta) || 0);
+      if (n === 0) return { ok: true, beads: state.beads };
+      if (n < 0 && state.beads + n < 0) {
+        return { ok: false, reason: "no_beads", beads: state.beads, needed: -n };
+      }
+      state.beads = Math.max(0, state.beads + n);
+      persist();
+      notify("topbar");
+      return { ok: true, beads: state.beads };
+    },
+
     ironUnitBoard(unitId) {
       const board = getUnitBoard(state, unitId);
       if (board.ironed) return false;

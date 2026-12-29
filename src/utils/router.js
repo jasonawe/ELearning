@@ -1,6 +1,6 @@
 // 轻量级 Hash 路由工具：支持页面切换同步 URL、刷新保持当前页、浏览器前进/后退，并兼容 GitHub Pages 静态部署
 
-export const VALID_STUDIO_MODES = ["pattern", "free", "photo", "3d"];
+export const VALID_STUDIO_MODES = ["pattern", "free", "photo", "3d", "atlas"];
 
 export function buildHashFromUi(ui) {
   if (!ui || ui.page === "home") {

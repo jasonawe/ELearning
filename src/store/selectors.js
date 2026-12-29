@@ -65,3 +65,48 @@ export function countIronedTotal(state) {
   const unitIroned = Object.values(state.unitBoards).filter((b) => b && b.ironed).length;
   return unitIroned + (state.freeArtworks ? state.freeArtworks.length : 0);
 }
+
+export function isUnitCleared(state, unit) {
+  if (!unit) return false;
+  const board = state.unitBoards?.[unit.id];
+  if (board && board.ironed) return true;
+  const words = unit.words || [];
+  if (words.length === 0) return false;
+  return words.every((w) => !!state.mastered?.[`${unit.id}:${w.word}`]);
+}
+
+export function countClearedUnits(state) {
+  const book = getCurrentBook(state);
+  return book.units.filter((u) => isUnitCleared(state, u)).length;
+}
+
+const BONUS_UNLOCK_ORDER = ["bunny", "boba", "ribbon", "plane", "heart", "smile"];
+
+export function getPatternUnlockInfo(state, patternId) {
+  const book = getCurrentBook(state);
+  const linkedUnit = book.units.find((u) => u.patternId === patternId);
+  if (linkedUnit) {
+    const unlocked = isUnitCleared(state, linkedUnit);
+    return {
+      unlocked,
+      unitId: linkedUnit.id,
+      unitNumber: linkedUnit.number,
+      requirementText: unlocked
+        ? `已通关 ${linkedUnit.number} 解锁`
+        : `通关 ${linkedUnit.number}（${linkedUnit.zhTitle}）解锁`
+    };
+  }
+
+  const bonusIdx = BONUS_UNLOCK_ORDER.indexOf(patternId);
+  const reqUnits = bonusIdx >= 0 ? bonusIdx + 1 : 1;
+  const cleared = countClearedUnits(state);
+  const unlocked = cleared >= reqUnits;
+  return {
+    unlocked,
+    unitId: null,
+    unitNumber: null,
+    requirementText: unlocked
+      ? `累计通关 ${reqUnits} 个单元已解锁`
+      : `累计通关 ${reqUnits} 个单元解锁（当前 ${cleared}/${reqUnits}）`
+  };
+}
