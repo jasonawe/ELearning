@@ -266,8 +266,8 @@ export function renderBeadStudio(main, scope) {
         cols: displayCols,
         rows: displayRows,
         charm,
-        bgId: ui.studio3dBg || (ui.studioNightGlow ? "night" : "cream"),
-        nightGlow: ui.studio3dBg ? ui.studio3dBg === "night" : ui.studioNightGlow,
+        bgId: ui.studio3dBg || "aurora",
+        nightGlow: (STAGE_3D_BACKGROUNDS.find((b) => b.id === (ui.studio3dBg || "aurora")) || STAGE_3D_BACKGROUNDS[0]).isDark,
         autoSpin: is3dEdit ? false : ui.autoSpin3d,
         interactive: is3dEdit,
         activeColor: ui.freeColor,
@@ -585,7 +585,7 @@ export function renderBeadStudio(main, scope) {
   } else {
     const is3dEdit = Boolean(ui.studio3dEdit);
     const count3d = Object.keys(ui.freeGrid || {}).length;
-    const curBgId = ui.studio3dBg || (ui.studioNightGlow ? "night" : "cream");
+    const curBgId = ui.studio3dBg || "aurora";
     const bgPickerHtml = `
       <div class="studio-card">
         <h4>🖼️ 3D 展台背景（6款默认）</h4>

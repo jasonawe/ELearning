@@ -200,10 +200,11 @@ export function renderHome(
 
   document.getElementById("btn-hero-fullscreen-3d")?.addEventListener("click", (e) => {
     e.stopPropagation();
-    const curBg = ui.hero3dBg || (ui.heroNightGlow ? "night" : "cream");
+    const curBg = ui.hero3dBg || "aurora";
+    const bgObj = STAGE_3D_BACKGROUNDS.find((b) => b.id === curBg) || STAGE_3D_BACKGROUNDS[0];
     store.setUi({
-      studio3dBg: curBg,
-      studioNightGlow: curBg === "night",
+      studio3dBg: bgObj.id,
+      studioNightGlow: bgObj.isDark,
       zoom3d: 1.35,
       autoSpin3d: false
     });
@@ -225,7 +226,7 @@ export function renderHome(
   });
   document.getElementById("btn-hero-glow").addEventListener("click", (e) => {
     e.stopPropagation();
-    const curIdx = STAGE_3D_BACKGROUNDS.findIndex((b) => b.id === (ui.hero3dBg || "cream"));
+    const curIdx = STAGE_3D_BACKGROUNDS.findIndex((b) => b.id === (ui.hero3dBg || "aurora"));
     const nextBg = STAGE_3D_BACKGROUNDS[(curIdx + 1) % STAGE_3D_BACKGROUNDS.length];
     store.setUi({ hero3dBg: nextBg.id, heroNightGlow: nextBg.isDark }, "view");
     playSfx("pop");

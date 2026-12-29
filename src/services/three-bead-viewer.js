@@ -345,16 +345,16 @@ export function mountThreeBeadViewer(container, options = {}) {
   const initialBeadCount = syncBeadInstances(placedMap);
   rootGroup.add(instMesh);
 
-  // 2. 未熨烫时：半透明磨砂钉板 + 实例化小塑料钉
+  // 2. 未熨烫时：高对比珍珠奶油磨砂钉板 + 立体小塑料钉（在深色极光/暗棚背景下依然清晰立体！）
   if (!isIroned) {
     const boardGeom = new THREE.BoxGeometry(cols + 0.9, rows + 0.9, 0.28);
     const boardMat = new THREE.MeshPhysicalMaterial({
-      color: nightGlow ? 0x2d2654 : 0xf7efe0,
-      roughness: 0.42,
+      color: 0xf7f1e6,
+      roughness: 0.38,
       metalness: 0.02,
       transparent: true,
-      opacity: 0.86,
-      clearcoat: 0.35
+      opacity: 0.9,
+      clearcoat: 0.42
     });
     disposables.push(boardGeom, boardMat);
     const boardMesh = new THREE.Mesh(boardGeom, boardMat);
@@ -366,8 +366,8 @@ export function mountThreeBeadViewer(container, options = {}) {
       const pinGeom = new THREE.CylinderGeometry(0.11, 0.13, 0.26, 10);
       pinGeom.rotateX(Math.PI / 2);
       const pinMat = new THREE.MeshStandardMaterial({
-        color: nightGlow ? 0x63599c : 0xd6c7ae,
-        roughness: 0.55
+        color: 0xd4c6b0,
+        roughness: 0.5
       });
       disposables.push(pinGeom, pinMat);
       const pinInst = new THREE.InstancedMesh(pinGeom, pinMat, pinCount);

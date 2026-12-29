@@ -88,52 +88,57 @@ export const CHARM_STYLES = [
 
 export const STAGE_3D_BACKGROUNDS = [
   {
-    id: "cream",
-    icon: "🍦",
-    name: "奶油画室",
-    swatch: "linear-gradient(135deg, #FFFDF8, #EFE9DE)",
-    cssBg: "radial-gradient(circle at 50% 42%, #FFFDF9 0%, #F1EAE0 100%)",
-    isDark: false
+    id: "aurora",
+    icon: "🌌",
+    name: "极光梦境",
+    swatch: "linear-gradient(135deg, #2B4C7E, #4B2E83)",
+    cssBg:
+      "radial-gradient(circle at 22% 18%, rgba(86, 204, 242, 0.34) 0%, transparent 46%), radial-gradient(circle at 82% 78%, rgba(196, 132, 252, 0.34) 0%, transparent 50%), radial-gradient(circle at 50% 45%, #232B52 0%, #13162D 100%)",
+    isDark: true
+  },
+  {
+    id: "twilight",
+    icon: "🌆",
+    name: "紫霞晚风",
+    swatch: "linear-gradient(135deg, #6E3B6E, #2E1F47)",
+    cssBg:
+      "radial-gradient(circle at 78% 20%, rgba(244, 143, 177, 0.34) 0%, transparent 46%), radial-gradient(circle at 20% 82%, rgba(167, 139, 250, 0.28) 0%, transparent 48%), radial-gradient(circle at 50% 45%, #462B5C 0%, #1F1633 100%)",
+    isDark: true
+  },
+  {
+    id: "ocean",
+    icon: "🌊",
+    name: "深海微光",
+    swatch: "linear-gradient(135deg, #1E6B7B, #0F2940)",
+    cssBg:
+      "radial-gradient(circle at 50% 18%, rgba(103, 232, 249, 0.28) 0%, transparent 48%), radial-gradient(circle at 80% 85%, rgba(56, 189, 248, 0.22) 0%, transparent 45%), radial-gradient(circle at 50% 50%, #174663 0%, #0C1E30 100%)",
+    isDark: true
+  },
+  {
+    id: "studio",
+    icon: "🎬",
+    name: "黑曜暗棚",
+    swatch: "linear-gradient(135deg, #3A3F52, #171923)",
+    cssBg:
+      "radial-gradient(circle at 50% 38%, #363C4F 0%, #1E2230 58%, #12151E 100%)",
+    isDark: true
   },
   {
     id: "sakura",
     icon: "🌸",
-    name: "樱花柔雾",
-    swatch: "linear-gradient(135deg, #FFF7FA, #F2DCE6)",
-    cssBg: "radial-gradient(circle at 50% 42%, #FFF9FB 0%, #F0DCE5 100%)",
+    name: "莫兰迪玫",
+    swatch: "linear-gradient(135deg, #CFA8B8, #9C788B)",
+    cssBg:
+      "radial-gradient(circle at 30% 25%, rgba(255, 240, 246, 0.28) 0%, transparent 50%), radial-gradient(circle at 50% 45%, #C7A1B3 0%, #967285 100%)",
     isDark: false
   },
   {
-    id: "sky",
-    icon: "☁️",
-    name: "晴空云朵",
-    swatch: "linear-gradient(135deg, #F7FBFF, #DCEAF7)",
-    cssBg: "radial-gradient(circle at 50% 42%, #F8FBFF 0%, #DAE7F5 100%)",
+    id: "cream",
+    icon: "🍦",
+    name: "奶油画室",
+    swatch: "linear-gradient(135deg, #EFE9DE, #D8CFC0)",
+    cssBg: "radial-gradient(circle at 50% 42%, #F5F0E6 0%, #DFD6C7 100%)",
     isDark: false
-  },
-  {
-    id: "mint",
-    icon: "🍵",
-    name: "薄荷奶绿",
-    swatch: "linear-gradient(135deg, #F6FBF8, #DCEEE5)",
-    cssBg: "radial-gradient(circle at 50% 42%, #F7FCF9 0%, #DCECE3 100%)",
-    isDark: false
-  },
-  {
-    id: "sunset",
-    icon: "🌅",
-    name: "暖橘落日",
-    swatch: "linear-gradient(135deg, #FFF9F2, #F4DFCC)",
-    cssBg: "radial-gradient(circle at 50% 42%, #FFFBF5 0%, #F2DEC9 100%)",
-    isDark: false
-  },
-  {
-    id: "night",
-    icon: "🌌",
-    name: "星空夜光",
-    swatch: "linear-gradient(135deg, #2B2054, #10132B)",
-    cssBg: "radial-gradient(circle at 50% 45%, #241A4A 0%, #0F1028 100%)",
-    isDark: true
   }
 ];
 

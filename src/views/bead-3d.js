@@ -73,7 +73,7 @@ function renderCharmClaspSvg(charmObj) {
 
 export function get3dBgPreset(bgId, fallbackDark = false) {
   if (fallbackDark) {
-    return STAGE_3D_BACKGROUNDS.find((b) => b.id === "night") || STAGE_3D_BACKGROUNDS[0];
+    return STAGE_3D_BACKGROUNDS.find((b) => b.id === "aurora") || STAGE_3D_BACKGROUNDS[0];
   }
   return STAGE_3D_BACKGROUNDS.find((b) => b.id === bgId) || STAGE_3D_BACKGROUNDS[0];
 }
@@ -82,8 +82,8 @@ export function buildHero3dShowcaseHtml(patternId) {
   const ui = store.getUi();
   const pat = BEAD_PATTERNS[patternId] || BEAD_PATTERNS.bunny;
   const charm = CHARM_STYLES[ui.charmIdx % CHARM_STYLES.length];
-  const bgPreset = get3dBgPreset(ui.hero3dBg || (ui.heroNightGlow ? "night" : "cream"));
-  const isNight = Boolean(bgPreset.isDark || ui.heroNightGlow);
+  const bgPreset = get3dBgPreset(ui.hero3dBg || "aurora");
+  const isNight = Boolean(bgPreset.isDark);
   const placedMap = {};
   pat.grid.forEach((row, r) => {
     for (let c = 0; c < row.length; c++) {

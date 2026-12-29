@@ -68,8 +68,8 @@ export function defaultUiState() {
     isPointerDown: false,
     // 首页 & 3D 展台
     heroPatternIdx: 0,
-    heroNightGlow: false,
-    hero3dBg: "cream",
+    heroNightGlow: true,
+    hero3dBg: "aurora",
     charmIdx: 0,
     openTiers: { 0: true, 1: false, 2: false },
     rotX: 24,
@@ -86,8 +86,8 @@ export function defaultUiState() {
     studioBoardScale: 100, // 60 - 100 (%)
     studioTool: "brush", // "brush" | "fill" | "eraser"
     studioMirror: false,
-    studioNightGlow: false,
-    studio3dBg: "cream",
+    studioNightGlow: true,
+    studio3dBg: "aurora",
     studioReturnPage: "home"
   };
 }
