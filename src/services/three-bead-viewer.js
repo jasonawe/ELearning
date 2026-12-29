@@ -262,6 +262,9 @@ export function mountThreeBeadViewer(container, options = {}) {
   controls.enableDamping = true;
   controls.dampingFactor = 0.065;
   controls.enablePan = false;
+  if (interactive && !isIroned) {
+    controls.mouseButtons.RIGHT = null;
+  }
   controls.minDistance = maxDim * 0.65;
   controls.maxDistance = maxDim * 3.8;
   controls.autoRotate = Boolean(autoSpin);
@@ -402,12 +405,14 @@ export function mountThreeBeadViewer(container, options = {}) {
   const updateGhostAppearance = () => {
     if (!ghostMat) return;
     if (currentTool === "eraser") {
-      ghostMat.color.set("#FF5C77");
-      ghostMat.opacity = 0.45;
+      ghostMat.color.set("#E54860");
+      ghostMat.opacity = 0.72;
+      if (ghostMesh) ghostMesh.scale.set(1.18, 1.18, 1.18);
     } else {
       const info = getBeadInfo(currentBrushColor);
       ghostMat.color.set(info?.hex || "#FF6B9D");
       ghostMat.opacity = 0.68;
+      if (ghostMesh) ghostMesh.scale.set(1.06, 1.06, 1.06);
     }
   };
 
@@ -478,19 +483,28 @@ export function mountThreeBeadViewer(container, options = {}) {
       downBtn = e.button;
     };
 
+    let rightClickHandledAt = 0;
+
     const onPointerUp = (e) => {
       const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
       if (moved > 6) return; // 拖动超过 6px 视为 3D 旋转，不误放豆
       const cell = pickCellFromEvent(e);
       if (!cell) return;
-      if (downBtn === 2) {
+      if (downBtn === 2 || e.button === 2) {
+        rightClickHandledAt = Date.now();
         onCellAction(cell.r, cell.c, "erase");
       } else if (downBtn === 0) {
         onCellAction(cell.r, cell.c, currentTool === "eraser" ? "erase" : "place");
       }
     };
 
-    const onContextMenu = (e) => e.preventDefault();
+    const onContextMenu = (e) => {
+      e.preventDefault();
+      // 兼容 macOS 触控板双指轻点触发 contextmenu 的场景
+      if (Date.now() - rightClickHandledAt < 180) return;
+      const cell = pickCellFromEvent(e);
+      if (cell) onCellAction(cell.r, cell.c, "erase");
+    };
 
     domEl.addEventListener("pointermove", onPointerMove);
     domEl.addEventListener("pointerleave", onPointerLeave);

@@ -627,7 +627,7 @@ export function renderBeadStudio(main, scope) {
           <h4>🛠️ 3D 拼豆工具（${ui.studioSize}×${ui.studioSize}）</h4>
           <div class="studio-btn-row" style="margin-bottom:8px;">
             <button class="btn ${ui.studioTool !== "eraser" ? "btn-primary" : "btn-ghost"} btn-sm" id="btn-3d-tool-brush">✏️ 放豆</button>
-            <button class="btn ${ui.studioTool === "eraser" ? "btn-danger" : "btn-ghost"} btn-sm" id="btn-3d-tool-eraser">🧽 擦豆</button>
+            <button class="btn ${ui.studioTool === "eraser" ? "btn-warning" : "btn-ghost"} btn-sm" id="btn-3d-tool-eraser">🧽 擦豆</button>
             <button class="btn ${ui.studioMirror ? "btn-secondary" : "btn-ghost"} btn-sm" id="btn-3d-mirror">🪞 镜像</button>
           </div>
           <div class="studio-btn-row" style="margin-bottom:8px;">
@@ -1090,7 +1090,11 @@ export function renderBeadStudio(main, scope) {
 
     active3dEditAction = (r, c, action) => {
       const curUi = store.getUi();
-      const color = action === "erase" ? "." : curUi.freeColor;
+      const key = `${r},${c}`;
+      const existing = curUi.freeGrid?.[key];
+      // 智能手感：擦豆/右键删除；放豆模式下再点同色已放豆子可直接取下！
+      const shouldErase = action === "erase" || (action === "place" && existing === curUi.freeColor);
+      const color = shouldErase ? "." : curUi.freeColor;
       const nextGrid = applyBeadStroke(curUi.freeGrid, {
         r,
         c,
@@ -1127,14 +1131,14 @@ export function renderBeadStudio(main, scope) {
       store.setUi({ studioTool: "brush" });
       viewer3d?.setBrush(store.getUi().freeColor, "brush");
       document.getElementById("btn-3d-tool-brush")?.classList.replace("btn-ghost", "btn-primary");
-      document.getElementById("btn-3d-tool-eraser")?.classList.replace("btn-danger", "btn-ghost");
+      document.getElementById("btn-3d-tool-eraser")?.classList.replace("btn-warning", "btn-ghost");
       playSfx("pop");
     });
 
     document.getElementById("btn-3d-tool-eraser")?.addEventListener("click", () => {
       store.setUi({ studioTool: "eraser" });
       viewer3d?.setBrush(store.getUi().freeColor, "eraser");
-      document.getElementById("btn-3d-tool-eraser")?.classList.replace("btn-ghost", "btn-danger");
+      document.getElementById("btn-3d-tool-eraser")?.classList.replace("btn-ghost", "btn-warning");
       document.getElementById("btn-3d-tool-brush")?.classList.replace("btn-primary", "btn-ghost");
       playSfx("pop");
     });
@@ -1202,7 +1206,7 @@ export function renderBeadStudio(main, scope) {
         const curLbl = document.getElementById("studio-3d-cur-color");
         if (curLbl && info) curLbl.textContent = `${info.name}（${info.mard || code}）`;
         document.getElementById("btn-3d-tool-brush")?.classList.replace("btn-ghost", "btn-primary");
-        document.getElementById("btn-3d-tool-eraser")?.classList.replace("btn-danger", "btn-ghost");
+        document.getElementById("btn-3d-tool-eraser")?.classList.replace("btn-warning", "btn-ghost");
         if (speakColorOn && info?.en) speak(info.en);
         playSfx("pop");
       });
