@@ -160,6 +160,34 @@ export function spawnClickBeadSpark(x, y, count = 6) {
   startFxLoop();
 }
 
+export function spawnCardHoverBeads(rect, colorHex = null) {
+  if (!fxCtx || !rect || fxParticles.length > 85) return;
+  const count = 4;
+  for (let i = 0; i < count; i++) {
+    const color =
+      i % 2 === 0 && colorHex
+        ? colorHex
+        : MORANDI_BEAD_COLORS[Math.floor(Math.random() * MORANDI_BEAD_COLORS.length)];
+    fxParticles.push({
+      x: rect.left + rect.width * (0.2 + Math.random() * 0.6),
+      y: rect.top + 10 + Math.random() * 14,
+      vx: (Math.random() - 0.5) * 1.8,
+      vy: -1.8 - Math.random() * 1.8,
+      gravity: 0.11,
+      r: 4.4 + Math.random() * 2.2,
+      color,
+      sideColor: darkenHex(color, 0.76),
+      tilt: Math.random() * Math.PI,
+      vTilt: (Math.random() - 0.5) * 0.2,
+      rot: Math.random() * Math.PI * 2,
+      vRot: (Math.random() - 0.5) * 0.12,
+      alpha: 0.9,
+      decay: 0.024
+    });
+  }
+  startFxLoop();
+}
+
 export function initFxCanvas() {
   if (initialized) return;
   initialized = true;

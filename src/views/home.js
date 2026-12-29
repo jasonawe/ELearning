@@ -8,6 +8,7 @@ import {
   getUnitBoard
 } from "../store/selectors.js";
 import { playSfx } from "../services/audio.js";
+import { spawnCardHoverBeads } from "../services/fx-canvas.js";
 import { escapeHtml } from "../utils/dom.js";
 import { getPatternRequiredCells } from "../utils/helpers.js";
 import { buildHero3dShowcaseHtml, mountHero3dShowcase, renderMiniPatternHtml } from "./bead-3d.js";
@@ -235,7 +236,15 @@ export function renderHome(
     });
   });
 
-  const bind3dTiltCard = (card, maxRx = 9, maxRy = 11, liftY = -6) => {
+  const bind3dTiltCard = (card, maxRx = 9, maxRy = 11, liftY = -6, accentHex = null) => {
+    let lastSparkAt = 0;
+    card.addEventListener("mouseenter", () => {
+      const now = Date.now();
+      if (now - lastSparkAt > 650) {
+        lastSparkAt = now;
+        spawnCardHoverBeads(card.getBoundingClientRect(), accentHex);
+      }
+    });
     card.addEventListener("mousemove", (e) => {
       const rect = card.getBoundingClientRect();
       const px = e.clientX - rect.left;
@@ -251,12 +260,14 @@ export function renderHome(
     });
   };
 
-  main.querySelectorAll(".reward-step-card").forEach((card) => {
-    bind3dTiltCard(card, 8, 10, -5);
+  const rewardColors = ["#D995AA", "#8BB0D2", "#E2B37D"];
+  main.querySelectorAll(".reward-step-card").forEach((card, i) => {
+    bind3dTiltCard(card, 8, 10, -5, rewardColors[i % rewardColors.length]);
   });
 
   main.querySelectorAll("[data-open-unit]").forEach((card) => {
     card.addEventListener("click", () => openUnit(card.dataset.openUnit));
-    bind3dTiltCard(card, 10, 12, -7);
+    const unitAccent = card.style.getPropertyValue("--uc").trim() || null;
+    bind3dTiltCard(card, 10, 12, -7, unitAccent);
   });
 }
