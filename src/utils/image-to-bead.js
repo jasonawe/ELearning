@@ -139,6 +139,7 @@ export function removeBackgroundFloodFill(grid, size = 16) {
     return next;
   }
 
+  const originalCount = Object.keys(next).length;
   const visited = new Set();
   const queue = [];
   for (const [r, c] of borderCells) {
@@ -163,6 +164,12 @@ export function removeBackgroundFloodFill(grid, size = 16) {
         queue.push([nr, nc]);
       }
     }
+  }
+
+  // 安全保护：如果去背景导致误删几乎整张图（剩余不足 15%），则保留原图不清空
+  const remainingCount = Object.keys(next).length;
+  if (originalCount > 0 && remainingCount < Math.max(4, Math.floor(originalCount * 0.15))) {
+    return Object.assign({}, grid);
   }
   return next;
 }
@@ -258,36 +265,51 @@ export function computeBeadBom(grid) {
 }
 
 /**
- * 浏览器端读取 File 图片对象并转为指定尺寸的拼豆底稿
+ * 将已加载的 Image 对象等比完整放入正方形画布（contain 不裁切主体）并转为拼豆底稿
  */
-export function convertImageFileToBeadGrid(file, size = 16, { autoRemoveBg = true, cleanNoise = true } = {}) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(new Error("读取图片失败"));
-    reader.onload = () => {
-      const img = new Image();
-      img.onerror = () => reject(new Error("图片格式不支持"));
-      img.onload = () => {
-        const canvas = document.createElement("canvas");
-        // 以居中裁切正方形的方式采样，保证拼豆图案不变形
-        const sampleSize = Math.min(256, Math.max(size * 8, 96));
-        canvas.width = sampleSize;
-        canvas.height = sampleSize;
-        const ctx = canvas.getContext("2d");
-        const side = Math.min(img.width, img.height);
-        const sx = (img.width - side) / 2;
-        const sy = (img.height - side) / 2;
-        ctx.clearRect(0, 0, sampleSize, sampleSize);
-        ctx.drawImage(img, sx, sy, side, side, 0, 0, sampleSize, sampleSize);
-        const imageData = ctx.getImageData(0, 0, sampleSize, sampleSize);
+export function pixelateImageElement(img, size = 16, { autoRemoveBg = false, cleanNoise = true } = {}) {
+  const canvas = document.createElement("canvas");
+  const sampleSize = Math.min(320, Math.max(size * 10, 128));
+  canvas.width = sampleSize;
+  canvas.height = sampleSize;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Canvas 不可用");
 
-        let grid = pixelateImageData(imageData, size);
-        if (autoRemoveBg) grid = removeBackgroundFloodFill(grid, size);
-        if (cleanNoise) grid = mergeNoiseBeads(grid, size);
-        resolve(grid);
-      };
-      img.src = reader.result;
+  ctx.clearRect(0, 0, sampleSize, sampleSize);
+  const scale = Math.min(sampleSize / img.width, sampleSize / img.height);
+  const dw = Math.round(img.width * scale);
+  const dh = Math.round(img.height * scale);
+  const dx = Math.floor((sampleSize - dw) / 2);
+  const dy = Math.floor((sampleSize - dh) / 2);
+  ctx.drawImage(img, 0, 0, img.width, img.height, dx, dy, dw, dh);
+
+  const imageData = ctx.getImageData(0, 0, sampleSize, sampleSize);
+  let grid = pixelateImageData(imageData, size);
+  if (autoRemoveBg) grid = removeBackgroundFloodFill(grid, size);
+  if (cleanNoise) grid = mergeNoiseBeads(grid, size);
+  return grid;
+}
+
+/**
+ * 浏览器端读取 File 图片对象并转为指定尺寸的拼豆底稿（返回 grid + image 对象方便切换格数实时重算）
+ */
+export function convertImageFileToBeadGrid(file, size = 16, { autoRemoveBg = false, cleanNoise = true } = {}) {
+  return new Promise((resolve, reject) => {
+    const objectUrl = URL.createObjectURL(file);
+    const img = new Image();
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error("图片格式不支持（如 HEIC 请先转为 JPG/PNG）"));
     };
-    reader.readAsDataURL(file);
+    img.onload = () => {
+      try {
+        const grid = pixelateImageElement(img, size, { autoRemoveBg, cleanNoise });
+        resolve({ grid, img, previewUrl: objectUrl });
+      } catch (err) {
+        URL.revokeObjectURL(objectUrl);
+        reject(err);
+      }
+    };
+    img.src = objectUrl;
   });
 }

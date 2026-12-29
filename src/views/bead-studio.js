@@ -18,6 +18,7 @@ import {
   convertImageFileToBeadGrid,
   excludeAndRemapColor,
   mergeNoiseBeads,
+  pixelateImageElement,
   removeBackgroundFloodFill
 } from "../utils/image-to-bead.js";
 import { escapeHtml, showToast } from "../utils/dom.js";
@@ -25,6 +26,7 @@ import { getPatternRequiredCells } from "../utils/helpers.js";
 import { bind3dStageEvents, build3dBoardHtml, renderMiniPatternHtml } from "./bead-3d.js";
 
 const studioHistory = createHistory({});
+let lastUploadedPhoto = null; // { img, previewUrl }
 
 export function openBeadStudio({ patternId = null, mode = null, returnPage = null } = {}) {
   const ui = store.getUi();
@@ -199,13 +201,19 @@ export function renderBeadStudio(main, scope) {
       <div class="studio-card" style="background:linear-gradient(155deg,#FFF5FA,#F0F7FF); border-color:#DDD6FE;">
         <h4>📸 Photo → Beads 图片转底稿</h4>
         <div class="studio-btn-row">
-          <label class="btn btn-primary btn-sm studio-upload-label">
-            📁 上传任意图片
-            <input type="file" id="input-studio-image" accept="image/*" />
-          </label>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-studio-upload">📁 上传任意图片</button>
+          <input type="file" id="input-studio-image" accept="image/png,image/jpeg,image/webp,image/gif,image/*" style="display:none;" />
           <button class="btn btn-ghost btn-sm" id="btn-studio-rmbg" title="边界洪水填充剥离外部背景">✂️ 去背景</button>
           <button class="btn btn-ghost btn-sm" id="btn-studio-denoise" title="BFS 合并孤立杂色点">✨ 清杂色</button>
         </div>
+        ${
+          lastUploadedPhoto
+            ? `<div class="studio-photo-preview">
+                 <img src="${lastUploadedPhoto.previewUrl}" alt="原图预览" />
+                 <span>已载入原图 · 切换下方格数可实时重算</span>
+               </div>`
+            : `<p style="font-size:0.76rem; color:var(--muted); margin-top:6px;">支持 JPG/PNG/WebP，上传后自动按 20×20 生成，点「✂️ 去背景」可剥离纯色底</p>`
+        }
       </div>
 
       <div class="studio-card">
@@ -528,24 +536,38 @@ export function renderBeadStudio(main, scope) {
       playSfx("pop");
     });
 
-    // 📸 上传任意图片智能生成拼豆底稿
-    document.getElementById("input-studio-image")?.addEventListener("change", async (e) => {
+    // 📸 上传任意图片智能生成拼豆底稿（用按钮显式触发 file input，兼容所有浏览器）
+    const fileInput = document.getElementById("input-studio-image");
+    document.getElementById("btn-studio-upload")?.addEventListener("click", () => {
+      if (fileInput) {
+        fileInput.value = "";
+        fileInput.click();
+      }
+    });
+
+    fileInput?.addEventListener("change", async (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
-      const targetSize = ui.studioSize < 16 ? 16 : ui.studioSize;
+      const targetSize = ui.studioSize < 16 ? 20 : ui.studioSize;
       try {
-        const generated = await convertImageFileToBeadGrid(file, targetSize, {
-          autoRemoveBg: true,
+        const { grid: generated, img, previewUrl } = await convertImageFileToBeadGrid(file, targetSize, {
+          autoRemoveBg: false,
           cleanNoise: true
         });
+        if (lastUploadedPhoto?.previewUrl) {
+          URL.revokeObjectURL(lastUploadedPhoto.previewUrl);
+        }
+        lastUploadedPhoto = { img, previewUrl };
         studioHistory.push(generated);
         store.setUi({ studioSize: targetSize, freeGrid: generated }, "view");
         playSfx("iron");
         burstBeadParticles(28);
         const resBom = computeBeadBom(generated);
-        showToast(`📸 图片已转为 ${targetSize}×${targetSize} 拼豆底稿（${resBom.items.length} 色 · ${resBom.total} 颗豆）！`);
+        showToast(`📸 已转为 ${targetSize}×${targetSize} 拼豆底稿（${resBom.items.length} 色 · ${resBom.total} 颗豆）！`);
       } catch (err) {
-        showToast("图片转换失败，请换一张 PNG/JPG 图片试试～");
+        showToast(err?.message || "图片转换失败，请换一张 JPG/PNG 图片试试～");
+      } finally {
+        e.target.value = "";
       }
     });
 
@@ -587,8 +609,18 @@ export function renderBeadStudio(main, scope) {
       btn.addEventListener("click", () => {
         const nextSize = Number(btn.dataset.studioSize);
         if (nextSize === ui.studioSize) return;
-        studioHistory.reset({});
-        store.setUi({ studioSize: nextSize, freeGrid: {} }, "view");
+        if (lastUploadedPhoto?.img) {
+          const regenerated = pixelateImageElement(lastUploadedPhoto.img, nextSize, {
+            autoRemoveBg: false,
+            cleanNoise: true
+          });
+          studioHistory.push(regenerated);
+          store.setUi({ studioSize: nextSize, freeGrid: regenerated }, "view");
+          showToast(`📐 已将原图重新生成为 ${nextSize}×${nextSize} 拼豆底稿！`);
+        } else {
+          studioHistory.reset({});
+          store.setUi({ studioSize: nextSize, freeGrid: {} }, "view");
+        }
       });
     });
 
@@ -664,6 +696,8 @@ export function renderBeadStudio(main, scope) {
     );
 
     document.getElementById("btn-studio-clear")?.addEventListener("click", () => {
+      if (lastUploadedPhoto?.previewUrl) URL.revokeObjectURL(lastUploadedPhoto.previewUrl);
+      lastUploadedPhoto = null;
       studioHistory.push({});
       store.setUi({ freeGrid: {} }, "view");
     });

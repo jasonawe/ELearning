@@ -686,3 +686,32 @@ body.page-bead-studio .main-view {
 .bom-exclude-btn:hover {
   background: #FECACA;
 }
+
+
+.studio-board-frame .studio-grid-24 {
+  gap: 1.5px;
+  padding: 4px;
+}
+
+.studio-photo-preview {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 6px 8px;
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 12px;
+  border: 1px solid #E2E8F0;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.studio-photo-preview img {
+  width: 42px;
+  height: 42px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1.5px solid #FBCFE8;
+  flex-shrink: 0;
+}
