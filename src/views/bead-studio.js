@@ -235,15 +235,33 @@ export function renderBeadStudio(main, scope) {
         </div>
       `;
   } else if (ui.studioMode === "3d") {
+    const hasPhoto = Boolean(photoState.img) && Object.keys(photoState.grid || {}).length > 0;
     const hasFree = Object.keys(ui.freeGrid || {}).length > 0;
-    const displayGrid = hasFree ? ui.freeGrid : Object.keys(board.placed).length > 0 ? board.placed : importPatternToGrid(activePatId, 9);
-    const displaySize = hasFree ? ui.studioSize : 9;
-    const displayTitle = hasFree ? "我的自由拼豆作品" : `${pat.emoji} ${pat.name}`;
-    centerHtml = build3dBoardHtml(displayGrid, hasFree || board.ironed || Object.keys(board.placed).length === 0, displayTitle, {
-      size: displaySize,
-      charm,
-      nightGlow: ui.studioNightGlow
-    });
+    const displayGrid = hasPhoto
+      ? photoState.grid
+      : hasFree
+      ? ui.freeGrid
+      : Object.keys(board.placed).length > 0
+      ? board.placed
+      : importPatternToGrid(activePatId, 9);
+    const displayCols = hasPhoto ? photoState.cols : hasFree ? ui.studioSize : 9;
+    const displayRows = hasPhoto ? photoState.rows : hasFree ? ui.studioSize : 9;
+    const displayTitle = hasPhoto
+      ? `照片定制 3D（${displayCols}×${displayRows}）`
+      : hasFree
+      ? `我的自由拼豆（${displayCols}×${displayRows}）`
+      : `${pat.emoji} ${pat.name}`;
+    centerHtml = build3dBoardHtml(
+      displayGrid,
+      hasPhoto || hasFree || board.ironed || Object.keys(board.placed).length === 0,
+      displayTitle,
+      {
+        cols: displayCols,
+        rows: displayRows,
+        charm,
+        nightGlow: ui.studioNightGlow
+      }
+    );
   } else {
     let cellsHtml = "";
     for (let r = 0; r < size; r++) {

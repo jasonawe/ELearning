@@ -306,3 +306,26 @@
 }
 
 
+
+
+/* Three.js WebGL 3D 容器尺寸适配 */
+.three-mount-box {
+  width: 100%;
+  height: 100%;
+  min-height: 220px;
+  position: relative;
+  cursor: grab;
+}
+
+.three-mount-box:active {
+  cursor: grabbing;
+}
+
+.three-mount-main {
+  min-height: 360px;
+  flex: 1;
+}
+
+.studio-stage-center .three-mount-main {
+  min-height: 440px;
+}

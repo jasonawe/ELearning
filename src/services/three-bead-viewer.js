@@ -1,0 +1,347 @@
+// Three.js 物理级 3D 拼豆渲染引擎（PBR 清漆塑料材质 + InstancedMesh 60fps 实例化 + OrbitControls 惯性轨道）
+import * as THREE from "three";
+import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { getBeadInfo } from "../utils/image-to-bead.js";
+
+/**
+ * 构建真实中空倒角拼豆几何体：
+ * - 未熨烫：标准圆柱中空豆（外径 0.46，内孔 0.17）
+ * - 已熨烫：热熔微圆角方豆（外轮廓融合，内孔收缩至 0.08）
+ */
+function createPerlerBeadGeometry(isIroned) {
+  const shape = new THREE.Shape();
+  if (isIroned) {
+    const r = 0.485;
+    const cr = 0.21;
+    shape.moveTo(-r + cr, -r);
+    shape.lineTo(r - cr, -r);
+    shape.quadraticCurveTo(r, -r, r, -r + cr);
+    shape.lineTo(r, r - cr);
+    shape.quadraticCurveTo(r, r, r - cr, r);
+    shape.lineTo(-r + cr, r);
+    shape.quadraticCurveTo(-r, r, -r, r - cr);
+    shape.lineTo(-r, -r + cr);
+    shape.quadraticCurveTo(-r, -r, -r + cr, -r);
+  } else {
+    shape.absarc(0, 0, 0.46, 0, Math.PI * 2, false);
+  }
+
+  const hole = new THREE.Path();
+  hole.absarc(0, 0, isIroned ? 0.085 : 0.175, 0, Math.PI * 2, true);
+  shape.holes.push(hole);
+
+  const depth = isIroned ? 0.36 : 0.48;
+  const geom = new THREE.ExtrudeGeometry(shape, {
+    depth,
+    bevelEnabled: true,
+    bevelThickness: isIroned ? 0.08 : 0.055,
+    bevelSize: isIroned ? 0.05 : 0.04,
+    bevelSegments: 3,
+    curveSegments: isIroned ? 12 : 20
+  });
+  geom.center();
+  return geom;
+}
+
+/**
+ * 构建 3D 金属钥匙扣挂环（挂在最高一排豆子顶部中央）
+ */
+function createMetallicClaspGroup(charmObj, topY, zOffset) {
+  const group = new THREE.Group();
+  const colorHex = (typeof charmObj === "object" && charmObj?.color) ? charmObj.color : "#F4B400";
+  const mat = new THREE.MeshStandardMaterial({
+    color: new THREE.Color(colorHex),
+    metalness: 0.84,
+    roughness: 0.18
+  });
+
+  // 连接小环
+  const jumpRing = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.075, 14, 28), mat);
+  jumpRing.position.set(0, topY + 0.55, zOffset);
+  jumpRing.rotation.y = Math.PI / 2;
+  group.add(jumpRing);
+
+  // 主挂扣大环
+  const mainRing = new THREE.Mesh(new THREE.TorusGeometry(0.68, 0.12, 18, 40), mat);
+  mainRing.position.set(0, topY + 1.32, zOffset);
+  group.add(mainRing);
+
+  return { group, material: mat };
+}
+
+/**
+ * 挂载 Three.js 3D 拼豆展台到指定容器
+ * @returns {{ setAutoSpin, resetView, zoomBy, dispose } | null}
+ */
+export function mountThreeBeadViewer(container, options = {}) {
+  if (!container || typeof window === "undefined") return null;
+
+  const {
+    placedMap = {},
+    cols = options.size || 9,
+    rows = options.size || 9,
+    isIroned = false,
+    charm = null,
+    nightGlow = false,
+    autoSpin = true
+  } = options;
+
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: true,
+      powerPreference: "high-performance"
+    });
+  } catch (err) {
+    console.warn("WebGL 不可用，回退至 CSS 3D：", err);
+    return null;
+  }
+
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = nightGlow ? 1.2 : 1.08;
+  renderer.domElement.className = "three-bead-canvas";
+  renderer.domElement.style.width = "100%";
+  renderer.domElement.style.height = "100%";
+  renderer.domElement.style.display = "block";
+  container.innerHTML = "";
+  container.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+
+  const maxDim = Math.max(cols, rows, 9);
+  const targetY = isIroned ? 0.55 : 0;
+  const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 300);
+  const defaultDist = maxDim * 1.88 + 4.4;
+  const defaultPos = new THREE.Vector3(defaultDist * 0.3, targetY + defaultDist * 0.24, defaultDist);
+  camera.position.copy(defaultPos);
+
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.target.set(0, targetY, 0);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.065;
+  controls.enablePan = false;
+  controls.minDistance = maxDim * 0.65;
+  controls.maxDistance = maxDim * 3.8;
+  controls.autoRotate = Boolean(autoSpin);
+  controls.autoRotateSpeed = 2.1;
+
+  // 三点摄影棚布光 + 柔光环境球
+  const hemiLight = new THREE.HemisphereLight(
+    nightGlow ? 0xd8b4fe : 0xffffff,
+    nightGlow ? 0x1e1b4b : 0xffd6e7,
+    nightGlow ? 0.72 : 1.1
+  );
+  scene.add(hemiLight);
+
+  const keyLight = new THREE.DirectionalLight(0xfffaf0, nightGlow ? 1.0 : 1.65);
+  keyLight.position.set(maxDim * 0.9, maxDim * 1.3, maxDim * 1.4);
+  scene.add(keyLight);
+
+  const fillLight = new THREE.DirectionalLight(0xc7d2fe, nightGlow ? 0.85 : 0.72);
+  fillLight.position.set(-maxDim * 1.2, maxDim * 0.4, maxDim * 0.8);
+  scene.add(fillLight);
+
+  const rimLight = new THREE.DirectionalLight(nightGlow ? 0x38f9d7 : 0xff85b3, nightGlow ? 1.1 : 0.58);
+  rimLight.position.set(0, -maxDim * 0.8, -maxDim * 1.3);
+  scene.add(rimLight);
+
+  const rootGroup = new THREE.Group();
+  scene.add(rootGroup);
+
+  const disposables = [];
+  const halfCols = (cols - 1) / 2;
+  const halfRows = (rows - 1) / 2;
+
+  // 收集所有有效拼豆坐标
+  const beads = [];
+  let minRow = rows;
+  let maxRow = -1;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const code = placedMap[`${r},${c}`];
+      const info = code ? getBeadInfo(code) : null;
+      if (info) {
+        beads.push({ r, c, hex: info.hex });
+        if (r < minRow) minRow = r;
+        if (r > maxRow) maxRow = r;
+      }
+    }
+  }
+
+  // 1. 实例化渲染全部 3D 中空倒角拼豆（1 次 GPU Draw Call 丝滑 60fps！）
+  if (beads.length > 0) {
+    const beadGeom = createPerlerBeadGeometry(isIroned);
+    const beadMat = new THREE.MeshPhysicalMaterial({
+      color: 0xffffff,
+      roughness: isIroned ? 0.16 : 0.24,
+      metalness: 0.02,
+      clearcoat: isIroned ? 0.95 : 0.82,
+      clearcoatRoughness: 0.14,
+      emissive: new THREE.Color(nightGlow ? 0x241d4a : 0x000000),
+      emissiveIntensity: nightGlow ? 0.45 : 0
+    });
+    disposables.push(beadGeom, beadMat);
+
+    const instMesh = new THREE.InstancedMesh(beadGeom, beadMat, beads.length);
+    const dummy = new THREE.Object3D();
+    const tmpColor = new THREE.Color();
+
+    beads.forEach((b, i) => {
+      dummy.position.set(b.c - halfCols, halfRows - b.r, 0.25);
+      dummy.updateMatrix();
+      instMesh.setMatrixAt(i, dummy.matrix);
+      tmpColor.set(b.hex);
+      if (nightGlow) {
+        tmpColor.offsetHSL(0, 0.12, 0.08);
+      }
+      instMesh.setColorAt(i, tmpColor);
+    });
+    instMesh.instanceMatrix.needsUpdate = true;
+    if (instMesh.instanceColor) instMesh.instanceColor.needsUpdate = true;
+    rootGroup.add(instMesh);
+  }
+
+  // 2. 未熨烫时：半透明磨砂钉板 + 实例化小塑料钉
+  if (!isIroned) {
+    const boardGeom = new THREE.BoxGeometry(cols + 0.9, rows + 0.9, 0.28);
+    const boardMat = new THREE.MeshPhysicalMaterial({
+      color: nightGlow ? 0x2d2654 : 0xf7efe0,
+      roughness: 0.42,
+      metalness: 0.02,
+      transparent: true,
+      opacity: 0.86,
+      clearcoat: 0.35
+    });
+    disposables.push(boardGeom, boardMat);
+    const boardMesh = new THREE.Mesh(boardGeom, boardMat);
+    boardMesh.position.set(0, 0, -0.2);
+    rootGroup.add(boardMesh);
+
+    const pinCount = cols * rows;
+    if (pinCount <= 2500) {
+      const pinGeom = new THREE.CylinderGeometry(0.11, 0.13, 0.26, 10);
+      pinGeom.rotateX(Math.PI / 2);
+      const pinMat = new THREE.MeshStandardMaterial({
+        color: nightGlow ? 0x63599c : 0xd6c7ae,
+        roughness: 0.55
+      });
+      disposables.push(pinGeom, pinMat);
+      const pinInst = new THREE.InstancedMesh(pinGeom, pinMat, pinCount);
+      const dummy = new THREE.Object3D();
+      let idx = 0;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          dummy.position.set(c - halfCols, halfRows - r, 0.02);
+          dummy.updateMatrix();
+          pinInst.setMatrixAt(idx++, dummy.matrix);
+        }
+      }
+      pinInst.instanceMatrix.needsUpdate = true;
+      rootGroup.add(pinInst);
+    }
+  } else if (beads.length > 0) {
+    // 3. 已熨烫时：在最顶排豆子上方挂载 3D 金属挂扣环
+    const topY = halfRows - minRow;
+    const { group: claspGroup, material: claspMat } = createMetallicClaspGroup(charm, topY, 0.24);
+    disposables.push(claspMat);
+    claspGroup.traverse((obj) => {
+      if (obj.geometry) disposables.push(obj.geometry);
+    });
+    rootGroup.add(claspGroup);
+  }
+
+  // 4. 夜光模式：柔和漂浮 3D 星尘粒子
+  let starPoints = null;
+  if (nightGlow) {
+    const starCount = 70;
+    const positions = new Float32Array(starCount * 3);
+    const spread = maxDim * 1.45;
+    for (let i = 0; i < starCount; i++) {
+      positions[i * 3] = (Math.random() - 0.5) * spread * 2;
+      positions[i * 3 + 1] = (Math.random() - 0.5) * spread * 1.6;
+      positions[i * 3 + 2] = (Math.random() - 0.5) * spread * 1.6;
+    }
+    const starGeom = new THREE.BufferGeometry();
+    starGeom.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    const starMat = new THREE.PointsMaterial({
+      color: 0xffe8a3,
+      size: Math.max(0.18, maxDim * 0.022),
+      transparent: true,
+      opacity: 0.85
+    });
+    disposables.push(starGeom, starMat);
+    starPoints = new THREE.Points(starGeom, starMat);
+    scene.add(starPoints);
+  }
+
+  // 自适应容器尺寸
+  const updateSize = () => {
+    const w = Math.max(160, container.clientWidth || 320);
+    const h = Math.max(160, container.clientHeight || 280);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false);
+  };
+  updateSize();
+
+  let resizeObserver = null;
+  if (typeof ResizeObserver !== "undefined") {
+    resizeObserver = new ResizeObserver(updateSize);
+    resizeObserver.observe(container);
+  }
+
+  let rafId = 0;
+  let disposed = false;
+  const clock = new THREE.Clock();
+
+  const animate = () => {
+    if (disposed) return;
+    rafId = requestAnimationFrame(animate);
+    const t = clock.getElapsedTime();
+    // 熨烫挂件轻微呼吸漂浮感
+    if (isIroned) {
+      rootGroup.position.y = Math.sin(t * 1.8) * 0.16;
+    }
+    if (starPoints) {
+      starPoints.rotation.y = t * 0.08;
+    }
+    controls.update();
+    renderer.render(scene, camera);
+  };
+  animate();
+
+  return {
+    setAutoSpin(enabled) {
+      controls.autoRotate = Boolean(enabled);
+    },
+    resetView() {
+      camera.position.copy(defaultPos);
+      controls.target.set(0, targetY, 0);
+      controls.autoRotate = false;
+      controls.update();
+    },
+    zoomBy(factor) {
+      const dir = camera.position.clone().sub(controls.target);
+      const nextLen = Math.max(controls.minDistance, Math.min(controls.maxDistance, dir.length() * factor));
+      dir.setLength(nextLen);
+      camera.position.copy(controls.target).add(dir);
+      controls.update();
+    },
+    dispose() {
+      if (disposed) return;
+      disposed = true;
+      if (rafId) cancelAnimationFrame(rafId);
+      if (resizeObserver) resizeObserver.disconnect();
+      controls.dispose();
+      disposables.forEach((d) => {
+        try { d.dispose?.(); } catch (e) {}
+      });
+      renderer.dispose();
+      if (renderer.domElement.parentNode === container) {
+        container.removeChild(renderer.domElement);
+      }
+    }
+  };
+}
