@@ -10,7 +10,8 @@ let lastBoard3dConfig = null;
 const activeViewers = new WeakMap();
 
 export function renderMiniPatternHtml(patternId, placedMap, isIroned, customGrid, size = 9) {
-  let html = `<div class="mini-pattern ${isIroned ? "ironed" : ""}" style="grid-template-columns: repeat(${size}, 1fr); grid-template-rows: repeat(${size}, 1fr);">`;
+  const gapStyle = size >= 24 ? "gap:0;" : size >= 16 ? "gap:0.5px;" : "";
+  let html = `<div class="mini-pattern ${isIroned ? "ironed" : ""}" style="grid-template-columns: repeat(${size}, 1fr); grid-template-rows: repeat(${size}, 1fr); ${gapStyle}">`;
   const pattern = patternId ? BEAD_PATTERNS[patternId] : null;
   for (let r = 0; r < size; r++) {
     for (let c = 0; c < size; c++) {

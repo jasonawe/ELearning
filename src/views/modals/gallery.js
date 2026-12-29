@@ -129,11 +129,11 @@ export function openGalleryModal() {
              <div class="keychain-card" data-preview-idx="${idx}">
                <div class="keychain-ring"></div>
                ${renderMiniPatternHtml(item.patternId, item.placed, true, item.customGrid, item.size)}
-               <div style="font-weight:800; font-size:0.95rem;">${escapeHtml(item.title)}</div>
-               <div style="font-size:0.78rem; color:var(--muted); margin-bottom:6px;">${escapeHtml(item.sub)}</div>
-               <div style="display:flex; gap:6px; justify-content:center; width:100%;">
-                 <button class="btn btn-primary btn-sm" data-preview-idx="${idx}" style="font-size:0.74rem; padding:4px 10px;">🧊 3D 放大</button>
-                 <button class="btn btn-ghost btn-sm" data-fullscreen-idx="${idx}" style="font-size:0.74rem; padding:4px 10px;">⛶ 全屏</button>
+               <div class="keychain-title">${escapeHtml(item.title)}</div>
+               <div class="keychain-sub">${escapeHtml(item.sub)}</div>
+               <div class="keychain-actions">
+                 <button class="btn btn-primary btn-sm" data-preview-idx="${idx}">🧊 3D 放大</button>
+                 <button class="btn btn-ghost btn-sm" data-fullscreen-idx="${idx}">⛶ 全屏</button>
                </div>
              </div>
            `
