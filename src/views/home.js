@@ -32,11 +32,11 @@ export function renderHome(
   const tiers =
     book.units.length >= 6
       ? [
-          { idx: 0, badge: "第 1 阶梯", color: "#FF6B9D", title: "启程篇 · 日常与生活", sub: "Unit 1 – Unit 3（爱好 · 健康 · 方向）", units: book.units.slice(0, 3) },
-          { idx: 1, badge: "第 2 阶梯", color: "#4D96FF", title: "探索篇 · 旅行与自然", sub: "Unit 4 – Unit 6（中国旅行 · 生物 · 环保）", units: book.units.slice(3, 6) },
-          { idx: 2, badge: "第 3 阶梯", color: "#9B6BFF", title: "大师篇 · 文化、情绪与拼豆彩蛋", sub: "Unit 7 – Unit 8 + 拼豆英语小词典", units: book.units.slice(6) }
+          { idx: 0, badge: "第 1 阶梯", color: "#C98A9E", title: "启程篇 · 日常与生活", sub: "Unit 1 – Unit 3（爱好 · 健康 · 方向）", units: book.units.slice(0, 3) },
+          { idx: 1, badge: "第 2 阶梯", color: "#7C9EC2", title: "探索篇 · 旅行与自然", sub: "Unit 4 – Unit 6（中国旅行 · 生物 · 环保）", units: book.units.slice(3, 6) },
+          { idx: 2, badge: "第 3 阶梯", color: "#9A8EC0", title: "大师篇 · 文化、情绪与拼豆彩蛋", sub: "Unit 7 – Unit 8 + 拼豆英语小词典", units: book.units.slice(6) }
         ]
-      : [{ idx: 0, badge: "精选阶梯", color: "#FF6B9D", title: "老版教材对照单元", sub: "快速复习核心单元", units: book.units }];
+      : [{ idx: 0, badge: "精选阶梯", color: "#C98A9E", title: "老版教材对照单元", sub: "快速复习核心单元", units: book.units }];
 
   const renderCleanCard = (u, idx) => {
     const doneWords = u.words.filter((w) => state.mastered[`${u.id}:${w.word}`]).length;

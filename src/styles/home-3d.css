@@ -35,67 +35,67 @@
 }
 
 .btn-primary {
-  background: linear-gradient(180deg, #FF7EA8 0%, var(--primary) 100%);
+  background: linear-gradient(180deg, #D995AA 0%, #C77C94 100%);
   box-shadow:
-    0 5px 0 #D93D73,
-    0 10px 20px rgba(255, 107, 157, 0.34),
-    inset 0 2px 1px rgba(255, 255, 255, 0.55);
+    0 5px 0 #A45D74,
+    0 10px 20px rgba(164, 93, 116, 0.22),
+    inset 0 2px 1px rgba(255, 255, 255, 0.48);
 }
 
 .btn-primary:hover:not(:disabled) {
   box-shadow:
-    0 7px 0 #D93D73,
-    0 14px 26px rgba(255, 107, 157, 0.42),
-    inset 0 2px 1px rgba(255, 255, 255, 0.65);
+    0 7px 0 #A45D74,
+    0 14px 24px rgba(164, 93, 116, 0.28),
+    inset 0 2px 1px rgba(255, 255, 255, 0.58);
 }
 
 .btn-primary:active:not(:disabled) {
   box-shadow:
-    0 2px 0 #D93D73,
-    0 4px 10px rgba(255, 107, 157, 0.28),
-    inset 0 2px 2px rgba(0, 0, 0, 0.1);
+    0 2px 0 #A45D74,
+    0 4px 10px rgba(164, 93, 116, 0.2),
+    inset 0 2px 2px rgba(0, 0, 0, 0.08);
 }
 
 .btn-secondary {
-  background: linear-gradient(180deg, #6EB0FF 0%, var(--secondary) 100%);
+  background: linear-gradient(180deg, #8BB0D2 0%, #7198BC 100%);
   box-shadow:
-    0 5px 0 #2B6FD6,
-    0 10px 20px rgba(77, 150, 255, 0.3),
-    inset 0 2px 1px rgba(255, 255, 255, 0.55);
+    0 5px 0 #53789B,
+    0 10px 20px rgba(83, 120, 155, 0.22),
+    inset 0 2px 1px rgba(255, 255, 255, 0.48);
 }
 
 .btn-secondary:active:not(:disabled) {
   box-shadow:
-    0 2px 0 #2B6FD6,
-    0 4px 10px rgba(77, 150, 255, 0.24);
+    0 2px 0 #53789B,
+    0 4px 10px rgba(83, 120, 155, 0.18);
 }
 
 .btn-success {
-  background: linear-gradient(180deg, #52D69A 0%, var(--success) 100%);
+  background: linear-gradient(180deg, #82C2A8 0%, #68AA8F 100%);
   box-shadow:
-    0 5px 0 #1E9E63,
-    0 10px 20px rgba(45, 198, 127, 0.3),
-    inset 0 2px 1px rgba(255, 255, 255, 0.55);
+    0 5px 0 #4C8A71,
+    0 10px 20px rgba(76, 138, 113, 0.22),
+    inset 0 2px 1px rgba(255, 255, 255, 0.48);
 }
 
 .btn-success:active:not(:disabled) {
   box-shadow:
-    0 2px 0 #1E9E63,
-    0 4px 10px rgba(45, 198, 127, 0.24);
+    0 2px 0 #4C8A71,
+    0 4px 10px rgba(76, 138, 113, 0.18);
 }
 
 .btn-warning {
-  background: linear-gradient(180deg, #FFBE4F 0%, var(--warning) 100%);
+  background: linear-gradient(180deg, #E2B37D 0%, #D09A5E 100%);
   box-shadow:
-    0 5px 0 #D47A08,
-    0 10px 20px rgba(245, 158, 11, 0.32),
-    inset 0 2px 1px rgba(255, 255, 255, 0.55);
+    0 5px 0 #AD7A42,
+    0 10px 20px rgba(173, 122, 66, 0.22),
+    inset 0 2px 1px rgba(255, 255, 255, 0.48);
 }
 
 .btn-warning:active:not(:disabled) {
   box-shadow:
-    0 2px 0 #D47A08,
-    0 4px 10px rgba(245, 158, 11, 0.24);
+    0 2px 0 #AD7A42,
+    0 4px 10px rgba(173, 122, 66, 0.18);
 }
 
 .btn-ghost {
@@ -139,22 +139,24 @@
   transform: translateY(2px);
 }
 
-/* 3D 立体徽章与胶囊按钮（每日目标 / 闪复习 / 3D 展台悬浮按钮） */
+/* 3D 立体徽章与胶囊按钮（低饱和燕麦奶 / 雾霾紫） */
 .streak-chip {
-  background: linear-gradient(180deg, #FFF9EB 0%, #FFEAC2 100%);
+  background: linear-gradient(180deg, #FDFBF7 0%, #F4ECE0 100%);
+  color: #7D5E3C;
   border: 1.5px solid rgba(255, 255, 255, 0.92);
   box-shadow:
-    0 4px 0 #EBC378,
-    0 8px 16px rgba(245, 158, 11, 0.16),
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.9);
+    0 4px 0 #DFD3C1,
+    0 8px 14px rgba(130, 110, 85, 0.1),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.95);
 }
 
 .review-chip-btn {
-  background: linear-gradient(180deg, #FFFFFF 0%, #F1ECFF 100%);
+  background: linear-gradient(180deg, #FFFFFF 0%, #F2F0F7 100%);
+  color: #5C5573;
   border: 1.5px solid rgba(255, 255, 255, 0.95);
   box-shadow:
-    0 4px 0 #CFC1F5,
-    0 8px 16px rgba(139, 92, 246, 0.16),
+    0 4px 0 #D6D0E2,
+    0 8px 14px rgba(100, 92, 125, 0.1),
     inset 0 1.5px 0 rgba(255, 255, 255, 0.95);
   transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease;
 }
@@ -162,16 +164,16 @@
 .review-chip-btn:hover {
   transform: translateY(-2px);
   box-shadow:
-    0 6px 0 #C4B3F2,
-    0 12px 20px rgba(139, 92, 246, 0.22),
+    0 6px 0 #CBC4DA,
+    0 12px 18px rgba(100, 92, 125, 0.14),
     inset 0 1.5px 0 rgba(255, 255, 255, 1);
 }
 
 .review-chip-btn:active {
   transform: translateY(2.5px);
   box-shadow:
-    0 1.5px 0 #CFC1F5,
-    0 3px 8px rgba(139, 92, 246, 0.12);
+    0 1.5px 0 #D6D0E2,
+    0 3px 8px rgba(100, 92, 125, 0.08);
 }
 
 .glass-mini-btn {
@@ -201,61 +203,66 @@
 
 /* ---------- 2. 首页 Hero 3D 亚克力主展板 & 立体组件 ---------- */
 .hero-v2 {
-  background: linear-gradient(165deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 247, 252, 0.76) 100%);
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.9) 0%, rgba(250, 248, 250, 0.82) 100%);
   border: 2px solid rgba(255, 255, 255, 0.96);
   box-shadow:
-    0 9px 0 rgba(235, 214, 232, 0.72),
-    0 26px 54px rgba(85, 55, 95, 0.12),
+    0 8px 0 rgba(224, 218, 226, 0.72),
+    0 22px 46px rgba(70, 62, 78, 0.08),
     inset 0 2px 0 rgba(255, 255, 255, 1);
 }
 
 .bunny-avatar {
-  background: linear-gradient(145deg, #FFF0F6 0%, #FFE0EC 55%, #FFF2CC 100%);
+  background: linear-gradient(145deg, #FBF6F7 0%, #F3E6EB 60%, #F7F1E8 100%);
   border: 2px solid #fff;
   box-shadow:
-    0 5px 0 #F2BDD2,
-    0 12px 22px rgba(255, 107, 157, 0.25),
+    0 5px 0 #DFCFD5,
+    0 10px 18px rgba(120, 98, 110, 0.14),
     inset 0 3px 4px rgba(255, 255, 255, 0.95);
 }
 
 .companion-bubble {
-  background: linear-gradient(180deg, #FFFFFF 0%, #FFF9FC 100%);
+  background: linear-gradient(180deg, #FFFFFF 0%, #FAF8FA 100%);
   border: 1.5px solid rgba(255, 255, 255, 0.95);
   box-shadow:
-    0 4px 0 rgba(244, 188, 214, 0.55),
-    0 10px 20px rgba(244, 114, 182, 0.1),
+    0 4px 0 rgba(220, 212, 222, 0.65),
+    0 8px 16px rgba(90, 80, 98, 0.06),
     inset 0 2px 0 #fff;
 }
 
 .level-bar-card {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(250, 245, 255, 0.82) 100%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(248, 246, 250, 0.84) 100%);
   border: 1.5px solid rgba(255, 255, 255, 0.96);
   box-shadow:
-    0 5px 0 rgba(226, 212, 240, 0.7),
-    0 12px 24px rgba(80, 50, 110, 0.07),
+    0 5px 0 rgba(222, 216, 228, 0.72),
+    0 10px 20px rgba(75, 68, 88, 0.06),
     inset 0 2px 0 #fff;
 }
 
 .level-bar-card .progress-bar,
 .candy-bar {
   height: 11px;
-  background: #EFE8F6;
-  box-shadow: inset 0 2px 4px rgba(60, 40, 90, 0.14);
+  background: #ECE9F0;
+  box-shadow: inset 0 2px 4px rgba(65, 58, 78, 0.11);
+}
+
+.level-bar-card .progress-fill {
+  background: linear-gradient(90deg, #CE8DA2, #9D92BF) !important;
 }
 
 .progress-fill {
   position: relative;
   box-shadow:
-    0 2px 6px rgba(255, 107, 157, 0.35),
-    inset 0 2px 1px rgba(255, 255, 255, 0.55);
+    0 2px 5px rgba(130, 110, 130, 0.22),
+    inset 0 2px 1px rgba(255, 255, 255, 0.45);
 }
 
 .hero-3d-stage {
+  background: radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.98) 0%, rgba(244, 239, 242, 0.78) 100%);
   border: 2px solid rgba(255, 255, 255, 0.98);
   box-shadow:
-    0 7px 0 rgba(235, 206, 226, 0.65),
-    inset 0 8px 24px rgba(236, 72, 153, 0.1),
-    0 18px 34px rgba(236, 72, 153, 0.12);
+    0 7px 0 rgba(222, 216, 224, 0.72),
+    inset 0 6px 20px rgba(120, 105, 125, 0.07),
+    0 16px 30px rgba(80, 72, 92, 0.08);
 }
 
 /* ---------- 3. 3D 立体交互奖励卡（带真实鼠标 3D 倾斜与浮雕图标） ---------- */
@@ -349,13 +356,15 @@
 }
 
 .unit-card.holo-card {
+  --uc-soft: color-mix(in srgb, var(--uc, #CE849B) 62%, #9A92A6);
+  --uc-pale: color-mix(in srgb, var(--uc, #CE849B) 10%, #FAF8FB);
   overflow: visible;
   transform-style: preserve-3d;
-  background: linear-gradient(170deg, rgba(255, 255, 255, 0.94) 0%, rgba(253, 249, 255, 0.88) 100%);
+  background: linear-gradient(170deg, rgba(255, 255, 255, 0.96) 0%, rgba(250, 249, 251, 0.92) 100%);
   border: 1.5px solid rgba(255, 255, 255, 0.98);
   box-shadow:
-    0 8px 0 color-mix(in srgb, var(--uc, #FF6B9D) 24%, #E4DCED),
-    0 16px 32px rgba(60, 40, 80, 0.1),
+    0 7px 0 color-mix(in srgb, var(--uc-soft) 22%, #E5E1E9),
+    0 14px 28px rgba(70, 62, 82, 0.08),
     inset 0 2px 0 rgba(255, 255, 255, 1);
   transition:
     transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
@@ -369,18 +378,28 @@
 }
 
 .unit-card.holo-card:hover {
-  border-color: var(--uc, #FF6B9D);
+  border-color: color-mix(in srgb, var(--uc-soft) 72%, #fff);
   box-shadow:
-    0 12px 0 color-mix(in srgb, var(--uc, #FF6B9D) 34%, #DDD2E8),
-    0 26px 46px rgba(60, 40, 80, 0.16),
-    0 0 0 3px color-mix(in srgb, var(--uc, #FF6B9D) 18%, transparent);
+    0 11px 0 color-mix(in srgb, var(--uc-soft) 30%, #DCD7E2),
+    0 24px 40px rgba(70, 62, 82, 0.13),
+    0 0 0 2.5px color-mix(in srgb, var(--uc-soft) 16%, transparent);
 }
 
 .unit-card.holo-card:active {
   transform: translateY(3px) scale(0.99) !important;
   box-shadow:
-    0 3px 0 color-mix(in srgb, var(--uc, #FF6B9D) 28%, #E4DCED),
-    0 8px 16px rgba(60, 40, 80, 0.1);
+    0 3px 0 color-mix(in srgb, var(--uc-soft) 24%, #E5E1E9),
+    0 8px 16px rgba(70, 62, 82, 0.08);
+}
+
+.unit-card.holo-card .holo-cover {
+  background:
+    radial-gradient(circle at 85% 20%, color-mix(in srgb, var(--uc-soft) 14%, transparent), transparent 62%),
+    linear-gradient(135deg, var(--uc-pale) 0%, rgba(255, 255, 255, 0.94) 100%);
+}
+
+.unit-card.holo-card .progress-fill {
+  background: linear-gradient(90deg, var(--uc-soft), color-mix(in srgb, var(--uc-soft) 68%, #DFC8D4)) !important;
 }
 
 /* 独立裁剪扫光层，不破坏卡片自身的 preserve-3d 景深 */
@@ -422,18 +441,19 @@
 
 .holo-unit-pill {
   transform: translateZ(22px);
+  background: var(--uc-soft, #CE849B);
   box-shadow:
-    0 3.5px 0 color-mix(in srgb, var(--uc, #FF6B9D) 72%, #2B193D),
-    0 6px 12px color-mix(in srgb, var(--uc, #FF6B9D) 35%, transparent),
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.48);
+    0 3.5px 0 color-mix(in srgb, var(--uc-soft, #CE849B) 72%, #3D3546),
+    0 6px 12px color-mix(in srgb, var(--uc-soft, #CE849B) 24%, transparent),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.42);
 }
 
 .holo-emoji-orb {
   transform: translateZ(30px);
-  background: linear-gradient(145deg, #FFFFFF 0%, var(--ucl, #FFF0F6) 100%);
+  background: linear-gradient(145deg, #FFFFFF 0%, var(--uc-pale, #FAF6F8) 100%);
   box-shadow:
-    0 5px 0 color-mix(in srgb, var(--uc, #FF6B9D) 26%, #E5DCED),
-    0 12px 22px color-mix(in srgb, var(--uc, #FF6B9D) 22%, transparent),
+    0 5px 0 color-mix(in srgb, var(--uc-soft, #CE849B) 20%, #E4E0EA),
+    0 10px 18px rgba(70, 62, 82, 0.1),
     inset 0 3px 4px rgba(255, 255, 255, 0.95);
 }
 
@@ -451,25 +471,29 @@
 
 .holo-bead-frame .mini-pattern {
   box-shadow:
-    0 5px 0 rgba(215, 204, 224, 0.85),
-    0 12px 22px rgba(60, 40, 80, 0.14),
+    0 5px 0 rgba(218, 212, 224, 0.85),
+    0 10px 18px rgba(70, 62, 82, 0.1),
     inset 0 2px 0 #fff;
 }
 
 .holo-go-btn {
   transform: translateZ(18px);
+  color: color-mix(in srgb, var(--uc-soft, #CE849B) 85%, #2D2636);
+  background: var(--uc-pale, #F6F2F5);
   box-shadow:
-    0 3px 0 color-mix(in srgb, var(--uc, #FF6B9D) 28%, #E0D5EC),
-    0 4px 10px color-mix(in srgb, var(--uc, #FF6B9D) 18%, transparent),
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.85);
+    0 3px 0 color-mix(in srgb, var(--uc-soft, #CE849B) 22%, #E0DCE6),
+    0 4px 8px rgba(70, 62, 82, 0.08),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.88);
 }
 
 .unit-card.holo-card:hover .holo-go-btn {
+  background: var(--uc-soft, #CE849B);
+  color: #fff;
   transform: translateZ(26px) translateX(3px);
   box-shadow:
-    0 3.5px 0 color-mix(in srgb, var(--uc, #FF6B9D) 72%, #2B193D),
-    0 8px 16px color-mix(in srgb, var(--uc, #FF6B9D) 36%, transparent),
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.45);
+    0 3.5px 0 color-mix(in srgb, var(--uc-soft, #CE849B) 72%, #3D3546),
+    0 8px 14px color-mix(in srgb, var(--uc-soft, #CE849B) 26%, transparent),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.42);
 }
 
 /* 左侧收纳侧栏按钮也同步加上轻盈 3D 浮雕感 */

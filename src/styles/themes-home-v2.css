@@ -2,69 +2,69 @@
    少女柔雾主题系统 + 阶梯式首页 + 3D 悬浮交互升级 + 奖品屋
    ======================================================== */
 
-/* 主题皮肤：🌸 樱花奶油粉（默认）/ 💜 香芋星月紫 / 🍵 薄荷奶绿 */
+/* 主题皮肤：🌸 樱花奶油粉（低饱和莫兰迪默认）/ 💜 香芋星月紫 / 🍵 薄荷奶绿 */
 body.theme-sakura {
-  background-color: #FFF8FA;
+  background-color: #FAF8F7;
   background-image:
-    radial-gradient(at 12% 10%, rgba(255, 179, 206, 0.52) 0px, transparent 52%),
-    radial-gradient(at 88% 12%, rgba(253, 213, 177, 0.45) 0px, transparent 52%),
-    radial-gradient(at 82% 88%, rgba(221, 198, 255, 0.45) 0px, transparent 52%),
-    radial-gradient(at 14% 86%, rgba(255, 228, 238, 0.55) 0px, transparent 52%);
+    radial-gradient(at 12% 10%, rgba(235, 198, 210, 0.34) 0px, transparent 54%),
+    radial-gradient(at 88% 12%, rgba(242, 222, 204, 0.28) 0px, transparent 54%),
+    radial-gradient(at 82% 88%, rgba(218, 208, 235, 0.28) 0px, transparent 54%),
+    radial-gradient(at 14% 86%, rgba(240, 222, 228, 0.32) 0px, transparent 54%);
 }
 
 body.theme-taro {
-  background-color: #F8F6FF;
+  background-color: #F7F6FA;
   background-image:
-    radial-gradient(at 12% 10%, rgba(196, 181, 253, 0.52) 0px, transparent 52%),
-    radial-gradient(at 88% 14%, rgba(165, 216, 255, 0.48) 0px, transparent 52%),
-    radial-gradient(at 82% 86%, rgba(244, 180, 222, 0.44) 0px, transparent 52%),
-    radial-gradient(at 15% 86%, rgba(224, 231, 255, 0.55) 0px, transparent 52%);
+    radial-gradient(at 12% 10%, rgba(206, 198, 232, 0.32) 0px, transparent 54%),
+    radial-gradient(at 88% 14%, rgba(196, 218, 236, 0.30) 0px, transparent 54%),
+    radial-gradient(at 82% 86%, rgba(228, 202, 220, 0.28) 0px, transparent 54%),
+    radial-gradient(at 15% 86%, rgba(220, 224, 240, 0.32) 0px, transparent 54%);
 }
 
 body.theme-matcha {
-  background-color: #F4FBF8;
+  background-color: #F6F9F7;
   background-image:
-    radial-gradient(at 12% 10%, rgba(167, 243, 208, 0.52) 0px, transparent 52%),
-    radial-gradient(at 88% 14%, rgba(254, 240, 138, 0.44) 0px, transparent 52%),
-    radial-gradient(at 82% 86%, rgba(186, 230, 253, 0.46) 0px, transparent 52%),
-    radial-gradient(at 15% 86%, rgba(209, 250, 229, 0.55) 0px, transparent 52%);
+    radial-gradient(at 12% 10%, rgba(192, 226, 210, 0.32) 0px, transparent 54%),
+    radial-gradient(at 88% 14%, rgba(236, 230, 196, 0.28) 0px, transparent 54%),
+    radial-gradient(at 82% 86%, rgba(202, 224, 234, 0.28) 0px, transparent 54%),
+    radial-gradient(at 15% 86%, rgba(212, 232, 222, 0.32) 0px, transparent 54%);
 }
 
-/* 新增多巴胺活力主题：☁️ 天空蓝 / 🍋 柠檬黄 / 🍊 橘子汽水 / 🌈 多巴胺彩虹 */
+/* 柔和马卡龙扩展主题：☁️ 天空蓝 / 🍋 奶油黄 / 🍊 杏仁橘 / 🌈 柔雾彩 */
 body.theme-sky {
-  background-color: #EFF8FF;
+  background-color: #F5F8FB;
   background-image:
-    radial-gradient(at 10% 10%, rgba(77, 184, 255, 0.58) 0px, transparent 54%),
-    radial-gradient(at 88% 12%, rgba(125, 226, 252, 0.54) 0px, transparent 52%),
-    radial-gradient(at 84% 88%, rgba(255, 234, 130, 0.42) 0px, transparent 52%),
-    radial-gradient(at 14% 86%, rgba(147, 197, 253, 0.55) 0px, transparent 54%);
+    radial-gradient(at 10% 10%, rgba(176, 212, 240, 0.34) 0px, transparent 54%),
+    radial-gradient(at 88% 12%, rgba(192, 226, 238, 0.30) 0px, transparent 54%),
+    radial-gradient(at 84% 88%, rgba(240, 230, 196, 0.26) 0px, transparent 54%),
+    radial-gradient(at 14% 86%, rgba(194, 216, 240, 0.32) 0px, transparent 54%);
 }
 
 body.theme-lemon {
-  background-color: #FFFDF0;
+  background-color: #FAF9F3;
   background-image:
-    radial-gradient(at 12% 10%, rgba(255, 224, 66, 0.62) 0px, transparent 54%),
-    radial-gradient(at 88% 14%, rgba(255, 190, 118, 0.48) 0px, transparent 52%),
-    radial-gradient(at 82% 86%, rgba(163, 247, 191, 0.46) 0px, transparent 52%),
-    radial-gradient(at 16% 88%, rgba(254, 240, 138, 0.65) 0px, transparent 54%);
+    radial-gradient(at 12% 10%, rgba(242, 228, 174, 0.34) 0px, transparent 54%),
+    radial-gradient(at 88% 14%, rgba(240, 214, 186, 0.28) 0px, transparent 54%),
+    radial-gradient(at 82% 86%, rgba(198, 230, 212, 0.26) 0px, transparent 54%),
+    radial-gradient(at 16% 88%, rgba(242, 232, 192, 0.32) 0px, transparent 54%);
 }
 
 body.theme-orange {
-  background-color: #FFF7F0;
+  background-color: #FAF7F4;
   background-image:
-    radial-gradient(at 10% 12%, rgba(255, 159, 67, 0.58) 0px, transparent 54%),
-    radial-gradient(at 88% 12%, rgba(255, 118, 168, 0.48) 0px, transparent 52%),
-    radial-gradient(at 84% 86%, rgba(255, 217, 61, 0.52) 0px, transparent 54%),
-    radial-gradient(at 14% 86%, rgba(255, 196, 138, 0.55) 0px, transparent 52%);
+    radial-gradient(at 10% 12%, rgba(238, 204, 176, 0.34) 0px, transparent 54%),
+    radial-gradient(at 88% 12%, rgba(234, 196, 208, 0.28) 0px, transparent 54%),
+    radial-gradient(at 84% 86%, rgba(242, 224, 184, 0.30) 0px, transparent 54%),
+    radial-gradient(at 14% 86%, rgba(240, 214, 192, 0.30) 0px, transparent 54%);
 }
 
 body.theme-dopamine {
-  background-color: #F7FAFF;
+  background-color: #F7F8FA;
   background-image:
-    radial-gradient(at 10% 10%, rgba(77, 184, 255, 0.58) 0px, transparent 50%),
-    radial-gradient(at 90% 12%, rgba(255, 221, 64, 0.58) 0px, transparent 50%),
-    radial-gradient(at 86% 88%, rgba(255, 107, 157, 0.52) 0px, transparent 52%),
-    radial-gradient(at 12% 88%, rgba(56, 239, 175, 0.50) 0px, transparent 52%);
+    radial-gradient(at 10% 10%, rgba(182, 212, 238, 0.32) 0px, transparent 52%),
+    radial-gradient(at 90% 12%, rgba(240, 226, 178, 0.30) 0px, transparent 52%),
+    radial-gradient(at 86% 88%, rgba(234, 196, 212, 0.28) 0px, transparent 52%),
+    radial-gradient(at 12% 88%, rgba(186, 228, 212, 0.28) 0px, transparent 52%);
 }
 
 .pill-prize {
