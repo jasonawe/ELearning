@@ -2,6 +2,7 @@ import { BEAD_PATTERNS } from "../data/patterns.js";
 import { store } from "../store/index.js";
 import { getCurrentUnit, getUnitBoard } from "../store/selectors.js";
 import { speak } from "../services/audio.js";
+import { spawnCardHoverBeads } from "../services/fx-canvas.js";
 import { escapeHtml } from "../utils/dom.js";
 import { getPatternRequiredCells } from "../utils/helpers.js";
 import { printUnitSheet } from "./print-sheet.js";
@@ -145,37 +146,32 @@ export function renderUnit(main, scope) {
   const currentStage = getStageDef(ui.stage);
   currentStage.render(panel, unit, { scope, switchStage });
 
-  // 为单词豆豆卡（.flip-scene）与重点卡片绑定细腻的 3D 跟随倾斜与高光追踪
-  let activeTiltCard = null;
+  // 去掉眩晕倾斜，改为稳健的拼豆元素悬停飘豆特效（节流不打扰阅读）
+  let lastCardSparkAt = 0;
+  let lastHoveredCard = null;
   main.addEventListener(
-    "mousemove",
+    "mouseover",
     (e) => {
-      const card = e.target.closest(".flip-scene, .word-stage-card, .focus-card");
-      if (activeTiltCard && activeTiltCard !== card) {
-        activeTiltCard.style.transform = "";
+      const card = e.target.closest(".flip-scene, .quick-word-tile, .ps-card");
+      if (!card || card === lastHoveredCard) return;
+      lastHoveredCard = card;
+      const now = Date.now();
+      if (now - lastCardSparkAt > 750) {
+        lastCardSparkAt = now;
+        const accent = card.classList.contains("ps-phrase-card")
+          ? "#82C2A8"
+          : card.classList.contains("ps-sentence-card") || card.classList.contains("is-key")
+          ? "#D995AA"
+          : "#8BB0D2";
+        spawnCardHoverBeads(card.getBoundingClientRect(), accent);
       }
-      activeTiltCard = card;
-      if (!card) return;
-      const rect = card.getBoundingClientRect();
-      const px = e.clientX - rect.left;
-      const py = e.clientY - rect.top;
-      card.style.setProperty("--mx", `${px}px`);
-      card.style.setProperty("--my", `${py}px`);
-      const x = px / rect.width - 0.5;
-      const y = py / rect.height - 0.5;
-      const maxRx = card.classList.contains("focus-card") ? 5 : 6;
-      const maxRy = card.classList.contains("focus-card") ? 6 : 8;
-      card.style.transform = `perspective(1000px) translateY(-4px) rotateX(${(-y * maxRx).toFixed(1)}deg) rotateY(${(x * maxRy).toFixed(1)}deg)`;
     },
     { signal: scope.signal }
   );
   main.addEventListener(
     "mouseleave",
     () => {
-      if (activeTiltCard) {
-        activeTiltCard.style.transform = "";
-        activeTiltCard = null;
-      }
+      lastHoveredCard = null;
     },
     { signal: scope.signal }
   );
