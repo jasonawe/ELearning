@@ -826,3 +826,30 @@ body.page-bead-studio .main-view {
 .studio-board-frame .studio-grid-40 .cell-mard-code {
   font-size: 0.42rem;
 }
+
+
+/* ✋ 画布拖拽平移模式 & 📂 拖拽图片上传高亮 */
+.studio-stage-center.pan-mode {
+  cursor: grab;
+  user-select: none;
+}
+
+.studio-stage-center.pan-mode.is-panning {
+  cursor: grabbing;
+}
+
+.studio-stage-center.pan-mode .peg-cell,
+.studio-stage-center.pan-mode .photo-pro-canvas {
+  pointer-events: none;
+}
+
+.studio-stage-center.drag-file-over {
+  outline: 3px dashed #FF5C77;
+  outline-offset: -6px;
+  background: rgba(255, 240, 246, 0.92);
+}
+
+.studio-zoom-dock button.active-pan {
+  background: #FF5C77;
+  color: #FFFFFF;
+}

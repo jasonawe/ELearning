@@ -564,11 +564,12 @@ export function renderBeadStudio(main, scope) {
           <div class="studio-pat-list">${patternListHtml}</div>
         </aside>
 
-        <section class="studio-stage-center" id="studio-stage-center">
+        <section class="studio-stage-center ${ui.studioPanMode ? "pan-mode" : ""}" id="studio-stage-center">
           ${centerHtml}
           ${
             ui.studioMode !== "3d"
-              ? `<div class="studio-zoom-dock" title="缩放拼豆盘显示尺寸（也可按住 Ctrl/⌘ + 滚轮缩放）">
+              ? `<div class="studio-zoom-dock" title="缩放/拖拽画布（也可按住空格+左键拖动，或拖入本地图片）">
+                   <button type="button" id="btn-zoom-pan" class="${ui.studioPanMode ? "active-pan" : ""}" title="切换抓手拖拽平移画布">✋ 拖拽</button>
                    <button type="button" id="btn-zoom-out">➖</button>
                    <span id="studio-zoom-val">${ui.studioBoardScale || 100}%</span>
                    <button type="button" id="btn-zoom-in">➕</button>
@@ -613,11 +614,16 @@ export function renderBeadStudio(main, scope) {
     });
   });
 
-  // 实时调节拼豆盘显示大小（50%–220% 丝滑缩放，支持滑块、右下角按钮和 Ctrl/⌘+滚轮）
+  // 实时调节拼豆盘显示大小（50%–220% 丝滑缩放，支持滑块、右下角按钮、Ctrl/⌘+滚轮、✋ 抓手拖拽平移 & 📂 拖入本地图片）
+  const stageCenterEl = document.getElementById("studio-stage-center");
   const scaleInput = document.getElementById("studio-board-scale");
   if (scaleInput) {
     scaleInput.addEventListener("input", (e) => applyStudioBoardZoom(Number(e.target.value)));
   }
+  document.getElementById("btn-zoom-pan")?.addEventListener("click", () => {
+    store.setUi({ studioPanMode: !ui.studioPanMode }, "view");
+    playSfx("pop");
+  });
   document.getElementById("btn-zoom-out")?.addEventListener("click", () => {
     applyStudioBoardZoom((store.getUi().studioBoardScale || 100) - 20);
   });
@@ -627,18 +633,125 @@ export function renderBeadStudio(main, scope) {
   document.getElementById("btn-zoom-fit")?.addEventListener("click", () => {
     applyStudioBoardZoom(100);
   });
-  document.getElementById("studio-stage-center")?.addEventListener(
-    "wheel",
-    (e) => {
-      if (ui.studioMode === "3d") return;
-      if (e.ctrlKey || e.metaKey) {
-        e.preventDefault();
-        const delta = e.deltaY < 0 ? 15 : -15;
-        applyStudioBoardZoom((store.getUi().studioBoardScale || 100) + delta);
+
+  if (stageCenterEl && ui.studioMode !== "3d") {
+    stageCenterEl.addEventListener(
+      "wheel",
+      (e) => {
+        if (e.ctrlKey || e.metaKey) {
+          e.preventDefault();
+          const delta = e.deltaY < 0 ? 15 : -15;
+          applyStudioBoardZoom((store.getUi().studioBoardScale || 100) + delta);
+        }
+      },
+      { passive: false }
+    );
+
+    // ✋ 抓手拖拽平移画布（支持开启「✋ 拖拽」模式、按住空格+左键、或鼠标中键拖动）
+    let spaceHeld = false;
+    let isPanning = false;
+    let panStartX = 0, panStartY = 0, panScrollL = 0, panScrollT = 0;
+
+    window.addEventListener(
+      "keydown",
+      (e) => {
+        if (e.code === "Space" && !e.target.matches("input,textarea")) {
+          e.preventDefault();
+          spaceHeld = true;
+          stageCenterEl.classList.add("pan-mode");
+        }
+      },
+      { signal: scope.signal }
+    );
+    window.addEventListener(
+      "keyup",
+      (e) => {
+        if (e.code === "Space") {
+          spaceHeld = false;
+          if (!store.getUi().studioPanMode) stageCenterEl.classList.remove("pan-mode");
+        }
+      },
+      { signal: scope.signal }
+    );
+
+    stageCenterEl.addEventListener("mousedown", (e) => {
+      if (e.target.closest(".studio-zoom-dock, button")) return;
+      const shouldPan = store.getUi().studioPanMode || spaceHeld || e.button === 1;
+      if (!shouldPan) return;
+      e.preventDefault();
+      isPanning = true;
+      panStartX = e.clientX;
+      panStartY = e.clientY;
+      panScrollL = stageCenterEl.scrollLeft;
+      panScrollT = stageCenterEl.scrollTop;
+      stageCenterEl.classList.add("is-panning");
+    });
+
+    window.addEventListener(
+      "mousemove",
+      (e) => {
+        if (!isPanning) return;
+        stageCenterEl.scrollLeft = panScrollL - (e.clientX - panStartX);
+        stageCenterEl.scrollTop = panScrollT - (e.clientY - panStartY);
+      },
+      { signal: scope.signal }
+    );
+
+    window.addEventListener(
+      "mouseup",
+      () => {
+        if (isPanning) {
+          isPanning = false;
+          stageCenterEl.classList.remove("is-panning");
+        }
+      },
+      { signal: scope.signal }
+    );
+
+    // 📂 支持直接从桌面/访达拖拽图片丢进画布生成拼豆底稿
+    stageCenterEl.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      stageCenterEl.classList.add("drag-file-over");
+    });
+    stageCenterEl.addEventListener("dragleave", () => {
+      stageCenterEl.classList.remove("drag-file-over");
+    });
+    stageCenterEl.addEventListener("drop", async (e) => {
+      e.preventDefault();
+      stageCenterEl.classList.remove("drag-file-over");
+      const file = e.dataTransfer?.files?.[0];
+      if (!file || !file.type.startsWith("image/")) return;
+      try {
+        if (ui.studioMode === "photo") {
+          const { img, previewUrl } = await loadImageFile(file);
+          if (photoState.previewUrl) URL.revokeObjectURL(photoState.previewUrl);
+          photoState.img = img;
+          photoState.previewUrl = previewUrl;
+          photoState.excludedCodes = [];
+          recomputePhotoGrid();
+          playSfx("iron");
+          burstBeadParticles(28);
+          showToast(`📸 拖入成功！已生成 ${photoState.cols}×${photoState.rows} 高清拼豆底稿`);
+          store.notify("view");
+        } else {
+          const targetSize = ui.studioSize < 16 ? 20 : ui.studioSize;
+          const { grid: generated, img, previewUrl } = await convertImageFileToBeadGrid(file, targetSize, {
+            autoRemoveBg: false,
+            cleanNoise: true
+          });
+          if (lastUploadedPhoto?.previewUrl) URL.revokeObjectURL(lastUploadedPhoto.previewUrl);
+          lastUploadedPhoto = { img, previewUrl };
+          studioHistory.push(generated);
+          store.setUi({ studioMode: "free", studioSize: targetSize, freeGrid: generated }, "view");
+          playSfx("iron");
+          burstBeadParticles(28);
+          showToast(`📸 拖入成功！已生成 ${targetSize}×${targetSize} 拼豆底稿`);
+        }
+      } catch (err) {
+        showToast(err?.message || "拖入图片转换失败，请使用 JPG/PNG/WebP 格式");
       }
-    },
-    { passive: false }
-  );
+    });
+  }
 
   // 图鉴切换
   main.querySelectorAll("[data-studio-pat]").forEach((btn) => {
