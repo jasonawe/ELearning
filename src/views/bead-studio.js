@@ -8,10 +8,18 @@ import { burstBeadParticles } from "../services/fx-canvas.js";
 import {
   applyBeadStroke,
   createHistory,
+  exportBeadBlueprintPng,
   exportBeadCardPng,
   floodFillGrid,
   importPatternToGrid
 } from "../utils/bead-canvas.js";
+import {
+  computeBeadBom,
+  convertImageFileToBeadGrid,
+  excludeAndRemapColor,
+  mergeNoiseBeads,
+  removeBackgroundFloodFill
+} from "../utils/image-to-bead.js";
 import { escapeHtml, showToast } from "../utils/dom.js";
 import { getPatternRequiredCells } from "../utils/helpers.js";
 import { bind3dStageEvents, build3dBoardHtml, renderMiniPatternHtml } from "./bead-3d.js";
@@ -102,7 +110,8 @@ export function renderBeadStudio(main, scope) {
         } else {
           const code = ui.freeGrid[key];
           if (code && BEAD_PALETTE[code]) {
-            cellsHtml += `<div class="peg-cell placed" data-studio-free="${key}" style="background:${BEAD_PALETTE[code].hex}"></div>`;
+            const info = BEAD_PALETTE[code];
+            cellsHtml += `<div class="peg-cell placed ${ui.studioShowMard ? "show-mard" : ""}" data-studio-free="${key}" style="background:${info.hex}" title="${info.mard || code} ${info.name}">${ui.studioShowMard ? `<span class="cell-mard-code">${info.mard || code}</span>` : ""}</div>`;
           } else {
             cellsHtml += `<div class="peg-cell" data-studio-free="${key}"></div>`;
           }
@@ -121,7 +130,7 @@ export function renderBeadStudio(main, scope) {
     `;
   }
 
-  // 20 色调色盘
+  // 36 色调色盘（含真实 MARD 色号提示）
   const paletteButtons = Object.entries(BEAD_PALETTE)
     .filter(([code]) => code !== ".")
     .map(
@@ -129,22 +138,69 @@ export function renderBeadStudio(main, scope) {
       <button class="swatch-btn ${ui.freeColor === code && ui.studioTool !== "eraser" ? "active" : ""}"
               style="background:${info.hex}"
               data-studio-swatch="${code}"
-              title="${info.name}"></button>
+              title="${info.mard || code} · ${info.name}"></button>
     `
     )
     .join("");
+
+  // 实时统计当前画板用豆清单 (MARD BOM)
+  const activeBomGrid =
+    ui.studioMode === "free"
+      ? ui.freeGrid
+      : Object.keys(board.placed).length > 0
+      ? board.placed
+      : importPatternToGrid(activePatId, 9);
+  const bom = computeBeadBom(activeBomGrid);
+  const bomListHtml =
+    bom.items.length > 0
+      ? `<div class="bom-list">
+          ${bom.items
+            .map(
+              (item) => `
+            <div class="bom-row">
+              <div class="bom-left">
+                <span class="bom-dot" style="background:${item.hex}"></span>
+                <span class="bom-mard-tag">${escapeHtml(item.mard)}</span>
+                <span>${escapeHtml(item.name)}</span>
+              </div>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <b>×${item.count}</b>
+                ${ui.studioMode === "free" ? `<button class="bom-exclude-btn" data-exclude-color="${item.code}" title="家里缺这个色？一键替换为最接近色号">缺色替</button>` : ""}
+              </div>
+            </div>
+          `
+            )
+            .join("")}
+        </div>`
+      : `<p style="font-size:0.8rem; color:var(--muted); margin-top:6px;">画上豆子或上传图片后，这里会自动统计 MARD 色号和用量～</p>`;
 
   // 右侧工具面板
   let rightPanelHtml = "";
   if (ui.studioMode === "free") {
     rightPanelHtml = `
+      <div class="studio-card" style="background:linear-gradient(155deg,#FFF5FA,#F0F7FF); border-color:#DDD6FE;">
+        <h4>📸 图片转拼豆底稿（智能像素化）</h4>
+        <div class="studio-btn-row">
+          <label class="btn btn-primary btn-sm studio-upload-label">
+            📁 上传任意图片
+            <input type="file" id="input-studio-image" accept="image/*" />
+          </label>
+          <button class="btn btn-ghost btn-sm" id="btn-studio-rmbg" title="边界洪水填充剥离外部背景">✂️ 去背景</button>
+          <button class="btn btn-ghost btn-sm" id="btn-studio-denoise" title="BFS 合并孤立杂色点">✨ 清理杂色</button>
+        </div>
+      </div>
+
       <div class="studio-card">
-        <h4>📐 拼豆盘格数 & 显示大小</h4>
+        <h4>📐 拼豆盘格数 & 显示设置</h4>
         <div class="studio-btn-row">
           <button class="btn ${ui.studioSize === 9 ? "btn-primary" : "btn-ghost"} btn-sm" data-studio-size="9">9×9</button>
           <button class="btn ${ui.studioSize === 12 ? "btn-primary" : "btn-ghost"} btn-sm" data-studio-size="12">12×12</button>
           <button class="btn ${ui.studioSize === 16 ? "btn-primary" : "btn-ghost"} btn-sm" data-studio-size="16">16×16</button>
           <button class="btn ${ui.studioSize === 20 ? "btn-primary" : "btn-ghost"} btn-sm" data-studio-size="20">20×20</button>
+          <button class="btn ${ui.studioSize === 24 ? "btn-primary" : "btn-ghost"} btn-sm" data-studio-size="24">24×24</button>
+        </div>
+        <div class="studio-btn-row" style="margin-top:8px;">
+          <button class="btn ${ui.studioShowMard ? "btn-secondary" : "btn-ghost"} btn-sm" id="btn-studio-mard">🏷️ 显示MARD色号${ui.studioShowMard ? "：开" : "：关"}</button>
         </div>
         <label class="studio-scale-row">
           <span>🔍 拼豆盘大小：<b id="studio-scale-val">${ui.studioBoardScale || 100}%</b></span>
@@ -167,19 +223,25 @@ export function renderBeadStudio(main, scope) {
       </div>
 
       <div class="studio-card">
-        <h4>🎨 36 色豪华拼豆盒（经典 / 马卡龙 / 多巴胺 / 珠光夜光）</h4>
+        <h4>🎨 36 色 MARD 拼豆盒（悬停看色号）</h4>
         <div class="studio-palette-grid">${paletteButtons}</div>
       </div>
 
       <div class="studio-card">
-        <h4>✨ 图纸导入 & 保存</h4>
+        <h4>🧾 用豆清单（${bom.items.length} 色 · 共 ${bom.total} 颗）</h4>
+        ${bomListHtml}
+      </div>
+
+      <div class="studio-card">
+        <h4>✨ 保存 & 实体图纸导出</h4>
         <div class="studio-btn-row">
-          <button class="btn btn-ghost btn-sm" id="btn-studio-import">📥 导入当前图纸改色</button>
-          <button class="btn btn-ghost btn-sm" id="btn-studio-clear">🧹 清空画板</button>
+          <button class="btn btn-ghost btn-sm" id="btn-studio-import">📥 导入当前图纸</button>
+          <button class="btn btn-ghost btn-sm" id="btn-studio-clear">🧹 清空</button>
         </div>
         <div class="studio-btn-row" style="margin-top:8px;">
-          <button class="btn btn-primary btn-sm" id="btn-studio-save">🔥 熨烫收藏到作品墙</button>
-          <button class="btn btn-warning btn-sm" id="btn-studio-export">📸 导出 PNG 卡</button>
+          <button class="btn btn-primary btn-sm" id="btn-studio-save">🔥 熨烫收藏</button>
+          <button class="btn btn-secondary btn-sm" id="btn-studio-blueprint">📐 导出带色号图纸</button>
+          <button class="btn btn-warning btn-sm" id="btn-studio-export">📸 纪念卡</button>
         </div>
       </div>
     `;
@@ -316,6 +378,21 @@ export function renderBeadStudio(main, scope) {
     });
   }
 
+  // 导出带 MARD 色号坐标与采购清单的实体拼豆图纸 PNG
+  document.getElementById("btn-studio-blueprint")?.addEventListener("click", () => {
+    const gridToExport = ui.studioMode === "free" ? ui.freeGrid : activeBomGrid;
+    const exportSize = ui.studioMode === "free" ? ui.studioSize : 9;
+    const exportBom = computeBeadBom(gridToExport);
+    if (exportBom.total === 0) {
+      showToast("画板还是空的，先画几颗豆子或上传一张图片吧～");
+      return;
+    }
+    const title = ui.studioMode === "free" ? "自定义拼豆图纸" : pat.name;
+    exportBeadBlueprintPng({ grid: gridToExport, size: exportSize, title, bom: exportBom });
+    playSfx("correct");
+    showToast("📐 已导出带 MARD 色号坐标与采购清单的高清实体图纸！");
+  });
+
   // 导出 PNG 纪念卡
   document.getElementById("btn-studio-export")?.addEventListener("click", () => {
     const hasFree = Object.keys(ui.freeGrid || {}).length > 0;
@@ -389,6 +466,61 @@ export function renderBeadStudio(main, scope) {
   }
 
   if (ui.studioMode === "free") {
+    // 📸 上传任意图片智能生成拼豆底稿
+    document.getElementById("input-studio-image")?.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const targetSize = ui.studioSize < 16 ? 16 : ui.studioSize;
+      try {
+        const generated = await convertImageFileToBeadGrid(file, targetSize, {
+          autoRemoveBg: true,
+          cleanNoise: true
+        });
+        studioHistory.push(generated);
+        store.setUi({ studioSize: targetSize, freeGrid: generated }, "view");
+        playSfx("iron");
+        burstBeadParticles(28);
+        const resBom = computeBeadBom(generated);
+        showToast(`📸 图片已转为 ${targetSize}×${targetSize} 拼豆底稿（${resBom.items.length} 色 · ${resBom.total} 颗豆）！`);
+      } catch (err) {
+        showToast("图片转换失败，请换一张 PNG/JPG 图片试试～");
+      }
+    });
+
+    document.getElementById("btn-studio-rmbg")?.addEventListener("click", () => {
+      const cleaned = removeBackgroundFloodFill(ui.freeGrid, ui.studioSize);
+      studioHistory.push(cleaned);
+      store.setUi({ freeGrid: cleaned }, "view");
+      playSfx("pop");
+      showToast("✂️ 已自动剥离外部背景！");
+    });
+
+    document.getElementById("btn-studio-denoise")?.addEventListener("click", () => {
+      const denoised = mergeNoiseBeads(ui.freeGrid, ui.studioSize);
+      studioHistory.push(denoised);
+      store.setUi({ freeGrid: denoised }, "view");
+      playSfx("pop");
+      showToast("✨ 已合并清理孤立杂色点！");
+    });
+
+    document.getElementById("btn-studio-mard")?.addEventListener("click", () => {
+      store.setUi({ studioShowMard: !ui.studioShowMard }, "view");
+      playSfx("pop");
+    });
+
+    main.querySelectorAll("[data-exclude-color]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const code = btn.dataset.excludeColor;
+        const { grid: remapped, replacement } = excludeAndRemapColor(ui.freeGrid, code);
+        studioHistory.push(remapped);
+        store.setUi({ freeGrid: remapped }, "view");
+        playSfx("pop");
+        const oldInfo = BEAD_PALETTE[code];
+        const newInfo = BEAD_PALETTE[replacement];
+        showToast(`🔄 已将 ${oldInfo?.mard || code} 替换为最接近的 ${newInfo?.mard || replacement}（${newInfo?.name || ""}）`);
+      });
+    });
+
     main.querySelectorAll("[data-studio-size]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const nextSize = Number(btn.dataset.studioSize);

@@ -195,3 +195,133 @@ export function exportBeadCardPng({ grid, size = 9, title = "我的拼豆作品"
   a.click();
   return dataUrl;
 }
+
+
+function isDarkHex(hex) {
+  const clean = String(hex || "#000000").replace("#", "");
+  const num = parseInt(clean, 16);
+  const r = (num >> 16) & 255;
+  const g = (num >> 8) & 255;
+  const b = num & 255;
+  return r * 0.299 + g * 0.587 + b * 0.114 < 145;
+}
+
+/**
+ * 导出「带 MARD 色号坐标与实体用豆清单」的高清打印图纸 PNG
+ */
+export function exportBeadBlueprintPng({ grid, size = 16, title = "拼豆实体图纸", bom }) {
+  const items = bom?.items || [];
+  const total = bom?.total || 0;
+  const bomRows = Math.max(1, Math.ceil(items.length / 4));
+  const cellPx = size >= 20 ? 32 : size >= 16 ? 38 : 48;
+  const padLeft = 56;
+  const padTop = 96;
+  const boardPx = size * cellPx;
+  const w = Math.max(760, boardPx + padLeft * 2);
+  const bomTop = padTop + boardPx + 48;
+  const h = bomTop + 66 + bomRows * 40 + 40;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+
+  // 白底打印友好背景
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fillRect(0, 0, w, h);
+
+  // 顶部标题
+  ctx.fillStyle = "#1E1B4B";
+  ctx.font = "bold 28px system-ui, -apple-system, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(`📐 ${title}（${size}×${size} · 共 ${total} 颗豆 · MARD 色号）`, w / 2, 48);
+
+  const startX = Math.floor((w - boardPx) / 2);
+  const startY = padTop;
+
+  // 坐标编号（上/左）
+  ctx.font = "bold 13px system-ui, sans-serif";
+  ctx.fillStyle = "#64748B";
+  for (let i = 0; i < size; i++) {
+    ctx.textAlign = "center";
+    ctx.fillText(String(i + 1), startX + i * cellPx + cellPx / 2, startY - 12);
+    ctx.textAlign = "right";
+    ctx.fillText(String(i + 1), startX - 10, startY + i * cellPx + cellPx / 2 + 4);
+  }
+
+  // 绘制格子 + 色号
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
+      const x = startX + c * cellPx;
+      const y = startY + r * cellPx;
+      const code = grid[`${r},${c}`];
+      const info = code ? BEAD_PALETTE[code] : null;
+
+      ctx.fillStyle = info ? info.hex : "#F8FAFC";
+      ctx.fillRect(x, y, cellPx, cellPx);
+
+      ctx.strokeStyle = "#CBD5E1";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x, y, cellPx, cellPx);
+
+      if (info) {
+        ctx.fillStyle = isDarkHex(info.hex) ? "#FFFFFF" : "#1E293B";
+        ctx.font = `bold ${size >= 20 ? 10 : 12}px system-ui, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(info.mard || code, x + cellPx / 2, y + cellPx / 2);
+      }
+    }
+  }
+
+  // 每 5 格加粗辅助线（方便实体拼豆数格！）
+  ctx.strokeStyle = "#334155";
+  ctx.lineWidth = 2;
+  for (let i = 0; i <= size; i += 5) {
+    ctx.beginPath();
+    ctx.moveTo(startX + i * cellPx, startY);
+    ctx.lineTo(startX + i * cellPx, startY + boardPx);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(startX, startY + i * cellPx);
+    ctx.lineTo(startX + boardPx, startY + i * cellPx);
+    ctx.stroke();
+  }
+  ctx.strokeRect(startX, startY, boardPx, boardPx);
+
+  // 底部用豆采购清单
+  ctx.textBaseline = "alphabetic";
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#1E1B4B";
+  ctx.font = "bold 20px system-ui, sans-serif";
+  ctx.fillText(`🧾 实体拼豆用豆清单（共 ${items.length} 种色号 · 总计 ${total} 颗）`, 42, bomTop);
+
+  const colW = (w - 84) / 4;
+  items.forEach((item, idx) => {
+    const col = idx % 4;
+    const row = Math.floor(idx / 4);
+    const ix = 42 + col * colW;
+    const iy = bomTop + 34 + row * 38;
+
+    ctx.beginPath();
+    ctx.arc(ix + 11, iy - 5, 10, 0, Math.PI * 2);
+    ctx.fillStyle = item.hex;
+    ctx.fill();
+    ctx.strokeStyle = "#94A3B8";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.fillStyle = "#1E293B";
+    ctx.font = "bold 14px system-ui, sans-serif";
+    ctx.fillText(`${item.mard} ${item.name} × ${item.count}`, ix + 28, iy);
+  });
+
+  const dataUrl = canvas.toDataURL("image/png");
+  const a = document.createElement("a");
+  a.href = dataUrl;
+  a.download = `${title.replace(/\s+/g, "_")}_MARD图纸.png`;
+  a.click();
+  return dataUrl;
+}
