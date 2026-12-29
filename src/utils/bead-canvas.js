@@ -151,7 +151,7 @@ export function exportBeadCardPng({ grid, size = 9, title = "我的拼豆作品"
   for (let r = 0; r < size; r++) {
     for (let c = 0; c < size; c++) {
       const code = grid[`${r},${c}`];
-      const info = code ? BEAD_PALETTE[code] : null;
+      const info = code ? getBeadInfo(code) : null;
       const cx = startX + c * cell + cell / 2;
       const cy = startY + r * cell + cell / 2;
       if (info) {
@@ -188,7 +188,7 @@ export function exportBeadCardPng({ grid, size = 9, title = "我的拼豆作品"
   const usedColors = Array.from(
     new Set(
       Object.values(grid || {})
-        .map((c) => BEAD_PALETTE[c]?.en)
+        .map((c) => getBeadInfo(c)?.en)
         .filter(Boolean)
     )
   ).slice(0, 3);

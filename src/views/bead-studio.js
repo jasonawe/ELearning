@@ -17,6 +17,7 @@ import {
   computeBeadBom,
   convertImageFileToBeadGrid,
   excludeAndRemapColor,
+  FULL_PHOTO_PALETTE,
   getBeadInfo,
   loadImageFile,
   mergeNoiseBeads,
@@ -261,8 +262,8 @@ export function renderBeadStudio(main, scope) {
           }
         } else {
           const code = ui.freeGrid[key];
-          if (code && BEAD_PALETTE[code]) {
-            const info = BEAD_PALETTE[code];
+          const info = code ? getBeadInfo(code) : null;
+          if (info) {
             cellsHtml += `<div class="peg-cell placed ${ui.studioShowMard ? "show-mard" : ""}" data-studio-free="${key}" style="background:${info.hex}" title="${info.mard || code} ${info.name}">${ui.studioShowMard ? `<span class="cell-mard-code">${info.mard || code}</span>` : ""}</div>`;
           } else {
             cellsHtml += `<div class="peg-cell" data-studio-free="${key}"></div>`;
@@ -282,18 +283,41 @@ export function renderBeadStudio(main, scope) {
     `;
   }
 
-  // 36 色调色盘（含真实 MARD 色号提示）
-  const paletteButtons = Object.entries(BEAD_PALETTE)
-    .filter(([code]) => code !== ".")
+  // 72 色豪华 MARD 拼豆盒（支持按色系一键筛选）
+  const colorGroup = ui.studioColorGroup || "all";
+  const COLOR_GROUPS = [
+    { id: "all", label: "全部72" },
+    { id: "pink", label: "红粉" },
+    { id: "yellow", label: "橙黄" },
+    { id: "green", label: "绿青" },
+    { id: "blue", label: "蓝紫" },
+    { id: "neutral", label: "肤棕灰" }
+  ];
+  const matchColorGroup = (code, info) => {
+    if (colorGroup === "all") return true;
+    const m = String(info.mard || "");
+    if (colorGroup === "pink") return m.startsWith("F") || code === "5";
+    if (colorGroup === "yellow") return m.startsWith("A");
+    if (colorGroup === "green") return m.startsWith("B") || code === "G" || code === "T" || code === "2" || code === "U";
+    if (colorGroup === "blue") return m.startsWith("C") || m.startsWith("D") || m.startsWith("E");
+    if (colorGroup === "neutral") return m.startsWith("G") || m.startsWith("H");
+    return true;
+  };
+
+  const paletteEntries = Object.entries(FULL_PHOTO_PALETTE).filter(([code, info]) => code !== "." && info && matchColorGroup(code, info));
+  const paletteButtons = paletteEntries
     .map(
       ([code, info]) => `
       <button class="swatch-btn ${ui.freeColor === code && ui.studioTool !== "eraser" ? "active" : ""}"
               style="background:${info.hex}"
               data-studio-swatch="${code}"
-              title="${info.mard || code} · ${info.name}"></button>
+              title="${info.mard || code} · ${info.en || ""}（${info.name}）"></button>
     `
     )
     .join("");
+  const colorGroupTabsHtml = COLOR_GROUPS.map(
+    (g) => `<button type="button" class="color-tab-pill ${colorGroup === g.id ? "active" : ""}" data-color-group="${g.id}">${g.label}</button>`
+  ).join("");
 
   // 实时统计当前画板用豆清单 (MARD BOM)
   const activeBomGrid =
@@ -327,7 +351,7 @@ export function renderBeadStudio(main, scope) {
       : `<p style="font-size:0.8rem; color:var(--muted); margin-top:6px;">画上豆子或上传图片后，这里会自动统计 MARD 色号和用量～</p>`;
 
   // 当前选中的颜色英文名 + 英语拼豆挑战任务
-  const activeColorInfo = BEAD_PALETTE[ui.freeColor] || BEAD_PALETTE.R;
+  const activeColorInfo = getBeadInfo(ui.freeColor) || BEAD_PALETTE.R;
   const speakColorOn = ui.studioSpeakColor !== false; // 默认开启英语报色！
   const missionIdx = (ui.studioMissionIdx || 0) % BEAD_MISSIONS.length;
   const mission = BEAD_MISSIONS[missionIdx];
@@ -402,7 +426,8 @@ export function renderBeadStudio(main, scope) {
       </div>
 
       <div class="studio-card">
-        <h4>🎨 Colours 拼豆盒 · <span style="color:#4F46E5;">${escapeHtml(activeColorInfo.en || "")} (${activeColorInfo.mard || ""})</span></h4>
+        <h4>🎨 72色拼豆盒 · <span style="color:#4F46E5;">${escapeHtml(activeColorInfo.en || "")} (${activeColorInfo.mard || ""})</span></h4>
+        <div class="color-group-tabs">${colorGroupTabsHtml}</div>
         <div class="studio-palette-grid">${paletteButtons}</div>
       </div>
 
@@ -1200,10 +1225,16 @@ export function renderBeadStudio(main, scope) {
       playSfx("pop");
     });
 
+    main.querySelectorAll("[data-color-group]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        store.setUi({ studioColorGroup: btn.dataset.colorGroup }, "view");
+      });
+    });
+
     main.querySelectorAll("[data-studio-swatch]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const code = btn.dataset.studioSwatch;
-        const info = BEAD_PALETTE[code];
+        const info = getBeadInfo(code);
         const nextTool = ui.studioTool === "eraser" ? "brush" : ui.studioTool;
         store.setUi({ freeColor: code, studioTool: nextTool }, "view");
         if (speakColorOn && info?.en) {

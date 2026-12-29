@@ -861,3 +861,116 @@ body.page-bead-studio .main-view {
   background: #FF5C77;
   color: #FFFFFF;
 }
+
+
+/* ========================================================
+   精巧紧凑型工具栏 + 72 色 MARD 拼豆盒色系筛选
+   ======================================================== */
+
+.studio-topbar {
+  height: 46px;
+  padding: 0 14px;
+  gap: 8px;
+}
+
+.studio-heading {
+  font-size: 0.94rem;
+}
+
+.studio-topbar .btn-sm {
+  padding: 5px 10px;
+  font-size: 0.76rem;
+  border-radius: 10px;
+}
+
+.studio-topbar-zoom {
+  padding: 2px 5px;
+}
+
+.studio-topbar-zoom button {
+  padding: 3px 7px;
+  font-size: 0.72rem;
+}
+
+.studio-topbar-zoom span {
+  font-size: 0.72rem;
+  min-width: 34px;
+}
+
+.studio-bead-chip {
+  font-size: 0.78rem;
+  padding: 4px 10px;
+}
+
+.studio-body {
+  grid-template-columns: 224px 1fr 276px;
+  gap: 12px;
+  padding: 10px 14px;
+}
+
+.studio-body.sidebar-collapsed {
+  grid-template-columns: 1fr 276px;
+}
+
+.studio-inspector {
+  gap: 8px;
+}
+
+.studio-card {
+  padding: 9px 11px;
+  border-radius: 14px;
+}
+
+.studio-card h4 {
+  font-size: 0.82rem;
+  margin-bottom: 6px;
+}
+
+.studio-inspector .btn-sm {
+  padding: 4px 8px;
+  font-size: 0.74rem;
+  border-radius: 9px;
+}
+
+.studio-btn-row {
+  gap: 5px;
+}
+
+.color-group-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 7px;
+}
+
+.color-tab-pill {
+  border: 1px solid #E2E8F0;
+  background: #F8FAFC;
+  color: #475569;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.color-tab-pill.active {
+  background: #FF6B9D;
+  border-color: #FF6B9D;
+  color: #FFFFFF;
+}
+
+.studio-palette-grid {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 5px;
+  max-height: 158px;
+  overflow-y: auto;
+  padding: 2px;
+}
+
+.studio-palette-grid .swatch-btn {
+  width: 24px;
+  height: 24px;
+  border-width: 2px;
+}

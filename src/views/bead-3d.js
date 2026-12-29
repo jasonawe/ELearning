@@ -1,8 +1,8 @@
-import { BEAD_PALETTE } from "../data/palette.js";
 import { BEAD_PATTERNS } from "../data/patterns.js";
 import { CHARM_STYLES } from "../data/progression.js";
 import { store } from "../store/index.js";
 import { escapeHtml } from "../utils/dom.js";
+import { getBeadInfo } from "../utils/image-to-bead.js";
 
 export function renderMiniPatternHtml(patternId, placedMap, isIroned, customGrid, size = 9) {
   let html = `<div class="mini-pattern ${isIroned ? "ironed" : ""}" style="grid-template-columns: repeat(${size}, 1fr); grid-template-rows: repeat(${size}, 1fr);">`;
@@ -22,11 +22,11 @@ export function renderMiniPatternHtml(patternId, placedMap, isIroned, customGrid
         code = pattern.grid[r][c];
         isPlaced = code !== ".";
       }
-      const paletteItem = BEAD_PALETTE[code];
+      const paletteItem = getBeadInfo(code);
       if (paletteItem && isPlaced) {
         html += `<span class="mini-px placed-px" style="background:${paletteItem.hex}"></span>`;
       } else if (pattern && pattern.grid[r] && pattern.grid[r][c] && pattern.grid[r][c] !== ".") {
-        const ghostColor = BEAD_PALETTE[pattern.grid[r][c]];
+        const ghostColor = getBeadInfo(pattern.grid[r][c]);
         html += `<span class="mini-px ghost-px" style="background:${ghostColor ? ghostColor.hex : "#ccc"}"></span>`;
       } else {
         html += `<span class="mini-px"></span>`;
@@ -120,7 +120,7 @@ export function build3dBoardHtml(placedMap, isIroned, titleText, options = {}) {
     for (let c = 0; c < size; c++) {
       const key = `${r},${c}`;
       const code = placedMap[key];
-      const colorInfo = code ? BEAD_PALETTE[code] : null;
+      const colorInfo = code ? getBeadInfo(code) : null;
       if (colorInfo) {
         const hex = colorInfo.hex;
         cells3d += `
