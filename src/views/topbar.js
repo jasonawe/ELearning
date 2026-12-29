@@ -64,7 +64,7 @@ export function bindTopbarEvents({
   openBeadStudio
 }) {
   document.getElementById("btn-go-home")?.addEventListener("click", () => {
-    store.setUi({ page: "home", topbarCollapsed: false }, "view");
+    store.setUi({ page: "home" }, "view");
   });
 
   document.getElementById("book-select")?.addEventListener("change", (e) => {

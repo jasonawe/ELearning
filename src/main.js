@@ -94,7 +94,7 @@ function applyHashRoute(hash, { silent = false } = {}) {
       }
       store.setUi(patch);
     } else {
-      store.setUi({ page: "home", topbarCollapsed: false });
+      store.setUi({ page: "home" });
     }
     if (!silent) {
       store.notify("view");

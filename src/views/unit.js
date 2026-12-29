@@ -122,7 +122,7 @@ export function renderUnit(main, scope) {
   `;
 
   document.getElementById("btn-back-home").addEventListener("click", () => {
-    store.setUi({ page: "home", topbarCollapsed: false }, "view");
+    store.setUi({ page: "home" }, "view");
   });
 
   document.getElementById("btn-toggle-focus").addEventListener("click", () => {
