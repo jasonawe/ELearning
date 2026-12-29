@@ -96,7 +96,11 @@ export function getUnitStageStatus(state, unit) {
 
   const unscrambles = unit.sentences || [];
   const readingQs = unit.reading?.questions || [];
-  const sentencesOk = unscrambles.length === 0 || !!prog.theatreSentencesDone;
+  const sentSolved = prog.theatreSentencesSolved || {};
+  const sentencesOk =
+    unscrambles.length === 0 ||
+    !!prog.theatreSentencesDone ||
+    unscrambles.every((_, i) => !!sentSolved[String(i)]);
   const readingOk = readingQs.every((_, i) => !!readingSolved[String(i)]);
   const theatre = sentencesOk && readingOk;
 

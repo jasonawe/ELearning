@@ -47,11 +47,13 @@ export function createActions({ state, ui, persist, notify, now, today }) {
           listenDone: false,
           spellDone: false,
           theatreSentencesDone: false,
+          theatreSentencesSolved: {},
           readingSolved: {}
         };
       }
       const prog = state.unitProgress[unitId];
       if (!prog.phrasesHeard) prog.phrasesHeard = {};
+      if (!prog.theatreSentencesSolved) prog.theatreSentencesSolved = {};
       if (!prog.readingSolved) prog.readingSolved = {};
 
       if (taskType === "phrase" && key !== null) {
@@ -60,6 +62,8 @@ export function createActions({ state, ui, persist, notify, now, today }) {
         prog.listenDone = true;
       } else if (taskType === "spell") {
         prog.spellDone = true;
+      } else if (taskType === "theatreSentence" && key !== null) {
+        prog.theatreSentencesSolved[String(key)] = true;
       } else if (taskType === "theatreSentences") {
         prog.theatreSentencesDone = true;
       } else if (taskType === "reading" && key !== null) {

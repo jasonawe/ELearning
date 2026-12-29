@@ -14,19 +14,30 @@ function renderClickableStorySentence(sentence, unitTokenSet) {
   });
 }
 
+function getFirstUnsolvedSentenceIdx(unit) {
+  const prog = store.getState().unitProgress?.[unit.id] || {};
+  if (prog.theatreSentencesDone) return unit.sentences.length;
+  const solvedMap = prog.theatreSentencesSolved || {};
+  const idx = unit.sentences.findIndex((_, i) => !solvedMap[String(i)]);
+  return idx === -1 ? unit.sentences.length : idx;
+}
+
 function prepareSentence(unit) {
   const ui = store.getUi();
-  const persistedReadingSolved = store.getState().unitProgress?.[unit.id]?.readingSolved || {};
-  const persistedSentencesDone = !!store.getState().unitProgress?.[unit.id]?.theatreSentencesDone;
-  const s = persistedSentencesDone ? null : unit.sentences[ui.sentenceIdx];
-  if (!s) return;
+  const s = unit.sentences[ui.sentenceIdx];
+  if (!s) {
+    ui.sentencePool = [];
+    ui.sentenceChosen = [];
+    ui.sentenceSolved = false;
+    return;
+  }
   ui.sentencePool = shuffle(s.words.map((w, idx) => ({ id: `w_${idx}`, text: w, used: false })));
   ui.sentenceChosen = [];
   ui.sentenceSolved = false;
 }
 
 export function initTheatreStage(unit) {
-  store.setUi({ sentenceIdx: 0 });
+  store.setUi({ sentenceIdx: getFirstUnsolvedSentenceIdx(unit), sentenceReplayMode: false });
   prepareSentence(unit);
 }
 
@@ -34,7 +45,10 @@ export function renderStageTheatre(panel, unit, { scope, switchStage }) {
   const ui = store.getUi();
   scope.onCleanup(stopActiveSpeech);
 
-  if (ui.sentenceIdx < unit.sentences.length && !ui.sentencePool.length && !ui.sentenceChosen.length) {
+  if (!ui.sentencePool.length && !ui.sentenceChosen.length && ui.sentenceIdx < unit.sentences.length) {
+    if (!ui.sentenceReplayMode) {
+      ui.sentenceIdx = getFirstUnsolvedSentenceIdx(unit);
+    }
     prepareSentence(unit);
   }
 
@@ -56,15 +70,24 @@ export function renderStageTheatre(panel, unit, { scope, switchStage }) {
     )
     .join("");
 
-  const persistedReadingSolved = store.getState().unitProgress?.[unit.id]?.readingSolved || {};
-  const persistedSentencesDone = !!store.getState().unitProgress?.[unit.id]?.theatreSentencesDone;
-  const s = persistedSentencesDone ? null : unit.sentences[ui.sentenceIdx];
+  const prog = store.getState().unitProgress?.[unit.id] || {};
+  const persistedReadingSolved = prog.readingSolved || {};
+  const persistedSentSolved = prog.theatreSentencesSolved || {};
+  const persistedSentencesDone =
+    !!prog.theatreSentencesDone ||
+    (unit.sentences.length > 0 && unit.sentences.every((_, i) => !!persistedSentSolved[String(i)]));
+  const solvedSentCount = persistedSentencesDone
+    ? unit.sentences.length
+    : unit.sentences.filter((_, i) => !!persistedSentSolved[String(i)]).length;
+
+  const s = ui.sentenceIdx < unit.sentences.length ? unit.sentences[ui.sentenceIdx] : null;
+  const isCurrentSentSaved = s ? !!persistedSentSolved[String(ui.sentenceIdx)] : false;
   const sentenceBoxHtml = s
     ? `
       <p style="font-weight:800; color:var(--primary-dark); margin-bottom:6px;">
-        第 ${ui.sentenceIdx + 1}/${unit.sentences.length} 句：${escapeHtml(s.zh)}
+        第 ${ui.sentenceIdx + 1}/${unit.sentences.length} 句（已完成 ${solvedSentCount}/${unit.sentences.length} 句）：${escapeHtml(s.zh)} ${isCurrentSentSaved ? `<span style="color:#3A785D;">✅</span>` : ""}
       </p>
-      <p style="font-size:0.86rem; color:var(--muted);">按正确语序点击词块，拼出完整英语句子（+5 颗豆）</p>
+      <p style="font-size:0.86rem; color:var(--muted);">按正确语序点击词块，拼出完整英语句子（每句自动保存进度 · +5 颗豆）</p>
 
       <div class="sentence-dropzone">
         ${
@@ -93,7 +116,7 @@ export function renderStageTheatre(panel, unit, { scope, switchStage }) {
         <button class="btn btn-ghost btn-sm" id="btn-sentence-reset">🔄 重置</button>
         ${
           ui.sentenceSolved
-            ? `<button class="btn btn-success btn-sm" id="btn-sentence-next">下一句 ➡️</button>`
+            ? `<button class="btn btn-success btn-sm" id="btn-sentence-next">${ui.sentenceIdx + 1 >= unit.sentences.length ? "完成全部句型 ✅" : "下一句 ➡️"}</button>`
             : `<button class="btn btn-primary btn-sm" id="btn-sentence-check">✅ 检查句子</button>`
         }
       </div>
@@ -101,8 +124,11 @@ export function renderStageTheatre(panel, unit, { scope, switchStage }) {
     : `
       <div style="text-align:center; padding:26px 10px;">
         <div style="font-size:3rem;">🌟</div>
-        <h4 style="margin:8px 0;">本单元句型全部拼完啦！</h4>
-        <button class="btn btn-warning btn-sm" id="btn-theatre-to-bead" style="margin-top:10px;">🎨 去拼豆台用豆子创作！</button>
+        <h4 style="margin:8px 0;">本单元句型全部拼完啦！（${unit.sentences.length}/${unit.sentences.length} 已保存）</h4>
+        <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:12px;">
+          <button class="btn btn-ghost btn-sm" id="btn-sentence-replay">🔄 再练一轮</button>
+          <button class="btn btn-warning btn-sm" id="btn-theatre-to-bead">🎨 去拼豆台用豆子创作！</button>
+        </div>
       </div>
     `;
 
@@ -414,6 +440,11 @@ export function renderStageTheatre(panel, unit, { scope, switchStage }) {
       const built = ui.sentenceChosen.map((c) => c.text).join(" ");
       if (built === s.en) {
         ui.sentenceSolved = true;
+        store.actions.markUnitTask(unit.id, "theatreSentence", ui.sentenceIdx);
+        const updatedSolved = store.getState().unitProgress?.[unit.id]?.theatreSentencesSolved || {};
+        if (unit.sentences.every((_, i) => !!updatedSolved[String(i)])) {
+          store.actions.markUnitTask(unit.id, "theatreSentences");
+        }
         playSfx("correct");
         speak(s.en);
         rewardBeads(5, "句型语序完全正确！");
@@ -434,6 +465,11 @@ export function renderStageTheatre(panel, unit, { scope, switchStage }) {
       store.notify("view");
     });
   } else {
+    document.getElementById("btn-sentence-replay")?.addEventListener("click", () => {
+      store.setUi({ sentenceIdx: 0, sentenceReplayMode: true });
+      prepareSentence(unit);
+      store.notify("view");
+    });
     document.getElementById("btn-theatre-to-bead")?.addEventListener("click", () => switchStage("bead"));
   }
 }
