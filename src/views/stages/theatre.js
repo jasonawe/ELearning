@@ -146,7 +146,6 @@ export function renderStageTheatre(panel, unit, { scope, switchStage }) {
                 <div class="story-sent-en">${renderClickableStorySentence(item.en, unitTokenSet)}</div>
                 <div class="story-sent-btns">
                   <button type="button" class="story-mini-btn" data-speak-story-sent="${sIdx}" title="听这一句">🔊</button>
-                  <button type="button" class="story-mini-btn story-mini-mic" data-mic-story-sent="${sIdx}" title="跟读这一句">🎤</button>
                   ${item.zh ? `<button type="button" class="story-mini-btn story-mini-zh" data-toggle-sent-zh="${sIdx}" title="查看这一句中文">译</button>` : ""}
                 </div>
               </div>
@@ -317,24 +316,6 @@ export function renderStageTheatre(panel, unit, { scope, switchStage }) {
         card?.classList.add("is-reading");
         setTimeout(() => card?.classList.remove("is-reading"), 2200);
         speak(item.en);
-      });
-    });
-
-    panel.querySelectorAll("[data-mic-story-sent]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        stopStepRead();
-        const idx = Number(btn.dataset.micStorySent);
-        const item = storySentences[idx];
-        if (!item) return;
-        startSpeakCheck(item.en, btn, (res) => {
-          if (res.offlineMode) {
-            showToast("🎧 已录下原声（当前网络无法语音打分，请听原音对比自查～）");
-          } else if (res.score >= 75) {
-            rewardBeads(res.score >= 90 ? 3 : 2, `🎤 课文跟读 ${res.score} 分！`);
-          } else {
-            showToast(`🎤 本次得分 ${res.score} 分，先听一遍原音再试试～`);
-          }
-        });
       });
     });
 
