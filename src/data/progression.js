@@ -86,6 +86,57 @@ export const CHARM_STYLES = [
   { id: "cat", icon: "🐱", name: "萌系猫耳扣", color: "#A78BFA" }
 ];
 
+export const STAGE_3D_BACKGROUNDS = [
+  {
+    id: "cream",
+    icon: "🍦",
+    name: "奶油画室",
+    swatch: "linear-gradient(135deg, #FFFDF8, #EFE9DE)",
+    cssBg: "radial-gradient(circle at 50% 42%, #FFFDF9 0%, #F1EAE0 100%)",
+    isDark: false
+  },
+  {
+    id: "sakura",
+    icon: "🌸",
+    name: "樱花柔雾",
+    swatch: "linear-gradient(135deg, #FFF7FA, #F2DCE6)",
+    cssBg: "radial-gradient(circle at 50% 42%, #FFF9FB 0%, #F0DCE5 100%)",
+    isDark: false
+  },
+  {
+    id: "sky",
+    icon: "☁️",
+    name: "晴空云朵",
+    swatch: "linear-gradient(135deg, #F7FBFF, #DCEAF7)",
+    cssBg: "radial-gradient(circle at 50% 42%, #F8FBFF 0%, #DAE7F5 100%)",
+    isDark: false
+  },
+  {
+    id: "mint",
+    icon: "🍵",
+    name: "薄荷奶绿",
+    swatch: "linear-gradient(135deg, #F6FBF8, #DCEEE5)",
+    cssBg: "radial-gradient(circle at 50% 42%, #F7FCF9 0%, #DCECE3 100%)",
+    isDark: false
+  },
+  {
+    id: "sunset",
+    icon: "🌅",
+    name: "暖橘落日",
+    swatch: "linear-gradient(135deg, #FFF9F2, #F4DFCC)",
+    cssBg: "radial-gradient(circle at 50% 42%, #FFFBF5 0%, #F2DEC9 100%)",
+    isDark: false
+  },
+  {
+    id: "night",
+    icon: "🌌",
+    name: "星空夜光",
+    swatch: "linear-gradient(135deg, #2B2054, #10132B)",
+    cssBg: "radial-gradient(circle at 50% 45%, #241A4A 0%, #0F1028 100%)",
+    isDark: true
+  }
+];
+
 export const BEAD_COLORS = [
   "#FF5C77", "#FF9F43", "#F5B700", "#2ECC71",
   "#1ABC9C", "#4D96FF", "#9B6BFF", "#FF6B9D"

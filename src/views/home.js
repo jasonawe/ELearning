@@ -1,5 +1,5 @@
 import { BEAD_PATTERNS } from "../data/patterns.js";
-import { CHARM_STYLES, DAILY_GOAL } from "../data/progression.js";
+import { CHARM_STYLES, DAILY_GOAL, STAGE_3D_BACKGROUNDS } from "../data/progression.js";
 import { store } from "../store/index.js";
 import {
   getCurrentBook,
@@ -200,8 +200,10 @@ export function renderHome(
 
   document.getElementById("btn-hero-fullscreen-3d")?.addEventListener("click", (e) => {
     e.stopPropagation();
+    const curBg = ui.hero3dBg || (ui.heroNightGlow ? "night" : "cream");
     store.setUi({
-      studioNightGlow: ui.heroNightGlow,
+      studio3dBg: curBg,
+      studioNightGlow: curBg === "night",
       zoom3d: 1.35,
       autoSpin3d: false
     });
@@ -223,7 +225,9 @@ export function renderHome(
   });
   document.getElementById("btn-hero-glow").addEventListener("click", (e) => {
     e.stopPropagation();
-    store.setUi({ heroNightGlow: !ui.heroNightGlow }, "view");
+    const curIdx = STAGE_3D_BACKGROUNDS.findIndex((b) => b.id === (ui.hero3dBg || "cream"));
+    const nextBg = STAGE_3D_BACKGROUNDS[(curIdx + 1) % STAGE_3D_BACKGROUNDS.length];
+    store.setUi({ hero3dBg: nextBg.id, heroNightGlow: nextBg.isDark }, "view");
     playSfx("pop");
   });
 

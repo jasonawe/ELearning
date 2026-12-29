@@ -1,6 +1,6 @@
 import { BEAD_PALETTE } from "../data/palette.js";
 import { BEAD_PATTERNS } from "../data/patterns.js";
-import { BEAD_MISSIONS, CHARM_STYLES } from "../data/progression.js";
+import { BEAD_MISSIONS, CHARM_STYLES, STAGE_3D_BACKGROUNDS } from "../data/progression.js";
 import { store } from "../store/index.js";
 import { getCurrentBook, getUnitBoard } from "../store/selectors.js";
 import { playSfx, speak } from "../services/audio.js";
@@ -266,7 +266,8 @@ export function renderBeadStudio(main, scope) {
         cols: displayCols,
         rows: displayRows,
         charm,
-        nightGlow: ui.studioNightGlow,
+        bgId: ui.studio3dBg || (ui.studioNightGlow ? "night" : "cream"),
+        nightGlow: ui.studio3dBg ? ui.studio3dBg === "night" : ui.studioNightGlow,
         autoSpin: is3dEdit ? false : ui.autoSpin3d,
         interactive: is3dEdit,
         activeColor: ui.freeColor,
@@ -584,6 +585,23 @@ export function renderBeadStudio(main, scope) {
   } else {
     const is3dEdit = Boolean(ui.studio3dEdit);
     const count3d = Object.keys(ui.freeGrid || {}).length;
+    const curBgId = ui.studio3dBg || (ui.studioNightGlow ? "night" : "cream");
+    const bgPickerHtml = `
+      <div class="studio-card">
+        <h4>🖼️ 3D 展台背景（6款默认）</h4>
+        <div class="bg-3d-grid">
+          ${STAGE_3D_BACKGROUNDS.map(
+            (bg) => `
+            <button type="button" class="bg-3d-chip ${curBgId === bg.id ? "active" : ""}" data-3d-bg="${bg.id}">
+              <span class="bg-3d-dot" style="background:${bg.swatch};"></span>
+              <span>${bg.icon} ${bg.name}</span>
+            </button>
+          `
+          ).join("")}
+        </div>
+      </div>
+    `;
+
     rightPanelHtml = `
       <div class="studio-card">
         <h4>🧊 3D 模式切换</h4>
@@ -599,6 +617,8 @@ export function renderBeadStudio(main, scope) {
           }
         </p>
       </div>
+
+      ${bgPickerHtml}
 
       ${
         is3dEdit
@@ -642,7 +662,6 @@ export function renderBeadStudio(main, scope) {
         <div class="studio-card">
           <div class="studio-btn-row">
             <button class="btn btn-warning btn-sm" id="btn-3d-iron-now">🔥 熨烫成 3D 挂件</button>
-            <button class="btn btn-ghost btn-sm" id="btn-studio-glow">${ui.studioNightGlow ? "☀️ 开灯" : "🌙 夜光"}</button>
           </div>
         </div>
       `
@@ -651,9 +670,6 @@ export function renderBeadStudio(main, scope) {
           <h4>🧊 3D 挂件装饰台</h4>
           <div class="studio-btn-row">
             <button class="btn btn-ghost btn-sm" id="btn-studio-charm">${charm.icon} ${charm.name}</button>
-            <button class="btn ${ui.studioNightGlow ? "btn-primary" : "btn-ghost"} btn-sm" id="btn-studio-glow">${ui.studioNightGlow ? "☀️ 开灯模式" : "🌙 夜光展台"}</button>
-          </div>
-          <div class="studio-btn-row" style="margin-top:10px;">
             <button class="btn btn-warning btn-sm" id="btn-studio-export">📸 导出高清 PNG 纪念卡</button>
           </div>
         </div>
@@ -1188,6 +1204,16 @@ export function renderBeadStudio(main, scope) {
         document.getElementById("btn-3d-tool-brush")?.classList.replace("btn-ghost", "btn-primary");
         document.getElementById("btn-3d-tool-eraser")?.classList.replace("btn-danger", "btn-ghost");
         if (speakColorOn && info?.en) speak(info.en);
+        playSfx("pop");
+      });
+    });
+
+    main.querySelectorAll("[data-3d-bg]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const bgId = btn.dataset["3dBg"];
+        const preset = STAGE_3D_BACKGROUNDS.find((b) => b.id === bgId);
+        if (!preset) return;
+        store.setUi({ studio3dBg: preset.id, studioNightGlow: preset.isDark }, "view");
         playSfx("pop");
       });
     });

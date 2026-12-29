@@ -1,5 +1,5 @@
 import { BEAD_PATTERNS } from "../data/patterns.js";
-import { CHARM_STYLES } from "../data/progression.js";
+import { CHARM_STYLES, STAGE_3D_BACKGROUNDS } from "../data/progression.js";
 import { store } from "../store/index.js";
 import { mountThreeBeadViewer } from "../services/three-bead-viewer.js";
 import { escapeHtml } from "../utils/dom.js";
@@ -71,10 +71,19 @@ function renderCharmClaspSvg(charmObj) {
   `;
 }
 
+export function get3dBgPreset(bgId, fallbackDark = false) {
+  if (fallbackDark) {
+    return STAGE_3D_BACKGROUNDS.find((b) => b.id === "night") || STAGE_3D_BACKGROUNDS[0];
+  }
+  return STAGE_3D_BACKGROUNDS.find((b) => b.id === bgId) || STAGE_3D_BACKGROUNDS[0];
+}
+
 export function buildHero3dShowcaseHtml(patternId) {
   const ui = store.getUi();
   const pat = BEAD_PATTERNS[patternId] || BEAD_PATTERNS.bunny;
   const charm = CHARM_STYLES[ui.charmIdx % CHARM_STYLES.length];
+  const bgPreset = get3dBgPreset(ui.hero3dBg || (ui.heroNightGlow ? "night" : "cream"));
+  const isNight = Boolean(bgPreset.isDark || ui.heroNightGlow);
   const placedMap = {};
   pat.grid.forEach((row, r) => {
     for (let c = 0; c < row.length; c++) {
@@ -87,17 +96,17 @@ export function buildHero3dShowcaseHtml(patternId) {
     rows: pat.grid.length || 9,
     isIroned: true,
     charm,
-    nightGlow: Boolean(ui.heroNightGlow),
+    nightGlow: isNight,
     autoSpin: Boolean(ui.autoSpin3d)
   };
   return `
-    <div class="hero-3d-stage ${ui.heroNightGlow ? "night-glow" : ""}" id="hero-3d-stage" title="拖动可 360° 旋转 · 滚轮缩放">
+    <div class="hero-3d-stage ${isNight ? "night-glow" : ""}" id="hero-3d-stage" style="background:${bgPreset.cssBg};" title="拖动可 360° 旋转 · 滚轮缩放">
       <div class="stage-3d-badge">${pat.ssr ? "🌟 SSR 萌系限定 · " : "🧊 Three.js 3D · "}${pat.emoji} ${pat.name}</div>
       <div class="three-mount-box" id="three-hero-mount"></div>
       <div class="hero-3d-toolbar">
         <button class="glass-mini-btn" id="btn-hero-next-pat">🎲 换挂件</button>
         <button class="glass-mini-btn" id="btn-hero-charm">${charm.icon} ${charm.name}</button>
-        <button class="glass-mini-btn" id="btn-hero-glow">${ui.heroNightGlow ? "☀️ 开灯" : "🌙 夜光"}</button>
+        <button class="glass-mini-btn" id="btn-hero-glow">${bgPreset.icon} ${bgPreset.name}</button>
         <button class="glass-mini-btn" id="btn-hero-fullscreen-3d" title="全屏放大并手势旋转缩放">⛶ 全屏放大</button>
       </div>
     </div>
@@ -119,7 +128,8 @@ export function build3dBoardHtml(placedMap, isIroned, titleText, options = {}) {
   const cols = options.cols || options.size || 9;
   const rows = options.rows || options.size || 9;
   const charm = options.charm || "";
-  const nightGlow = Boolean(options.nightGlow);
+  const bgPreset = get3dBgPreset(options.bgId || ui.studio3dBg, Boolean(options.nightGlow && !options.bgId));
+  const nightGlow = Boolean(bgPreset.isDark || options.nightGlow);
 
   lastBoard3dConfig = {
     placedMap,
@@ -140,7 +150,7 @@ export function build3dBoardHtml(placedMap, isIroned, titleText, options = {}) {
     : `🧊 3D 物理渲染 · 拖动旋转 · 滚轮缩放 · ${escapeHtml(titleText)}`;
 
   return `
-    <div class="scene-3d-stage ${nightGlow ? "night-glow" : ""}" id="scene-3d-stage">
+    <div class="scene-3d-stage ${nightGlow ? "night-glow" : ""}" id="scene-3d-stage" style="background:${bgPreset.cssBg};">
       <div class="stage-3d-badge">${badgeHint}</div>
       <div class="three-mount-box three-mount-main" id="three-board-mount"></div>
       <div class="controls-3d-bar">

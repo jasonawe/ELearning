@@ -329,3 +329,46 @@
 .studio-stage-center .three-mount-main {
   min-height: 440px;
 }
+
+/* 3D 展台 6 款背景选择器 */
+.bg-3d-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+.bg-3d-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 11px;
+  border: 1.5px solid rgba(226, 220, 234, 0.92);
+  background: linear-gradient(180deg, #FFFFFF 0%, #F8F6FA 100%);
+  color: var(--ink);
+  font-size: 0.75rem;
+  font-weight: 800;
+  box-shadow: 0 2.5px 0 #DFD8E6;
+  transition: transform 0.13s ease, border-color 0.15s ease, box-shadow 0.13s ease;
+}
+
+.bg-3d-chip:hover {
+  transform: translateY(-1.5px);
+  border-color: var(--primary);
+}
+
+.bg-3d-chip.active {
+  border-color: var(--primary);
+  background: linear-gradient(180deg, #FBF4F7 0%, #F3E5EC 100%);
+  color: #8F4D63;
+  box-shadow: 0 3px 0 #CFA4B3;
+}
+
+.bg-3d-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 1px 3px rgba(60, 48, 74, 0.2);
+}

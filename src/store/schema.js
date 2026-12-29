@@ -69,6 +69,7 @@ export function defaultUiState() {
     // 首页 & 3D 展台
     heroPatternIdx: 0,
     heroNightGlow: false,
+    hero3dBg: "cream",
     charmIdx: 0,
     openTiers: { 0: true, 1: false, 2: false },
     rotX: 24,
@@ -86,6 +87,7 @@ export function defaultUiState() {
     studioTool: "brush", // "brush" | "fill" | "eraser"
     studioMirror: false,
     studioNightGlow: false,
+    studio3dBg: "cream",
     studioReturnPage: "home"
   };
 }
