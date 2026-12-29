@@ -1,0 +1,490 @@
+/* ========================================================
+   单元详情页 3D 立体交互系统（低饱和莫兰迪奶油高级感）
+   ======================================================== */
+
+/* ---------- 1. 单元头部 & 重点折叠条 3D 化 ---------- */
+.unit-header-bar {
+  background: linear-gradient(170deg, rgba(255, 255, 255, 0.88) 0%, rgba(250, 248, 251, 0.8) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.96);
+  border-radius: 22px;
+  padding: 14px 18px;
+  box-shadow:
+    0 5px 0 rgba(224, 218, 228, 0.72),
+    0 12px 24px rgba(70, 62, 82, 0.06),
+    inset 0 2px 0 #fff;
+}
+
+.focus-summary-bar {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(248, 245, 242, 0.88) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.96);
+  box-shadow:
+    0 4px 0 rgba(222, 214, 210, 0.78),
+    0 10px 20px rgba(80, 70, 76, 0.06),
+    inset 0 2px 0 #fff;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.focus-summary-bar:hover {
+  transform: translateY(-1.5px);
+  box-shadow:
+    0 6px 0 rgba(216, 206, 202, 0.84),
+    0 14px 24px rgba(80, 70, 76, 0.09),
+    inset 0 2px 0 #fff;
+}
+
+.focus-summary-bar:active {
+  transform: translateY(2px);
+  box-shadow:
+    0 1.5px 0 rgba(222, 214, 210, 0.78),
+    0 4px 10px rgba(80, 70, 76, 0.06);
+}
+
+.focus-dashboard {
+  perspective: 1100px;
+}
+
+.focus-card {
+  transform-style: preserve-3d;
+  background: linear-gradient(170deg, rgba(255, 255, 255, 0.94) 0%, rgba(250, 248, 251, 0.88) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.98);
+  box-shadow:
+    0 6px 0 rgba(224, 218, 230, 0.76),
+    0 14px 28px rgba(70, 62, 82, 0.07),
+    inset 0 2px 0 #fff;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+}
+
+.pattern-line {
+  background: linear-gradient(180deg, #FFFFFF 0%, #F7F5F9 100%);
+  border: 1.5px solid rgba(232, 226, 238, 0.9);
+  box-shadow:
+    0 3px 0 rgba(220, 214, 228, 0.75),
+    inset 0 1.5px 0 #fff;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.pattern-line:hover {
+  transform: translateY(-1.5px);
+  box-shadow:
+    0 4.5px 0 rgba(206, 198, 218, 0.85),
+    0 6px 12px rgba(70, 62, 82, 0.07);
+}
+
+.pattern-line:active {
+  transform: translateY(1.5px);
+  box-shadow: 0 1px 0 rgba(220, 214, 228, 0.75);
+}
+
+/* ---------- 2. 6 关立体按键标签栏（3D Keycap Tabs） ---------- */
+.stage-tabs {
+  gap: 12px;
+}
+
+.stage-tab {
+  position: relative;
+  background: linear-gradient(180deg, #FFFFFF 0%, #F5F2F7 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.96);
+  border-bottom: none;
+  border-radius: 18px;
+  padding: 13px 10px;
+  box-shadow:
+    0 5px 0 #DCD6E2,
+    0 10px 18px rgba(70, 62, 82, 0.07),
+    inset 0 2px 0 #fff;
+  transition:
+    transform 0.15s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.15s ease,
+    background 0.18s ease,
+    color 0.18s ease;
+}
+
+.stage-tab:hover:not(.active) {
+  transform: translateY(-2.5px);
+  box-shadow:
+    0 7px 0 #D2CBDB,
+    0 14px 24px rgba(70, 62, 82, 0.1),
+    inset 0 2px 0 #fff;
+  color: var(--ink);
+}
+
+.stage-tab:active {
+  transform: translateY(3px);
+  box-shadow:
+    0 2px 0 #DCD6E2,
+    0 4px 10px rgba(70, 62, 82, 0.06);
+}
+
+.stage-tab .tab-icon {
+  display: inline-block;
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+  filter: drop-shadow(0 3px 4px rgba(60, 50, 75, 0.14));
+}
+
+.stage-tab:hover .tab-icon,
+.stage-tab.active .tab-icon {
+  transform: translateY(-2px) scale(1.12);
+}
+
+.stage-tab.active {
+  background: linear-gradient(180deg, #FBF4F6 0%, #F2E2E8 100%);
+  border-color: rgba(206, 132, 155, 0.55);
+  color: #8F4D63;
+  transform: translateY(-3px);
+  box-shadow:
+    0 6px 0 #CFA4B3,
+    0 14px 24px rgba(164, 93, 116, 0.18),
+    inset 0 2px 0 rgba(255, 255, 255, 0.95);
+}
+
+.stage-tab.bead-tab.active {
+  background: linear-gradient(180deg, #FDF9F0 0%, #F5E8CE 100%);
+  border-color: rgba(216, 162, 103, 0.55);
+  color: #8B5E2A;
+  box-shadow:
+    0 6px 0 #D8BE94,
+    0 14px 24px rgba(173, 122, 66, 0.18),
+    inset 0 2px 0 rgba(255, 255, 255, 0.95);
+}
+
+/* ---------- 3. 关卡主工作台 3D 亚克力底板 ---------- */
+.stage-panel {
+  background: linear-gradient(168deg, rgba(255, 255, 255, 0.9) 0%, rgba(250, 248, 251, 0.84) 100%);
+  border: 2px solid rgba(255, 255, 255, 0.98);
+  border-radius: 28px;
+  box-shadow:
+    0 9px 0 rgba(224, 218, 228, 0.72),
+    0 24px 48px rgba(70, 62, 82, 0.08),
+    inset 0 2px 0 #fff;
+}
+
+/* ---------- 4. 第 1 关：单词豆豆卡 3D 翻转闪卡 & 速记墙 ---------- */
+.flashcard-wrap {
+  perspective: 1100px;
+}
+
+.flip-scene {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.flip-face {
+  background: linear-gradient(168deg, #FFFFFF 0%, #FAF8FA 100%);
+  border: 2px solid rgba(255, 255, 255, 0.98);
+  box-shadow:
+    0 9px 0 #DFD8E5,
+    0 22px 42px rgba(70, 62, 82, 0.1),
+    inset 0 2px 0 #fff;
+}
+
+.quick-word-tile {
+  background: linear-gradient(170deg, #FFFFFF 0%, #FAF8FA 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.98);
+  box-shadow:
+    0 5px 0 #DFD8E5,
+    0 12px 22px rgba(70, 62, 82, 0.07),
+    inset 0 2px 0 #fff;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease;
+}
+
+.quick-word-tile:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 7px 0 #D4CCDF,
+    0 16px 28px rgba(70, 62, 82, 0.11),
+    inset 0 2px 0 #fff;
+}
+
+.combo-badge {
+  background: linear-gradient(180deg, #DFAC7A 0%, #CE9268 100%);
+  box-shadow:
+    0 3px 0 #A8724B,
+    0 6px 12px rgba(168, 114, 75, 0.22),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.45);
+}
+
+.word-stage-card {
+  position: relative;
+  transform-style: preserve-3d;
+  background: linear-gradient(168deg, #FFFFFF 0%, #FAF8FA 100%);
+  border: 2px solid rgba(255, 255, 255, 0.98);
+  border-radius: 28px;
+  box-shadow:
+    0 9px 0 #DFD8E5,
+    0 22px 42px rgba(70, 62, 82, 0.1),
+    inset 0 2px 0 #fff;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+  will-change: transform;
+}
+
+.word-stage-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    280px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.72),
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 0.22s ease;
+  pointer-events: none;
+}
+
+.word-stage-card:hover {
+  box-shadow:
+    0 12px 0 #D6CEDF,
+    0 28px 50px rgba(70, 62, 82, 0.14),
+    inset 0 2px 0 #fff;
+}
+
+.word-stage-card:hover::after {
+  opacity: 1;
+}
+
+.word-emoji {
+  transform: translateZ(34px);
+  filter: drop-shadow(0 8px 12px rgba(70, 62, 82, 0.16));
+  transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.word-stage-card:hover .word-emoji {
+  transform: translateZ(46px) scale(1.1) rotate(-4deg);
+}
+
+.word-en {
+  transform: translateZ(24px);
+  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.9);
+}
+
+.word-chunks {
+  transform: translateZ(20px);
+  background: linear-gradient(180deg, #F3F7FB 0%, #E6EFF8 100%);
+  color: #53789B;
+  border: 1.5px solid #fff;
+  box-shadow:
+    0 3px 0 #CBD9E8,
+    0 6px 12px rgba(83, 120, 155, 0.12);
+}
+
+.word-zh {
+  transform: translateZ(18px);
+  color: #B46880;
+}
+
+.word-example-box {
+  transform: translateZ(14px);
+  background: linear-gradient(180deg, #FCFBF9 0%, #F5F2EE 100%);
+  border: 1.5px solid rgba(232, 226, 220, 0.95);
+  box-shadow:
+    0 4px 0 #E2DCD5,
+    0 8px 16px rgba(70, 62, 82, 0.05),
+    inset 0 1.5px 0 #fff;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.word-example-box:hover {
+  transform: translateZ(20px) translateY(-1.5px);
+  border-color: var(--secondary);
+  box-shadow:
+    0 5.5px 0 #CFDCE8,
+    0 12px 20px rgba(83, 120, 155, 0.1);
+}
+
+.word-tip {
+  transform: translateZ(12px);
+  background: linear-gradient(180deg, #FDFBF5 0%, #F5EFE1 100%);
+  color: #7D5E3C;
+  border: 1.5px solid rgba(240, 232, 214, 0.95);
+  box-shadow:
+    0 3.5px 0 #E2D7C1,
+    inset 0 1.5px 0 #fff;
+}
+
+.btn-mic {
+  background: linear-gradient(180deg, #D995AA 0%, #C77C94 100%);
+  box-shadow:
+    0 5px 0 #A45D74,
+    0 10px 20px rgba(164, 93, 116, 0.24),
+    inset 0 2px 1px rgba(255, 255, 255, 0.48);
+}
+
+/* ---------- 5. 第 2 关：听音抓豆豆 & 消消乐 3D 棋子 ---------- */
+.listen-hero-btn {
+  position: relative;
+  border: 3px solid rgba(255, 255, 255, 0.92);
+  background: radial-gradient(circle at 35% 30%, #E4A6B8 0%, #C77C94 68%, #B2667E 100%);
+  box-shadow:
+    0 8px 0 #9B556C,
+    0 18px 30px rgba(155, 85, 108, 0.26),
+    inset 0 4px 6px rgba(255, 255, 255, 0.5);
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease;
+}
+
+.listen-hero-btn:hover {
+  transform: translateY(-3px) scale(1.03);
+  box-shadow:
+    0 11px 0 #9B556C,
+    0 22px 36px rgba(155, 85, 108, 0.32),
+    inset 0 4px 8px rgba(255, 255, 255, 0.6);
+}
+
+.listen-hero-btn:active {
+  transform: translateY(4px) scale(0.97);
+  box-shadow:
+    0 3px 0 #9B556C,
+    0 8px 14px rgba(155, 85, 108, 0.22);
+}
+
+.option-btn,
+.match-tile {
+  background: linear-gradient(180deg, #FFFFFF 0%, #F7F5F9 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.96);
+  border-bottom: none;
+  box-shadow:
+    0 6px 0 #DCD6E2,
+    0 12px 22px rgba(70, 62, 82, 0.08),
+    inset 0 2px 0 #fff;
+  transition:
+    transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.14s ease,
+    background 0.15s ease;
+}
+
+.option-btn:hover:not(:disabled),
+.match-tile:hover:not(.matched) {
+  transform: translateY(-3px);
+  background: linear-gradient(180deg, #FFFFFF 0%, #F1F5FA 100%);
+  box-shadow:
+    0 8px 0 #C7D4E4,
+    0 16px 26px rgba(83, 120, 155, 0.14),
+    inset 0 2px 0 #fff;
+}
+
+.option-btn:active:not(:disabled),
+.match-tile:active:not(.matched) {
+  transform: translateY(3px);
+  box-shadow:
+    0 2px 0 #DCD6E2,
+    0 4px 10px rgba(70, 62, 82, 0.07);
+}
+
+.option-btn.correct {
+  background: linear-gradient(180deg, #F2FAF6 0%, #E1F2EA 100%);
+  color: #3B7A5E;
+  box-shadow:
+    0 5px 0 #A8D4BF,
+    0 12px 20px rgba(76, 138, 113, 0.18),
+    inset 0 2px 0 #fff;
+}
+
+.option-btn.wrong {
+  background: linear-gradient(180deg, #FDF4F6 0%, #F6E2E6 100%);
+  color: #A64D60;
+  box-shadow:
+    0 5px 0 #DFB4BE,
+    0 12px 20px rgba(166, 77, 96, 0.16),
+    inset 0 2px 0 #fff;
+}
+
+/* ---------- 6. 第 3 关：字母拼豆板 3D 凹槽与立体豆 ---------- */
+.spell-slots,
+.sentence-dropzone {
+  background: linear-gradient(180deg, #F4EFE8 0%, #FAF7F2 100%);
+  border: 2px dashed #D8CEC0;
+  box-shadow: inset 0 4px 10px rgba(95, 84, 70, 0.11);
+}
+
+.letter-slot {
+  box-shadow: inset 0 3px 5px rgba(95, 84, 70, 0.16);
+}
+
+.letter-slot.filled,
+.letter-bead {
+  box-shadow:
+    0 4px 0 rgba(45, 38, 52, 0.24),
+    0 8px 14px rgba(45, 38, 52, 0.16),
+    inset -3px -4px 6px rgba(0, 0, 0, 0.18),
+    inset 2px 3px 5px rgba(255, 255, 255, 0.42);
+}
+
+.letter-bead:hover:not(:disabled) {
+  transform: translateY(-4px) scale(1.08);
+  box-shadow:
+    0 7px 0 rgba(45, 38, 52, 0.24),
+    0 14px 20px rgba(45, 38, 52, 0.2),
+    inset -3px -4px 6px rgba(0, 0, 0, 0.18),
+    inset 2px 3px 5px rgba(255, 255, 255, 0.5);
+}
+
+.letter-bead:active:not(:disabled) {
+  transform: translateY(2px) scale(0.96);
+  box-shadow:
+    0 1.5px 0 rgba(45, 38, 52, 0.24),
+    0 3px 6px rgba(45, 38, 52, 0.14);
+}
+
+/* ---------- 7. 第 4 & 5 关：情景小剧场、句型拼豆块与微阅读 ---------- */
+.theatre-box {
+  background: linear-gradient(170deg, rgba(255, 255, 255, 0.96) 0%, rgba(250, 248, 251, 0.9) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.98);
+  border-radius: 22px;
+  box-shadow:
+    0 6px 0 #E0DAE6,
+    0 14px 26px rgba(70, 62, 82, 0.07),
+    inset 0 2px 0 #fff;
+}
+
+.chat-bubble {
+  background: linear-gradient(180deg, #FFFFFF 0%, #F7F5F8 100%);
+  border: 1.5px solid rgba(235, 230, 240, 0.95);
+  box-shadow:
+    0 4px 0 #E0DAE6,
+    0 8px 14px rgba(70, 62, 82, 0.05),
+    inset 0 1.5px 0 #fff;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.chat-bubble:hover {
+  transform: translateY(-2px);
+  border-color: var(--secondary);
+  background: linear-gradient(180deg, #FFFFFF 0%, #F2F6FA 100%);
+  box-shadow:
+    0 6px 0 #CEDBE8,
+    0 12px 18px rgba(83, 120, 155, 0.1);
+}
+
+.word-chip {
+  background: linear-gradient(180deg, #FFFFFF 0%, #F7F4F0 100%);
+  border: 1.5px solid rgba(230, 222, 212, 0.95);
+  border-bottom: none;
+  box-shadow:
+    0 4px 0 #DDD5CA,
+    0 8px 14px rgba(85, 74, 62, 0.08),
+    inset 0 1.5px 0 #fff;
+  transition: transform 0.13s ease, box-shadow 0.13s ease;
+}
+
+.word-chip:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow:
+    0 6px 0 #D4CABE,
+    0 12px 18px rgba(85, 74, 62, 0.11);
+}
+
+.word-chip:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow:
+    0 1.5px 0 #DDD5CA,
+    0 3px 8px rgba(85, 74, 62, 0.06);
+}
+
+.word-chip.selected-chip {
+  background: linear-gradient(180deg, #8BB0D2 0%, #7198BC 100%);
+  border-color: rgba(255, 255, 255, 0.4);
+  color: #fff;
+  box-shadow:
+    0 4px 0 #53789B,
+    0 8px 14px rgba(83, 120, 155, 0.22),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.45);
+}

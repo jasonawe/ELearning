@@ -151,4 +151,39 @@ export function renderUnit(main, scope) {
   const panel = document.getElementById("stage-panel");
   const currentStage = getStageDef(ui.stage);
   currentStage.render(panel, unit, { scope, switchStage });
+
+  // 为单词豆豆卡（.flip-scene）与重点卡片绑定细腻的 3D 跟随倾斜与高光追踪
+  let activeTiltCard = null;
+  main.addEventListener(
+    "mousemove",
+    (e) => {
+      const card = e.target.closest(".flip-scene, .word-stage-card, .focus-card");
+      if (activeTiltCard && activeTiltCard !== card) {
+        activeTiltCard.style.transform = "";
+      }
+      activeTiltCard = card;
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+      card.style.setProperty("--mx", `${px}px`);
+      card.style.setProperty("--my", `${py}px`);
+      const x = px / rect.width - 0.5;
+      const y = py / rect.height - 0.5;
+      const maxRx = card.classList.contains("focus-card") ? 5 : 6;
+      const maxRy = card.classList.contains("focus-card") ? 6 : 8;
+      card.style.transform = `perspective(1000px) translateY(-4px) rotateX(${(-y * maxRx).toFixed(1)}deg) rotateY(${(x * maxRy).toFixed(1)}deg)`;
+    },
+    { signal: scope.signal }
+  );
+  main.addEventListener(
+    "mouseleave",
+    () => {
+      if (activeTiltCard) {
+        activeTiltCard.style.transform = "";
+        activeTiltCard = null;
+      }
+    },
+    { signal: scope.signal }
+  );
 }
