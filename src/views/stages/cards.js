@@ -168,7 +168,7 @@ export function renderStageCards(panel, unit, { scope, switchStage }) {
 
   const handleMic = (btn) => {
     startSpeakCheck(w.word, btn, (res) => {
-      if (res.score >= 75) {
+      if (!res.offlineMode && res.score >= 75) {
         store.actions.markWordMastered(unit.id, w.word);
         rewardBeads(res.score >= 90 ? 3 : 2, `🎤 发音 ${res.score} 分！${w.word}`);
       }

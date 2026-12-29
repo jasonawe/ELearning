@@ -27,9 +27,62 @@ export function renderSpeechScoreHtml(targetText, lastResult = store.getUi().las
   const res = lastResult;
   if (!res || res.target !== targetText) return "";
 
+  if (res.offlineMode) {
+    const secStr = ((res.spokenMs || 0) / 1000).toFixed(1);
+    return `
+      <div class="speech-score-card score-mid">
+        <div class="score-hero-row">
+          <div class="score-ring-wrap">
+            <svg class="score-ring-svg" viewBox="0 0 86 86">
+              <circle class="score-ring-bg" cx="43" cy="43" r="36"></circle>
+              <circle class="score-ring-fg" cx="43" cy="43" r="36"
+                      stroke="${res.rankColor}"
+                      stroke-dasharray="226.2"
+                      stroke-dashoffset="${(226.2 * (1 - res.loudness / 100)).toFixed(1)}"></circle>
+            </svg>
+            <div class="score-ring-center">
+              <span class="score-ring-num" style="font-size:1.35rem;">🎙️</span>
+              <span class="score-rank-tag" style="background:${res.rankColor}">离线录音</span>
+            </div>
+          </div>
+
+          <div style="flex:1;">
+            <div style="font-weight:900; font-size:1.02rem; margin-bottom:4px;">${res.stars} ${escapeHtml(res.comment)}</div>
+            <div style="font-size:0.82rem; color:var(--muted); font-weight:700;">
+              ⚠️ 当前网络未连上浏览器语音识别，<b>未进行 AI 打分</b>（不会误判对错）；请回放对比标准音自查！
+            </div>
+          </div>
+        </div>
+
+        <div class="sub-metrics-grid" style="grid-template-columns: repeat(2, 1fr);">
+          <div class="sub-metric-box">
+            <div class="sub-metric-head"><span>🔊 录音音量</span><span>${res.loudness}%</span></div>
+            <div class="sub-metric-bar"><div class="sub-metric-fill" style="width:${res.loudness}%; background:#CE849B;"></div></div>
+          </div>
+          <div class="sub-metric-box">
+            <div class="sub-metric-head"><span>⏱️ 录音时长</span><span>${secStr} 秒</span></div>
+            <div class="sub-metric-bar"><div class="sub-metric-fill" style="width:${Math.min(100, Math.round((res.spokenMs || 0) / 30))}%; background:#769EC4;"></div></div>
+          </div>
+        </div>
+
+        <div class="score-actions">
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button class="btn btn-secondary btn-sm" id="btn-score-compare-listen">🔊 听标准音</button>
+            ${
+              res.audioUrl
+                ? `<button class="btn btn-warning btn-sm" id="btn-score-play-mine">🎧 听我刚才的录音</button>`
+                : ""
+            }
+          </div>
+          <button class="btn btn-mic btn-sm" id="btn-score-retry">🎤 重新录制</button>
+        </div>
+      </div>
+    `;
+  }
+
   const radius = 36;
   const circumference = 2 * Math.PI * radius;
-  const offset = circumference * (1 - res.score / 100);
+  const offset = circumference * (1 - (res.score || 0) / 100);
   const diffHtml = res.wordDiffs
     .map((d) => {
       const cls = d.hit === true ? "word-hit" : d.hit === false ? "word-miss" : "";
@@ -64,8 +117,8 @@ export function renderSpeechScoreHtml(targetText, lastResult = store.getUi().las
 
       <div class="sub-metrics-grid">
         <div class="sub-metric-box">
-          <div class="sub-metric-head"><span>🎯 准确度</span><span>${res.offlineMode ? "离线未检测" : `${res.accuracy}%`}</span></div>
-          <div class="sub-metric-bar"><div class="sub-metric-fill" style="width:${res.offlineMode ? 0 : res.accuracy}%; background:#10B981;"></div></div>
+          <div class="sub-metric-head"><span>🎯 准确度</span><span>${res.accuracy}%</span></div>
+          <div class="sub-metric-bar"><div class="sub-metric-fill" style="width:${res.accuracy}%; background:#10B981;"></div></div>
         </div>
         <div class="sub-metric-box">
           <div class="sub-metric-head"><span>🌊 流畅度</span><span>${res.fluency}%</span></div>
@@ -236,7 +289,9 @@ export function startSpeakCheck(targetText, btnEl, onResult) {
     result.audioUrl = audioUrl;
     store.setUi({ lastSpeechResult: result });
 
-    if (result.score >= 80) {
+    if (result.offlineMode) {
+      playSfx("pop");
+    } else if (result.score >= 80) {
       playSfx("iron");
       burstBeadParticles(28);
     } else if (result.score >= 65) {

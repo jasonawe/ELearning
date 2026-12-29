@@ -323,7 +323,9 @@ export function renderStageTheatre(panel, unit, { scope, switchStage }) {
         const item = storySentences[idx];
         if (!item) return;
         startSpeakCheck(item.en, btn, (res) => {
-          if (res.score >= 75) {
+          if (res.offlineMode) {
+            showToast("🎧 已录下原声（当前网络无法语音打分，请听原音对比自查～）");
+          } else if (res.score >= 75) {
             rewardBeads(res.score >= 90 ? 3 : 2, `🎤 课文跟读 ${res.score} 分！`);
           } else {
             showToast(`🎤 本次得分 ${res.score} 分，先听一遍原音再试试～`);
@@ -375,7 +377,9 @@ export function renderStageTheatre(panel, unit, { scope, switchStage }) {
       const line = unit.dialogue[Number(btn.dataset.micLine)];
       if (!line) return;
       startSpeakCheck(line.en, btn, (res) => {
-        if (res.score >= 75) {
+        if (res.offlineMode) {
+          showToast("🎧 已录下原声（当前网络无法语音打分，请听原音对比自查～）");
+        } else if (res.score >= 75) {
           rewardBeads(res.score >= 90 ? 3 : 2, `🎤 对话跟读 ${res.score} 分！`);
         } else {
           showToast(`🎤 本次得分 ${res.score} 分（听到：${res.heard}），再听一遍原音试试～`);

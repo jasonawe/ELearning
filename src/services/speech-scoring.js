@@ -94,26 +94,24 @@ export function evaluatePronunciation(targetText, alternatives, peakVolume = 0.5
         bestDiffs = diffs;
       }
     });
-  } else {
-    // 离线声学兜底（浏览器语音识别不可用时诚实标注离线模式，不伪造准确度绿字）
-    const expectedMs = Math.max(650, targetNorm.length * 95);
-    const durRatio = Math.min(spokenMs, expectedMs) / Math.max(spokenMs, expectedMs, 1);
-    const voiceDetected = peakVolume > 0.06;
-    bestAcc = null;
-    bestFluency = voiceDetected ? Math.round(72 + durRatio * 20) : 50;
-    bestScore = voiceDetected ? Math.round(70 + Math.min(15, peakVolume * 20)) : 52;
-    bestHeard = voiceDetected
-      ? "离线声学评估：当前网络未连上语音转文字，无法校验词准不准，请点下方对比标准音自查"
-      : "声音偏小或未授权麦克风，靠近再大声读一遍哦";
   }
 
-  const loudness = Math.round(Math.min(100, Math.max(48, 52 + peakVolume * 75)));
-  let finalScore = hasTranscript
-    ? Math.round(Math.min(100, bestScore * 0.84 + (bestAcc >= 25 ? loudness * 0.16 : 0)))
-    : Math.round(Math.min(88, bestScore * 0.8 + loudness * 0.2));
+  const voiceDetected = peakVolume > 0.06;
+  const loudness = Math.round(Math.min(100, Math.max(0, voiceDetected ? 48 + peakVolume * 75 : peakVolume * 400)));
+  let finalScore = null;
 
-  if (hasTranscript && bestAcc < 25) {
-    finalScore = Math.min(finalScore, 24);
+  if (!hasTranscript) {
+    // 离线录音模式：未连上浏览器语音转文字时，绝不伪造分数与流畅度，只诚实提供原声对比与音量检测
+    bestAcc = null;
+    bestFluency = null;
+    bestHeard = voiceDetected
+      ? "当前网络未连上浏览器语音识别，无法自动判分，请点击下方对比原音自查"
+      : "未检测到清晰人声，请靠近麦克风再试一次";
+  } else {
+    finalScore = Math.round(Math.min(100, bestScore * 0.84 + (bestAcc >= 25 ? loudness * 0.16 : 0)));
+    if (bestAcc < 25) {
+      finalScore = Math.min(finalScore, 24);
+    }
   }
 
   let rank = "B";
@@ -123,11 +121,13 @@ export function evaluatePronunciation(targetText, alternatives, peakVolume = 0.5
   let comment = "读得不太对哦！先点「🔊 听标准音」再跟着读一遍吧～";
 
   if (!hasTranscript) {
-    rank = "录";
-    rankColor = "#6366F1";
+    rank = "录音";
+    rankColor = "#769EC4";
     stars = "🎧";
     level = "mid";
-    comment = "已录下你的原声！当前为离线模式，点下方对比听标准音和自己的录音吧～";
+    comment = voiceDetected
+      ? "已录下你的原声！（离线模式不自动打分，请回放对比标准音自查）"
+      : "声音太小啦，请靠近麦克风再大声读一遍～";
   } else if (finalScore >= 90) {
     rank = "S";
     rankColor = "#10B981";
@@ -158,6 +158,8 @@ export function evaluatePronunciation(targetText, alternatives, peakVolume = 0.5
     target: targetText,
     heard: bestHeard,
     offlineMode: !hasTranscript,
+    voiceDetected,
+    spokenMs: Math.max(0, Math.round(spokenMs || 0)),
     score: finalScore,
     accuracy: bestAcc,
     fluency: bestFluency,

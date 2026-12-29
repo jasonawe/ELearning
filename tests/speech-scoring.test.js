@@ -50,23 +50,27 @@ describe("src/services/speech-scoring 跟读打分算法", () => {
     expect(res.wordDiffs.every((d) => d.hit === false)).toBe(true);
   });
 
-  it("国内网络无 SpeechRecognition 返回（alternatives 为空）时诚实标注离线模式且不伪造准确度", () => {
+  it("国内网络无 SpeechRecognition 返回（alternatives 为空）时诚实标注离线录音模式，不伪造分数与准确度", () => {
     const loud = evaluatePronunciation("What do you like doing?", [], 0.45, 2100);
     expect(loud.offlineMode).toBe(true);
     expect(loud.accuracy).toBeNull();
-    expect(Number.isInteger(loud.score)).toBe(true);
-    expect(loud.heard).toContain("离线声学评估");
+    expect(loud.fluency).toBeNull();
+    expect(loud.score).toBeNull();
+    expect(loud.voiceDetected).toBe(true);
+    expect(loud.loudness).toBeGreaterThan(60);
     expect(loud.wordDiffs).toHaveLength(5);
     expect(loud.wordDiffs.every((d) => d.hit === null)).toBe(true);
 
     const quiet = evaluatePronunciation("hobby", [], 0.02, 500);
-    expect(Number.isInteger(quiet.score)).toBe(true);
-    expect(quiet.score).toBeLessThan(loud.score);
+    expect(quiet.offlineMode).toBe(true);
+    expect(quiet.score).toBeNull();
+    expect(quiet.voiceDetected).toBe(false);
+    expect(quiet.loudness).toBeLessThan(loud.loudness);
 
-    // 纯空格识别结果也应自动回退离线声学评估
+    // 纯空格识别结果也应自动回退离线录音模式
     const blank = evaluatePronunciation("hobby", [{ transcript: "   ", confidence: 0 }], 0.45, 1000);
     expect(blank.offlineMode).toBe(true);
-    expect(blank.heard).toContain("离线声学评估");
+    expect(blank.score).toBeNull();
   });
 
   it("computeSpeakDurationMs 为单词分配 6-8 秒，为句子分配 12-25 秒", () => {
