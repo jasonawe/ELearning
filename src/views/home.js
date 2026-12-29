@@ -236,38 +236,25 @@ export function renderHome(
     });
   });
 
-  const bind3dTiltCard = (card, maxRx = 9, maxRy = 11, liftY = -6, accentHex = null) => {
+  const bindBeadCardHover = (card, accentHex = null) => {
     let lastSparkAt = 0;
     card.addEventListener("mouseenter", () => {
       const now = Date.now();
-      if (now - lastSparkAt > 650) {
+      if (now - lastSparkAt > 700) {
         lastSparkAt = now;
         spawnCardHoverBeads(card.getBoundingClientRect(), accentHex);
       }
-    });
-    card.addEventListener("mousemove", (e) => {
-      const rect = card.getBoundingClientRect();
-      const px = e.clientX - rect.left;
-      const py = e.clientY - rect.top;
-      card.style.setProperty("--mx", `${px}px`);
-      card.style.setProperty("--my", `${py}px`);
-      const x = px / rect.width - 0.5;
-      const y = py / rect.height - 0.5;
-      card.style.transform = `perspective(900px) translateY(${liftY}px) rotateX(${(-y * maxRx).toFixed(1)}deg) rotateY(${(x * maxRy).toFixed(1)}deg)`;
-    });
-    card.addEventListener("mouseleave", () => {
-      card.style.transform = "";
     });
   };
 
   const rewardColors = ["#D995AA", "#8BB0D2", "#E2B37D"];
   main.querySelectorAll(".reward-step-card").forEach((card, i) => {
-    bind3dTiltCard(card, 8, 10, -5, rewardColors[i % rewardColors.length]);
+    bindBeadCardHover(card, rewardColors[i % rewardColors.length]);
   });
 
   main.querySelectorAll("[data-open-unit]").forEach((card) => {
     card.addEventListener("click", () => openUnit(card.dataset.openUnit));
     const unitAccent = card.style.getPropertyValue("--uc").trim() || null;
-    bind3dTiltCard(card, 10, 12, -7, unitAccent);
+    bindBeadCardHover(card, unitAccent);
   });
 }
