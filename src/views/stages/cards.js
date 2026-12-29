@@ -21,25 +21,44 @@ export function renderStageCards(panel, unit, { scope, switchStage }) {
   const isDone = !!state.mastered[key];
 
   if (ui.showQuickWall) {
+    const keyCount = unit.words.filter((item) => item.keyWord).length;
     const tilesHtml = unit.words
-      .map(
-        (item, i) => `
-        <div class="quick-word-tile ${item.keyWord ? "is-key" : ""}" data-jump-word="${i}">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-            <span style="font-size:1.15rem; font-weight:900;">${item.emoji} ${renderHighlightedWord(item.word, item.highlight)}</span>
-            ${item.keyWord ? `<span class="key-star-badge" style="margin:0;">⭐ 必考</span>` : ""}
+      .map((item, i) => {
+        const mastered = !!state.mastered[`${unit.id}:${item.word}`];
+        return `
+        <article class="quick-word-tile ${item.keyWord ? "is-key" : ""} ${mastered ? "is-done" : ""}" data-jump-word="${i}">
+          <div class="qw-top">
+            <div class="qw-title-group">
+              <span class="qw-emoji-orb">${item.emoji}</span>
+              <div class="qw-word-col">
+                <div class="qw-word">${renderHighlightedWord(item.word, item.highlight)}</div>
+                <div class="qw-badges">
+                  ${item.keyWord ? `<span class="qw-key-pill">⭐ 必考重点</span>` : ""}
+                  ${mastered ? `<span class="qw-done-pill">✅ 已掌握</span>` : ""}
+                  ${item.chunks ? `<span class="qw-chunk-pill">${escapeHtml(item.chunks)}</span>` : ""}
+                </div>
+              </div>
+            </div>
+            <button class="qw-speak-btn" type="button" data-speak-word="${i}" title="点击听标准读音" aria-label="朗读 ${escapeHtml(item.word)}">
+              🔊
+            </button>
           </div>
-          <div style="color:#D9486B; font-weight:800; font-size:0.9rem; margin-bottom:4px;">${escapeHtml(item.zh)} <span style="color:var(--muted); font-weight:600; font-size:0.8rem;">${escapeHtml(item.ipa)}</span></div>
-          ${item.formula ? `<div style="font-size:0.78rem; color:#3730A3; font-weight:700;">${escapeHtml(item.formula)}</div>` : ""}
-        </div>
-      `
-      )
+
+          <div class="qw-meaning-row">
+            <span class="qw-zh">${escapeHtml(item.zh)}</span>
+            <span class="qw-ipa">${escapeHtml(item.pos || "")} ${escapeHtml(item.ipa || "")}</span>
+          </div>
+
+          ${item.formula ? `<div class="qw-formula">${escapeHtml(item.formula)}</div>` : ""}
+        </article>
+      `;
+      })
       .join("");
 
     panel.innerHTML = `
-      <div>
-        <div class="card-counter">
-          <span>📋 本单元重点词速记墙（共 ${total} 词 · 荧光标出必考拼写点 · 点击任意卡片发音并细看）</span>
+      <div class="quick-wall-wrap">
+        <div class="card-counter quick-wall-header">
+          <span>📋 本单元重点词速记墙（共 <b>${total}</b> 词 · <b>${keyCount}</b> 个 ⭐ 必考重点 · 点 <b>🔊</b> 听读音，点卡片进 3D 精学）</span>
           <button class="btn btn-primary btn-sm" id="btn-toggle-wall">🃏 切回 3D 单卡模式</button>
         </div>
         <div class="quick-wall-grid">${tilesHtml}</div>
@@ -49,6 +68,19 @@ export function renderStageCards(panel, unit, { scope, switchStage }) {
     document.getElementById("btn-toggle-wall").addEventListener("click", () => {
       store.setUi({ showQuickWall: false }, "view");
     });
+
+    panel.querySelectorAll("[data-speak-word]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const idx = Number(btn.dataset.speakWord);
+        const target = unit.words[idx];
+        if (!target) return;
+        btn.classList.add("is-speaking");
+        setTimeout(() => btn.classList.remove("is-speaking"), 520);
+        speak(target.word);
+      });
+    });
+
     panel.querySelectorAll("[data-jump-word]").forEach((tile) => {
       tile.addEventListener("click", () => {
         const idx = Number(tile.dataset.jumpWord);
