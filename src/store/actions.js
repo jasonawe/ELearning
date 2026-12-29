@@ -37,6 +37,38 @@ export function createActions({ state, ui, persist, notify, now, today }) {
       };
     },
 
+    markUnitTask(unitId, taskType, key = null) {
+      if (!state.unitProgress || typeof state.unitProgress !== "object") {
+        state.unitProgress = {};
+      }
+      if (!state.unitProgress[unitId]) {
+        state.unitProgress[unitId] = {
+          phrasesHeard: {},
+          listenDone: false,
+          spellDone: false,
+          theatreSentencesDone: false,
+          readingSolved: {}
+        };
+      }
+      const prog = state.unitProgress[unitId];
+      if (!prog.phrasesHeard) prog.phrasesHeard = {};
+      if (!prog.readingSolved) prog.readingSolved = {};
+
+      if (taskType === "phrase" && key !== null) {
+        prog.phrasesHeard[String(key)] = true;
+      } else if (taskType === "listen") {
+        prog.listenDone = true;
+      } else if (taskType === "spell") {
+        prog.spellDone = true;
+      } else if (taskType === "theatreSentences") {
+        prog.theatreSentencesDone = true;
+      } else if (taskType === "reading" && key !== null) {
+        prog.readingSolved[String(key)] = true;
+      }
+      persist();
+      return prog;
+    },
+
     markWordMastered(unitId, word) {
       const key = `${unitId}:${word}`;
       state.mastered[key] = true;

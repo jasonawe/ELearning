@@ -16,7 +16,9 @@ function renderClickableStorySentence(sentence, unitTokenSet) {
 
 function prepareSentence(unit) {
   const ui = store.getUi();
-  const s = unit.sentences[ui.sentenceIdx];
+  const persistedReadingSolved = store.getState().unitProgress?.[unit.id]?.readingSolved || {};
+  const persistedSentencesDone = !!store.getState().unitProgress?.[unit.id]?.theatreSentencesDone;
+  const s = persistedSentencesDone ? null : unit.sentences[ui.sentenceIdx];
   if (!s) return;
   ui.sentencePool = shuffle(s.words.map((w, idx) => ({ id: `w_${idx}`, text: w, used: false })));
   ui.sentenceChosen = [];
@@ -54,7 +56,9 @@ export function renderStageTheatre(panel, unit, { scope, switchStage }) {
     )
     .join("");
 
-  const s = unit.sentences[ui.sentenceIdx];
+  const persistedReadingSolved = store.getState().unitProgress?.[unit.id]?.readingSolved || {};
+  const persistedSentencesDone = !!store.getState().unitProgress?.[unit.id]?.theatreSentencesDone;
+  const s = persistedSentencesDone ? null : unit.sentences[ui.sentenceIdx];
   const sentenceBoxHtml = s
     ? `
       <p style="font-weight:800; color:var(--primary-dark); margin-bottom:6px;">
@@ -167,7 +171,7 @@ export function renderStageTheatre(panel, unit, { scope, switchStage }) {
           <div class="story-quiz-title">🧠 读完小挑战（每答对 1 题 +4 颗豆）</div>
           ${unit.reading.questions
             .map((item, qIdx) => {
-              const solved = !!ui.readingAnswers[`${unit.id}:${qIdx}`];
+              const solved = !!ui.readingAnswers[`${unit.id}:${qIdx}`] || !!persistedReadingSolved[String(qIdx)];
               return `
                 <div class="reading-q-card">
                   <div style="font-weight:800; font-size:0.94rem;">Q${qIdx + 1}. ${escapeHtml(item.q)} ${solved ? `<span style="color:#3A785D;">✅ 答对啦！</span>` : ""}</div>
@@ -352,6 +356,7 @@ export function renderStageTheatre(panel, unit, { scope, switchStage }) {
         const qObj = unit.reading.questions[qIdx];
         if (oIdx === qObj.answer) {
           ui.readingAnswers[`${unit.id}:${qIdx}`] = true;
+          store.actions.markUnitTask(unit.id, "reading", qIdx);
           playSfx("correct");
           rewardBeads(4, "阅读理解答对啦！");
           store.notify("view");
@@ -440,7 +445,9 @@ export function renderStageTheatre(panel, unit, { scope, switchStage }) {
 
     document.getElementById("btn-sentence-next")?.addEventListener("click", () => {
       ui.sentenceIdx++;
-      if (ui.sentenceIdx < unit.sentences.length) {
+      if (ui.sentenceIdx >= unit.sentences.length) {
+        store.actions.markUnitTask(unit.id, "theatreSentences");
+      } else {
         prepareSentence(unit);
       }
       store.notify("view");

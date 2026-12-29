@@ -127,6 +127,7 @@ export function renderStageSpell(panel, unit, { scope, switchStage }) {
 
   const renderWordView = () => {
     if (ui.spellIdx >= ui.spellList.length) {
+      store.actions.markUnitTask(unit.id, "spell");
       panel.innerHTML = `
         <div class="spell-wrap" style="padding: 28px 0;">
           <div style="font-size:3.5rem; margin-bottom:10px;">🏆</div>

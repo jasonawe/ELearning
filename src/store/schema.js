@@ -22,6 +22,7 @@ export function defaultPersistedState(today = todayStr()) {
     matchBest: {},
     mistakes: [],
     unitBoards: {},
+    unitProgress: {},
     freeArtworks: [],
     freeDrafts: [],
     vouchers: []
@@ -118,6 +119,7 @@ export function migrateState(raw, today = todayStr()) {
   if (!isPlainObject(merged.matchBest)) merged.matchBest = {};
   if (!Array.isArray(merged.mistakes)) merged.mistakes = [];
   if (!isPlainObject(merged.unitBoards)) merged.unitBoards = {};
+  if (!isPlainObject(merged.unitProgress)) merged.unitProgress = {};
   if (!Array.isArray(merged.freeArtworks)) merged.freeArtworks = [];
   if (!Array.isArray(merged.freeDrafts)) merged.freeDrafts = [];
   if (!Array.isArray(merged.vouchers)) merged.vouchers = [];

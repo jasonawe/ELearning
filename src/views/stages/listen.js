@@ -149,6 +149,7 @@ export function renderStageListen(panel, unit, { scope, switchStage }) {
           const allDone = ui.matchTiles.every((t) => t.matched);
           if (allDone) {
             ui.matchDone = true;
+            store.actions.markUnitTask(unit.id, "listen");
             ui.matchElapsed = (Date.now() - ui.matchStartTime) / 1000;
             const elapsedRounded = Number(ui.matchElapsed.toFixed(1));
             const isRecord = store.actions.recordMatchBest(unit.id, elapsedRounded);
@@ -171,6 +172,7 @@ export function renderStageListen(panel, unit, { scope, switchStage }) {
   if (!ui.quizList.length) initListenStage(unit);
 
   if (ui.quizIdx >= ui.quizList.length) {
+    store.actions.markUnitTask(unit.id, "listen");
     panel.innerHTML = `
       ${modeSwitchHtml}
       <div class="quiz-wrap" style="padding: 28px 0;">

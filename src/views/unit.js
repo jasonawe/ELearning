@@ -1,6 +1,6 @@
 import { BEAD_PATTERNS } from "../data/patterns.js";
 import { store } from "../store/index.js";
-import { getCurrentUnit, getUnitBoard } from "../store/selectors.js";
+import { getCurrentUnit, getUnitBoard, getUnitStageStatus } from "../store/selectors.js";
 import { speak } from "../services/audio.js";
 import { spawnCardHoverBeads } from "../services/fx-canvas.js";
 import { escapeHtml } from "../utils/dom.js";
@@ -74,9 +74,17 @@ export function renderUnit(main, scope) {
     `
     : "";
 
+  const stageStatus = getUnitStageStatus(state, unit);
   const tabsHtml = STAGES.map((s) => {
-    const icon = s.isBeadTab ? (pat ? pat.emoji : s.icon) : s.icon;
-    const label = s.isBeadTab ? `${s.label} (${placedCount}/${reqCount})` : s.label;
+    const icon = s.isBeadTab ? (stageStatus.allCleared ? (pat ? pat.emoji : s.icon) : "🔒") : s.icon;
+    let label = s.label;
+    if (s.isBeadTab) {
+      label = stageStatus.allCleared
+        ? `${s.label} (${placedCount}/${reqCount})`
+        : `${s.label} (${stageStatus.doneCount}/5解锁)`;
+    } else if (stageStatus[s.id]) {
+      label = `${s.label} ✅`;
+    }
     return `
       <button class="stage-tab ${s.isBeadTab ? "bead-tab" : ""} ${ui.stage === s.id ? "active" : ""}" data-stage="${s.id}">
         <span class="tab-icon">${icon}</span>

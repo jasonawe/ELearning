@@ -1,9 +1,14 @@
+import { store } from "../../store/index.js";
 import { playSfx, speak } from "../../services/audio.js";
 import { escapeHtml, renderHighlightedWord } from "../../utils/dom.js";
 
 export function renderStagePhrases(panel, unit, { switchStage }) {
+  const state = store.getState();
+  const heardMap = state.unitProgress?.[unit.id]?.phrasesHeard || {};
   const phrases = unit.phrases || [];
   const sentences = unit.keySentences || [];
+  const phrasesHeardCount = phrases.filter((_, i) => !!heardMap[`p_${i}`]).length;
+  const sentsHeardCount = sentences.filter((_, i) => !!heardMap[`s_${i}`]).length;
 
   const padNum = (n) => String(n + 1).padStart(2, "0");
 
@@ -15,7 +20,7 @@ export function renderStagePhrases(panel, unit, { switchStage }) {
         <article class="ps-card ps-phrase-card" data-speak-phrase="${i}">
           <div class="ps-card-top">
             <div class="ps-title-wrap">
-              <span class="ps-index-pill ps-index-phrase">${padNum(i)}</span>
+              <span class="ps-index-pill ps-index-phrase">${padNum(i)}${heardMap[`p_${i}`] ? " ✅" : ""}</span>
               <div class="ps-en">${renderHighlightedWord(p.en, p.highlight)}</div>
             </div>
             <button class="qw-speak-btn ps-speak-btn" type="button" data-speak-phrase-only="${i}" title="朗读短语" aria-label="朗读短语 ${escapeHtml(p.en)}">
@@ -47,7 +52,7 @@ export function renderStagePhrases(panel, unit, { switchStage }) {
         <article class="ps-card ps-sentence-card" data-speak-keysent="${i}">
           <div class="ps-card-top">
             <div class="ps-title-wrap">
-              <span class="ps-index-pill ps-index-sent">必背 ${padNum(i)}</span>
+              <span class="ps-index-pill ps-index-sent">必背 ${padNum(i)}${heardMap[`s_${i}`] ? " ✅" : ""}</span>
               <div class="ps-en ps-sent-en">${escapeHtml(s.en)}</div>
             </div>
             <button class="qw-speak-btn ps-speak-btn ps-speak-rose" type="button" data-speak-keysent-btn="${i}" title="朗读句型" aria-label="朗读句型">
@@ -82,7 +87,7 @@ export function renderStagePhrases(panel, unit, { switchStage }) {
               <p>点 🔊 听短语，点下方例句听整句跟读</p>
             </div>
           </div>
-          <span class="ps-count-pill">${phrases.length} 组</span>
+          <span class="ps-count-pill">${phrasesHeardCount}/${phrases.length} 已听</span>
         </div>
         <div class="ps-card-list">${phrasesHtml}</div>
       </section>
@@ -96,7 +101,7 @@ export function renderStagePhrases(panel, unit, { switchStage }) {
               <p>点 🔊 反复跟读，牢记下方必考语法点</p>
             </div>
           </div>
-          <span class="ps-count-pill ps-count-rose">${sentences.length} 句</span>
+          <span class="ps-count-pill ps-count-rose">${sentsHeardCount}/${sentences.length} 已听</span>
         </div>
         <div class="ps-card-list">${sentencesHtml}</div>
         <div class="ps-footer-cta">
@@ -112,51 +117,67 @@ export function renderStagePhrases(panel, unit, { switchStage }) {
     setTimeout(() => btn.classList.remove("is-speaking"), 520);
   };
 
+  const markHeard = (key) => {
+    const wasHeard = !!store.getState().unitProgress?.[unit.id]?.phrasesHeard?.[key];
+    store.actions.markUnitTask(unit.id, "phrase", key);
+    if (!wasHeard) store.notify("view");
+  };
+
   panel.querySelectorAll("[data-speak-phrase-only]").forEach((btn) => {
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
-      const p = phrases[Number(btn.dataset.speakPhraseOnly)];
+      const idx = Number(btn.dataset.speakPhraseOnly);
+      const p = phrases[idx];
       if (!p) return;
       pulseBtn(btn);
       speak(p.en);
+      markHeard(`p_${idx}`);
     });
   });
 
   panel.querySelectorAll("[data-speak-phrase-ex]").forEach((el) => {
     el.addEventListener("click", (e) => {
       e.stopPropagation();
-      const p = phrases[Number(el.dataset.speakPhraseEx)];
+      const idx = Number(el.dataset.speakPhraseEx);
+      const p = phrases[idx];
       if (!p) return;
       speak(p.example || p.en);
       playSfx("pop");
+      markHeard(`p_${idx}`);
     });
   });
 
   panel.querySelectorAll("[data-speak-phrase]").forEach((el) => {
     el.addEventListener("click", () => {
-      const p = phrases[Number(el.dataset.speakPhrase)];
+      const idx = Number(el.dataset.speakPhrase);
+      const p = phrases[idx];
       if (!p) return;
       pulseBtn(el.querySelector(".ps-speak-btn"));
       speak(p.en);
+      markHeard(`p_${idx}`);
     });
   });
 
   panel.querySelectorAll("[data-speak-keysent-btn]").forEach((btn) => {
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
-      const s = sentences[Number(btn.dataset.speakKeysentBtn)];
+      const idx = Number(btn.dataset.speakKeysentBtn);
+      const s = sentences[idx];
       if (!s) return;
       pulseBtn(btn);
       speak(s.en);
+      markHeard(`s_${idx}`);
     });
   });
 
   panel.querySelectorAll("[data-speak-keysent]").forEach((el) => {
     el.addEventListener("click", () => {
-      const s = sentences[Number(el.dataset.speakKeysent)];
+      const idx = Number(el.dataset.speakKeysent);
+      const s = sentences[idx];
       if (!s) return;
       pulseBtn(el.querySelector(".ps-speak-btn"));
       speak(s.en);
+      markHeard(`s_${idx}`);
     });
   });
 

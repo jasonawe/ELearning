@@ -66,13 +66,56 @@ export function countIronedTotal(state) {
   return unitIroned + (state.freeArtworks ? state.freeArtworks.length : 0);
 }
 
-export function isUnitCleared(state, unit) {
-  if (!unit) return false;
-  const board = state.unitBoards?.[unit.id];
-  if (board && board.ironed) return true;
+export function getUnitStageStatus(state, unit) {
+  if (!unit) {
+    return {
+      cards: false,
+      phrases: false,
+      listen: false,
+      spell: false,
+      theatre: false,
+      doneCount: 0,
+      allCleared: false
+    };
+  }
+  const prog = state.unitProgress?.[unit.id] || {};
+  const phrasesHeard = prog.phrasesHeard || {};
+  const readingSolved = prog.readingSolved || {};
+
   const words = unit.words || [];
-  if (words.length === 0) return false;
-  return words.every((w) => !!state.mastered?.[`${unit.id}:${w.word}`]);
+  const cards = words.length > 0 && words.every((w) => !!state.mastered?.[`${unit.id}:${w.word}`]);
+
+  const phraseList = unit.phrases || [];
+  const sentList = unit.keySentences || [];
+  const allPhrasesHeard = phraseList.every((_, i) => !!phrasesHeard[`p_${i}`]);
+  const allKeySentHeard = sentList.every((_, i) => !!phrasesHeard[`s_${i}`]);
+  const phrases = allPhrasesHeard && allKeySentHeard;
+
+  const listen = !!prog.listenDone;
+  const spell = !!prog.spellDone;
+
+  const unscrambles = unit.sentences || [];
+  const readingQs = unit.reading?.questions || [];
+  const sentencesOk = unscrambles.length === 0 || !!prog.theatreSentencesDone;
+  const readingOk = readingQs.every((_, i) => !!readingSolved[String(i)]);
+  const theatre = sentencesOk && readingOk;
+
+  const list = [cards, phrases, listen, spell, theatre];
+  const doneCount = list.filter(Boolean).length;
+
+  return {
+    cards,
+    phrases,
+    listen,
+    spell,
+    theatre,
+    doneCount,
+    allCleared: doneCount === 5
+  };
+}
+
+export function isUnitCleared(state, unit) {
+  return getUnitStageStatus(state, unit).allCleared;
 }
 
 export function countClearedUnits(state) {
@@ -86,14 +129,15 @@ export function getPatternUnlockInfo(state, patternId) {
   const book = getCurrentBook(state);
   const linkedUnit = book.units.find((u) => u.patternId === patternId);
   if (linkedUnit) {
-    const unlocked = isUnitCleared(state, linkedUnit);
+    const st = getUnitStageStatus(state, linkedUnit);
     return {
-      unlocked,
+      unlocked: st.allCleared,
       unitId: linkedUnit.id,
       unitNumber: linkedUnit.number,
-      requirementText: unlocked
-        ? `已通关 ${linkedUnit.number} 解锁`
-        : `通关 ${linkedUnit.number}（${linkedUnit.zhTitle}）解锁`
+      doneCount: st.doneCount,
+      requirementText: st.allCleared
+        ? `已通关 ${linkedUnit.number} 全部 1–5 关`
+        : `完成 ${linkedUnit.number} 第 1–5 关解锁（已完成 ${st.doneCount}/5 关）`
     };
   }
 

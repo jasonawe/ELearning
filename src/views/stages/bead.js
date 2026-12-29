@@ -1,7 +1,7 @@
 import { BEAD_PALETTE } from "../../data/palette.js";
 import { BEAD_PATTERNS } from "../../data/patterns.js";
 import { store } from "../../store/index.js";
-import { getUnitBoard } from "../../store/selectors.js";
+import { getUnitBoard, getUnitStageStatus } from "../../store/selectors.js";
 import { playSfx } from "../../services/audio.js";
 import { burstBeadParticles } from "../../services/fx-canvas.js";
 import { showToast } from "../../utils/dom.js";
@@ -37,6 +37,55 @@ export function renderStageBead(panel, unit, { scope, switchStage }) {
   const ui = store.getUi();
   const pat = BEAD_PATTERNS[unit.patternId];
   const board = getUnitBoard(state, unit.id);
+  const stageStatus = getUnitStageStatus(state, unit);
+
+  if (!stageStatus.allCleared) {
+    const tasks = [
+      { id: "cards", icon: "🃏", title: "第 1 关 · 单词豆豆卡", desc: `掌握本单元全部 ${(unit.words || []).length} 个单词`, done: stageStatus.cards },
+      { id: "phrases", icon: "🧩", title: "第 2 关 · 短语与句型", desc: "听完本单元所有短语搭配与必背核心句型", done: stageStatus.phrases },
+      { id: "listen", icon: "🎧", title: "第 3 关 · 听音抓豆豆", desc: "通关听音四选一或拼豆配对消消乐", done: stageStatus.listen },
+      { id: "spell", icon: "🫧", title: "第 4 关 · 字母拼豆板", desc: "完成本单元全部单词拼写挑战", done: stageStatus.spell },
+      { id: "theatre", icon: "🎭", title: "第 5 关 · 对话与阅读", desc: "完成句型拼拼乐与 Extend 课文阅读挑战", done: stageStatus.theatre }
+    ];
+
+    panel.innerHTML = `
+      <div class="bead-lock-gate">
+        <div class="bead-lock-icon">🔒</div>
+        <h3>完成本单元第 1–5 关全部任务，解锁「${pat.emoji} ${pat.name}」拼豆台与图鉴！</h3>
+        <p class="bead-lock-sub">
+          当前已完成 <b>${stageStatus.doneCount} / 5</b> 关 · 全部完成后即可解锁本单元 3D 图鉴并亲手拼出挂件哦～
+        </p>
+        <div class="bead-lock-list">
+          ${tasks
+            .map(
+              (t) => `
+            <div class="bead-lock-row ${t.done ? "is-done" : ""}">
+              <div class="bead-lock-left">
+                <span class="bead-lock-orb">${t.icon}</span>
+                <div>
+                  <div class="bead-lock-title">${t.title}</div>
+                  <div class="bead-lock-desc">${t.desc}</div>
+                </div>
+              </div>
+              ${
+                t.done
+                  ? `<span class="qw-done-pill" style="font-size:0.8rem; padding:5px 12px;">✅ 已完成</span>`
+                  : `<button type="button" class="btn btn-primary btn-sm" data-jump-stage="${t.id}">去完成 →</button>`
+              }
+            </div>
+          `
+            )
+            .join("")}
+        </div>
+      </div>
+    `;
+
+    panel.querySelectorAll("[data-jump-stage]").forEach((btn) => {
+      btn.addEventListener("click", () => switchStage(btn.dataset.jumpStage));
+    });
+    return;
+  }
+
   const requiredCells = getPatternRequiredCells(unit.patternId);
   const placedCount = requiredCells.filter((c) => board.placed[c.key]).length;
   const isComplete = placedCount === requiredCells.length && requiredCells.length > 0;
