@@ -96,9 +96,6 @@ export function renderUnit(main, scope) {
         <h2>${unit.emoji} ${unit.number} · ${escapeHtml(unit.title)}（${escapeHtml(unit.zhTitle)}）</h2>
       </div>
       <div class="unit-header-actions">
-        <button class="btn btn-ghost btn-sm" id="btn-toggle-unit-topbar">
-          ${ui.topbarCollapsed ? "🔽 展开顶栏" : "🔼 收起顶栏"}
-        </button>
         <button class="btn btn-ghost btn-sm" id="btn-print-unit">🖨️ 打印默写纸</button>
       </div>
     </div>
@@ -125,10 +122,6 @@ export function renderUnit(main, scope) {
 
   document.getElementById("btn-back-home").addEventListener("click", () => {
     store.setUi({ page: "home", topbarCollapsed: false }, "view");
-  });
-
-  document.getElementById("btn-toggle-unit-topbar").addEventListener("click", () => {
-    store.setUi({ topbarCollapsed: !ui.topbarCollapsed }, "view");
   });
 
   document.getElementById("btn-toggle-focus").addEventListener("click", () => {
