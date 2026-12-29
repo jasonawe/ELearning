@@ -128,6 +128,8 @@ export function renderStageBead(panel, unit, { scope, switchStage }) {
     )
     .join("");
 
+  const activeBeadMode = ui.beadMode === "pattern" ? "pattern" : "3d";
+
   const guideMap = {};
   pat.grid.forEach((row, r) => {
     for (let c = 0; c < row.length; c++) {
@@ -136,7 +138,7 @@ export function renderStageBead(panel, unit, { scope, switchStage }) {
   });
 
   const leftStageHtml =
-    ui.beadMode === "3d"
+    activeBeadMode === "3d"
       ? build3dBoardHtml(board.placed, board.ironed, `${pat.emoji} ${pat.name}`, {
           interactive: !board.ironed,
           autoSpin: board.ironed,
@@ -145,7 +147,7 @@ export function renderStageBead(panel, unit, { scope, switchStage }) {
         })
       : `
         <div class="pegboard-frame" id="pegboard-frame">
-          <div class="pegboard-grid ${ui.beadMode === "pattern" && board.ironed ? "ironed" : ""}" id="pegboard-grid">
+          <div class="pegboard-grid ${board.ironed ? "ironed" : ""}" id="pegboard-grid">
             ${cellsHtml}
           </div>
         </div>
@@ -157,73 +159,51 @@ export function renderStageBead(panel, unit, { scope, switchStage }) {
 
       <div class="workbench-side">
         <div style="display:flex; flex-wrap:wrap; gap:8px;">
-          <button class="btn ${ui.beadMode === "3d" ? "btn-warning" : "btn-ghost"} btn-sm" id="btn-mode-3d">
+          <button class="btn ${activeBeadMode === "3d" ? "btn-warning" : "btn-ghost"} btn-sm" id="btn-mode-3d">
             🧊 3D 立体拼豆
           </button>
-          <button class="btn ${ui.beadMode === "pattern" ? "btn-primary" : "btn-ghost"} btn-sm" id="btn-mode-pattern">
+          <button class="btn ${activeBeadMode === "pattern" ? "btn-primary" : "btn-ghost"} btn-sm" id="btn-mode-pattern">
             📐 2D 平面板
-          </button>
-          <button class="btn ${ui.beadMode === "free" ? "btn-secondary" : "btn-ghost"} btn-sm" id="btn-mode-free">
-            🎨 自由画板
           </button>
           <button class="btn btn-primary btn-sm" id="btn-open-fullscreen-bead">
             ⛶ 全屏拼豆工坊
           </button>
         </div>
 
-        ${
-          ui.beadMode === "pattern" || ui.beadMode === "3d"
-            ? `
-              <div class="workbench-card">
-                <h3>${pat.emoji} ${pat.name} · 进度：${placedCount} / ${requiredCells.length} 颗豆</h3>
-                <div class="progress-bar" style="margin:10px 0 12px;">
-                  <div class="progress-fill" style="width:${Math.round((placedCount / requiredCells.length) * 100)}%; background:${unit.color}"></div>
-                </div>
-                <p style="font-size:0.9rem; color:var(--muted); margin-bottom:14px;">
-                  ${
-                    board.ironed
-                      ? "🎉 这枚 3D 拼豆挂件已经熨烫定型啦！鼠标拖动左侧 360° 欣赏你的作品吧！"
-                      : isComplete
-                      ? "✨ 所有豆子都拼好啦！快垫上烘焙纸，点击下方按钮熨烫定型吧！"
-                      : ui.beadMode === "3d"
-                      ? `🧊 直接点击左侧 3D 钉板上带彩色光环的小钉，消耗 1 颗库存拼豆放豆（拖动可 360° 旋转，当前库存：${state.beads} 颗）！`
-                      : `点击左边有虚线色块的钉孔，消耗 1 颗库存拼豆就能放上一颗豆子！（当前库存：${state.beads} 颗）`
-                  }
-                </p>
-                <div style="display:flex; flex-wrap:wrap; gap:10px;">
-                  ${
-                    !isComplete
-                      ? `<button class="btn btn-warning btn-sm" id="btn-auto-place5" ${state.beads <= 0 ? "disabled" : ""}>✨ 一键撒 5 颗豆</button>`
-                      : ""
-                  }
-                  ${
-                    isComplete && !board.ironed
-                      ? `<button class="btn btn-primary" id="btn-iron-pattern">🔥 垫上烘焙纸 · 熨烫定型！</button>`
-                      : ""
-                  }
-                  ${
-                    state.beads === 0 && !isComplete
-                      ? `<button class="btn btn-secondary btn-sm" id="btn-earn-more">🎧 豆子用完啦，去学英语赚豆！</button>`
-                      : ""
-                  }
-                </div>
-              </div>
-            `
-            : `
-              <div class="workbench-card">
-                <h3>🎨 自由拼豆画板（免费畅玩）</h3>
-                <p style="font-size:0.88rem; color:var(--muted);">选一种喜欢的拼豆颜色，在左边 9×9 底板上点一点或拖动，设计你自己的拼豆挂件吧！</p>
-                <div class="palette-row">
-                  ${paletteButtons}
-                  <button class="btn btn-ghost btn-sm ${ui.freeColor === "." ? "active" : ""}" data-swatch=".">🧽 橡皮</button>
-                </div>
-                <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:14px;">
-                  <button class="btn btn-primary btn-sm" id="btn-save-free">🔥 熨烫并收藏到作品墙</button>
-                  <button class="btn btn-ghost btn-sm" id="btn-clear-free">🧹 清空底板</button>
-                </div>
-              </div>
-            `
-        }
+        <div class="workbench-card">
+          <h3>${pat.emoji} ${pat.name} · 进度：${placedCount} / ${requiredCells.length} 颗豆</h3>
+          <div class="progress-bar" style="margin:10px 0 12px;">
+            <div class="progress-fill" style="width:${Math.round((placedCount / requiredCells.length) * 100)}%; background:${unit.color}"></div>
+          </div>
+          <p style="font-size:0.9rem; color:var(--muted); margin-bottom:14px;">
+            ${
+              board.ironed
+                ? "🎉 这枚 3D 拼豆挂件已经熨烫定型啦！鼠标拖动左侧 360° 欣赏你的作品吧！"
+                : isComplete
+                ? "✨ 所有豆子都拼好啦！快垫上烘焙纸，点击下方按钮熨烫定型吧！"
+                : activeBeadMode === "3d"
+                ? `🧊 直接点击左侧 3D 钉板上带彩色光环的小钉，消耗 1 颗库存拼豆放豆（拖动可 360° 旋转，当前库存：${state.beads} 颗）！`
+                : `点击左边有虚线色块的钉孔，消耗 1 颗库存拼豆就能放上一颗豆子！（当前库存：${state.beads} 颗）`
+            }
+          </p>
+          <div style="display:flex; flex-wrap:wrap; gap:10px;">
+            ${
+              !isComplete
+                ? `<button class="btn btn-warning btn-sm" id="btn-auto-place5" ${state.beads <= 0 ? "disabled" : ""}>✨ 一键撒 5 颗豆</button>`
+                : ""
+            }
+            ${
+              isComplete && !board.ironed
+                ? `<button class="btn btn-primary" id="btn-iron-pattern">🔥 垫上烘焙纸 · 熨烫定型！</button>`
+                : ""
+            }
+            ${
+              state.beads === 0 && !isComplete
+                ? `<button class="btn btn-secondary btn-sm" id="btn-earn-more">🎧 豆子用完啦，去学英语赚豆！</button>`
+                : ""
+            }
+          </div>
+        </div>
 
         <div class="workbench-card" style="background:#FFF8E8;">
           <p style="font-size:0.88rem; color:#7A5100; font-weight:700;">
@@ -240,19 +220,16 @@ export function renderStageBead(panel, unit, { scope, switchStage }) {
   document.getElementById("btn-mode-3d").addEventListener("click", () => {
     store.setUi({ beadMode: "3d" }, "view");
   });
-  document.getElementById("btn-mode-free").addEventListener("click", () => {
-    store.setUi({ beadMode: "free" }, "view");
-  });
   document.getElementById("btn-open-fullscreen-bead")?.addEventListener("click", () => {
-    openBeadStudio({ patternId: unit.patternId, mode: ui.beadMode, returnPage: "unit" });
+    openBeadStudio({ patternId: unit.patternId, mode: "3d", edit3d: true, returnPage: "unit" });
   });
 
-  if (ui.beadMode === "3d") {
+  if (activeBeadMode === "3d") {
     bind3dStageEvents(panel, scope);
   }
 
-  if (ui.beadMode === "pattern" || ui.beadMode === "3d") {
-    if (ui.beadMode === "pattern") {
+  if (activeBeadMode === "pattern" || activeBeadMode === "3d") {
+    if (activeBeadMode === "pattern") {
       panel.querySelectorAll("[data-cell]").forEach((cell) => {
         cell.addEventListener("click", () => placePatternBead(unit, cell.dataset.cell));
       });
