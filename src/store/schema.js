@@ -61,8 +61,8 @@ export function defaultUiState() {
     sentenceSolved: false,
     readingAnswers: {},
     showReadingZh: false,
-    // 拼豆创作台
-    beadMode: "pattern",
+    // 拼豆创作台（默认 3D 交互拼豆！）
+    beadMode: "3d",
     freeColor: "R",
     freeGrid: {},
     isPointerDown: false,
@@ -79,9 +79,10 @@ export function defaultUiState() {
     // 详情页 1080p 紧凑布局 & 顶栏收起
     topbarCollapsed: false,
     focusDrawerOpen: false,
-    // 独立全屏拼豆工坊状态
+    // 独立全屏拼豆工坊状态（默认 3D 立体拼豆！）
     studioPatternId: "bunny",
-    studioMode: "free", // "pattern" | "free" | "3d"
+    studioMode: "3d", // "3d" | "pattern" | "free" | "photo"
+    studio3dEdit: true,
     studioSize: 9, // 9 | 12 | 16 | 20
     studioBoardScale: 100, // 60 - 100 (%)
     studioTool: "brush", // "brush" | "fill" | "eraser"

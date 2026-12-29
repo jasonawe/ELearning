@@ -79,9 +79,21 @@ export function renderStageBead(panel, unit, { scope, switchStage }) {
     )
     .join("");
 
+  const guideMap = {};
+  pat.grid.forEach((row, r) => {
+    for (let c = 0; c < row.length; c++) {
+      if (row[c] !== ".") guideMap[`${r},${c}`] = row[c];
+    }
+  });
+
   const leftStageHtml =
     ui.beadMode === "3d"
-      ? build3dBoardHtml(board.placed, board.ironed, `${pat.emoji} ${pat.name}`)
+      ? build3dBoardHtml(board.placed, board.ironed, `${pat.emoji} ${pat.name}`, {
+          interactive: !board.ironed,
+          autoSpin: board.ironed,
+          guideMap,
+          onCellAction: (r, c) => placePatternBead(unit, `${r},${c}`)
+        })
       : `
         <div class="pegboard-frame" id="pegboard-frame">
           <div class="pegboard-grid ${ui.beadMode === "pattern" && board.ironed ? "ironed" : ""}" id="pegboard-grid">
@@ -96,11 +108,11 @@ export function renderStageBead(panel, unit, { scope, switchStage }) {
 
       <div class="workbench-side">
         <div style="display:flex; flex-wrap:wrap; gap:8px;">
-          <button class="btn ${ui.beadMode === "pattern" ? "btn-primary" : "btn-ghost"} btn-sm" id="btn-mode-pattern">
-            📐 2D 拼豆板
-          </button>
           <button class="btn ${ui.beadMode === "3d" ? "btn-warning" : "btn-ghost"} btn-sm" id="btn-mode-3d">
-            🧊 3D 立体旋转
+            🧊 3D 立体拼豆
+          </button>
+          <button class="btn ${ui.beadMode === "pattern" ? "btn-primary" : "btn-ghost"} btn-sm" id="btn-mode-pattern">
+            📐 2D 平面板
           </button>
           <button class="btn ${ui.beadMode === "free" ? "btn-secondary" : "btn-ghost"} btn-sm" id="btn-mode-free">
             🎨 自由画板
@@ -120,12 +132,12 @@ export function renderStageBead(panel, unit, { scope, switchStage }) {
                 </div>
                 <p style="font-size:0.9rem; color:var(--muted); margin-bottom:14px;">
                   ${
-                    ui.beadMode === "3d"
-                      ? "🧊 用鼠标或手指在左侧自由拖动，360° 观察每一颗拼豆的立体圆柱厚度！拼完熨烫后还会变身 3D 金环挂件哦！"
-                      : board.ironed
-                      ? "🎉 这枚拼豆挂件已经熨烫定型啦！点上方「🧊 3D 立体旋转」360° 欣赏你的作品吧！"
+                    board.ironed
+                      ? "🎉 这枚 3D 拼豆挂件已经熨烫定型啦！鼠标拖动左侧 360° 欣赏你的作品吧！"
                       : isComplete
                       ? "✨ 所有豆子都拼好啦！快垫上烘焙纸，点击下方按钮熨烫定型吧！"
+                      : ui.beadMode === "3d"
+                      ? `🧊 直接点击左侧 3D 钉板上带彩色光环的小钉，消耗 1 颗库存拼豆放豆（拖动可 360° 旋转，当前库存：${state.beads} 颗）！`
                       : `点击左边有虚线色块的钉孔，消耗 1 颗库存拼豆就能放上一颗豆子！（当前库存：${state.beads} 颗）`
                   }
                 </p>

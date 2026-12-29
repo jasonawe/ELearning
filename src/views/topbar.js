@@ -94,7 +94,7 @@ export function bindTopbarEvents({
   });
 
   document.getElementById("btn-bead-studio")?.addEventListener("click", () => {
-    openBeadStudio({ mode: "free" });
+    openBeadStudio({ mode: "3d", edit3d: true });
   });
 
   document.getElementById("btn-sidebar-collapse")?.addEventListener("click", () => {

@@ -121,18 +121,25 @@ function drawPhotoCanvas(canvas) {
   }
 }
 
-export function openBeadStudio({ patternId = null, mode = null, returnPage = null } = {}) {
+export function openBeadStudio({ patternId = null, mode = null, edit3d = null, returnPage = null } = {}) {
   const ui = store.getUi();
   const nextReturn = returnPage || (ui.page === "bead-studio" ? ui.studioReturnPage : ui.page);
-  store.setUi(
-    {
-      page: "bead-studio",
-      studioReturnPage: nextReturn,
-      studioPatternId: patternId || ui.studioPatternId || "bunny",
-      studioMode: mode || ui.studioMode || "free"
-    },
-    "view"
-  );
+  const nextMode = mode || ui.studioMode || "3d";
+  const nextPatId = patternId || ui.studioPatternId || "bunny";
+  const nextEdit3d = edit3d !== null ? Boolean(edit3d) : nextMode === "3d" ? ui.studio3dEdit !== false : false;
+  const patch = {
+    page: "bead-studio",
+    studioReturnPage: nextReturn,
+    studioPatternId: nextPatId,
+    studioMode: nextMode,
+    studio3dEdit: nextEdit3d
+  };
+  if (nextMode === "3d" && nextEdit3d && Object.keys(ui.freeGrid || {}).length === 0) {
+    const imported = importPatternToGrid(nextPatId, ui.studioSize || 9);
+    studioHistory.push(imported);
+    patch.freeGrid = imported;
+  }
+  store.setUi(patch, "view");
 }
 
 function findUnitIdForPattern(patternId) {
@@ -694,10 +701,10 @@ export function renderBeadStudio(main, scope) {
         </div>
 
         <div class="studio-mode-tabs">
-          <button class="btn ${ui.studioMode === "pattern" ? "btn-primary" : "btn-ghost"} btn-sm" data-studio-mode="pattern">📐 按图纸拼豆</button>
-          <button class="btn ${ui.studioMode === "free" ? "btn-secondary" : "btn-ghost"} btn-sm" data-studio-mode="free">🎨 自由画板</button>
+          <button class="btn ${ui.studioMode === "3d" ? "btn-warning" : "btn-ghost"} btn-sm" data-studio-mode="3d">🧊 3D 立体拼豆</button>
+          <button class="btn ${ui.studioMode === "pattern" ? "btn-primary" : "btn-ghost"} btn-sm" data-studio-mode="pattern">📐 2D 图纸拼豆</button>
+          <button class="btn ${ui.studioMode === "free" ? "btn-secondary" : "btn-ghost"} btn-sm" data-studio-mode="free">🎨 2D 自由画板</button>
           <button class="btn ${ui.studioMode === "photo" ? "btn-success" : "btn-ghost"} btn-sm" data-studio-mode="photo">📸 照片转图纸</button>
-          <button class="btn ${ui.studioMode === "3d" ? "btn-warning" : "btn-ghost"} btn-sm" data-studio-mode="3d">🧊 3D 立体挂件</button>
         </div>
 
         <div class="studio-topbar-right">

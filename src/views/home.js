@@ -208,7 +208,7 @@ export function renderHome(
       zoom3d: 1.35,
       autoSpin3d: false
     });
-    openBeadStudio({ patternId: curPatId, mode: "3d", returnPage: "home" });
+    openBeadStudio({ patternId: curPatId, mode: "3d", edit3d: false, returnPage: "home" });
   });
 
   document.getElementById("btn-hero-next-pat").addEventListener("click", (e) => {

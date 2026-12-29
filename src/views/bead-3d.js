@@ -142,6 +142,7 @@ export function build3dBoardHtml(placedMap, isIroned, titleText, options = {}) {
     interactive: Boolean(options.interactive),
     activeColor: options.activeColor || "R",
     tool: options.tool || "brush",
+    guideMap: options.guideMap || null,
     onCellAction: options.onCellAction || null
   };
 

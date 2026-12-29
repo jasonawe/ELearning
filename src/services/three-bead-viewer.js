@@ -223,6 +223,7 @@ export function mountThreeBeadViewer(container, options = {}) {
     interactive = false,
     activeColor = "R",
     tool = "brush",
+    guideMap = null,
     onCellAction = null
   } = options;
 
@@ -344,6 +345,45 @@ export function mountThreeBeadViewer(container, options = {}) {
 
   const initialBeadCount = syncBeadInstances(placedMap);
   rootGroup.add(instMesh);
+
+  // 1b. 图纸指引模式（如单元第 6 关）：在未放豆的底稿位置渲染半透明 3D 彩色指引环
+  let guideInst = null;
+  const syncGuideInstances = (mapObj) => {
+    if (!guideInst || !guideMap) return;
+    let gCount = 0;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const key = `${r},${c}`;
+        if (mapObj?.[key]) continue;
+        const gCode = guideMap[key];
+        const info = gCode ? getBeadInfo(gCode) : null;
+        if (!info) continue;
+        dummy.position.set(c - halfCols, halfRows - r, -0.02);
+        dummy.updateMatrix();
+        guideInst.setMatrixAt(gCount, dummy.matrix);
+        tmpColor.set(info.hex);
+        guideInst.setColorAt(gCount, tmpColor);
+        gCount++;
+      }
+    }
+    guideInst.count = gCount;
+    guideInst.instanceMatrix.needsUpdate = true;
+    if (guideInst.instanceColor) guideInst.instanceColor.needsUpdate = true;
+  };
+
+  if (!isIroned && guideMap) {
+    const guideGeom = new THREE.RingGeometry(0.18, 0.4, 20);
+    const guideMat = new THREE.MeshBasicMaterial({
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0.62,
+      side: THREE.DoubleSide
+    });
+    disposables.push(guideGeom, guideMat);
+    guideInst = new THREE.InstancedMesh(guideGeom, guideMat, maxInstances);
+    syncGuideInstances(placedMap);
+    rootGroup.add(guideInst);
+  }
 
   // 2. 未熨烫时：高对比珍珠奶油磨砂钉板 + 立体小塑料钉（在深色极光/暗棚背景下依然清晰立体！）
   if (!isIroned) {
@@ -583,7 +623,9 @@ export function mountThreeBeadViewer(container, options = {}) {
   return {
     updateBeads(nextPlacedMap) {
       if (disposed) return 0;
-      return syncBeadInstances(nextPlacedMap);
+      const cnt = syncBeadInstances(nextPlacedMap);
+      syncGuideInstances(nextPlacedMap);
+      return cnt;
     },
     setBrush(colorCode, nextTool = "brush") {
       currentBrushColor = colorCode;
