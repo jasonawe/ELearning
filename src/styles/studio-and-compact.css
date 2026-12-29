@@ -1181,3 +1181,19 @@ body.page-bead-studio .main-view {
   font-size: 0.78rem !important;
   background: rgba(255, 255, 255, 0.68) !important;
 }
+
+/* 大尺寸拼豆盘（29×29 / 40×40 / 52×52 / 64×64）紧凑格距优化 */
+.studio-board-frame .studio-grid-large {
+  gap: 1px;
+  padding: 5px;
+}
+
+.studio-board-frame .studio-grid-xl {
+  gap: 0.5px;
+  padding: 3px;
+}
+
+.studio-board-frame .studio-grid-xl .peg-cell {
+  border-radius: 30%;
+  box-shadow: none;
+}

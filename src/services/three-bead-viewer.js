@@ -252,7 +252,7 @@ export function mountThreeBeadViewer(container, options = {}) {
 
   const maxDim = Math.max(cols, rows, 9);
   const targetY = isIroned ? 0.55 : 0;
-  const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 300);
+  const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 600);
   const defaultDist = maxDim * 1.88 + 4.4;
   const defaultPos = new THREE.Vector3(defaultDist * 0.3, targetY + defaultDist * 0.24, defaultDist);
   camera.position.copy(defaultPos);
@@ -362,7 +362,7 @@ export function mountThreeBeadViewer(container, options = {}) {
     rootGroup.add(boardMesh);
 
     const pinCount = cols * rows;
-    if (pinCount <= 2500) {
+    if (pinCount <= 4500) {
       const pinGeom = new THREE.CylinderGeometry(0.11, 0.13, 0.26, 10);
       pinGeom.rotateX(Math.PI / 2);
       const pinMat = new THREE.MeshStandardMaterial({

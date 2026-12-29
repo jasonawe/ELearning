@@ -142,7 +142,7 @@ function findUnitIdForPattern(patternId) {
 }
 
 function applyStudioBoardZoom(scalePct) {
-  const clamped = Math.max(50, Math.min(220, Math.round(scalePct)));
+  const clamped = Math.max(50, Math.min(320, Math.round(scalePct)));
   const ui = store.getUi();
   ui.studioBoardScale = clamped;
   const valEl = document.getElementById("studio-scale-val");
@@ -305,9 +305,10 @@ export function renderBeadStudio(main, scope) {
       }
     }
     const boardPx = Math.round(Math.min(window.innerHeight * 0.74, 680) * ((ui.studioBoardScale || 100) / 100));
+    const sizeTierCls = size >= 52 ? "studio-grid-xl" : size >= 29 ? "studio-grid-large" : "";
     centerHtml = `
       <div class="pegboard-frame studio-board-frame" id="studio-board-frame" style="width:${boardPx}px; height:${boardPx}px;">
-        <div class="pegboard-grid studio-grid-${size} ${ui.studioMode === "pattern" && board.ironed ? "ironed" : ""}"
+        <div class="pegboard-grid studio-grid-${size} ${sizeTierCls} ${ui.studioMode === "pattern" && board.ironed ? "ironed" : ""}"
              id="studio-pegboard-grid"
              style="grid-template-columns: repeat(${size}, 1fr); grid-template-rows: repeat(${size}, 1fr);">
           ${cellsHtml}
@@ -431,8 +432,11 @@ export function renderBeadStudio(main, scope) {
           <button class="btn ${ui.studioSize === 16 ? "btn-primary" : "btn-ghost"} btn-sm" data-studio-size="16">16×16</button>
           <button class="btn ${ui.studioSize === 20 ? "btn-primary" : "btn-ghost"} btn-sm" data-studio-size="20">20×20</button>
           <button class="btn ${ui.studioSize === 24 ? "btn-primary" : "btn-ghost"} btn-sm" data-studio-size="24">24×24</button>
+          <button class="btn ${ui.studioSize === 29 ? "btn-primary" : "btn-ghost"} btn-sm" data-studio-size="29" title="标准大号拼豆板">29×29</button>
           <button class="btn ${ui.studioSize === 32 ? "btn-primary" : "btn-ghost"} btn-sm" data-studio-size="32">32×32</button>
           <button class="btn ${ui.studioSize === 40 ? "btn-primary" : "btn-ghost"} btn-sm" data-studio-size="40">40×40</button>
+          <button class="btn ${ui.studioSize === 52 ? "btn-primary" : "btn-ghost"} btn-sm" data-studio-size="52" title="超大号双拼豆板">52×52</button>
+          <button class="btn ${ui.studioSize === 64 ? "btn-primary" : "btn-ghost"} btn-sm" data-studio-size="64" title="巨幅创作拼豆板">64×64</button>
         </div>
         <div class="studio-btn-row" style="margin-top:8px;">
           <button class="btn ${speakColorOn ? "btn-primary" : "btn-ghost"} btn-sm" id="btn-studio-speak-color">🔊 英语报色${speakColorOn ? "：开" : "：关"}</button>
@@ -440,7 +444,7 @@ export function renderBeadStudio(main, scope) {
         </div>
         <label class="studio-scale-row">
           <span>🔍 拼豆盘缩放：<b id="studio-scale-val">${ui.studioBoardScale || 100}%</b>（支持放大精修）</span>
-          <input type="range" id="studio-board-scale" min="50" max="220" step="10" value="${ui.studioBoardScale || 100}" />
+          <input type="range" id="studio-board-scale" min="50" max="320" step="10" value="${ui.studioBoardScale || 100}" />
         </label>
       </div>
 
@@ -497,7 +501,7 @@ export function renderBeadStudio(main, scope) {
         </div>
         <label class="studio-scale-row">
           <span>🔍 拼豆盘缩放：<b id="studio-scale-val">${ui.studioBoardScale || 100}%</b>（支持放大精修）</span>
-          <input type="range" id="studio-board-scale" min="50" max="220" step="10" value="${ui.studioBoardScale || 100}" />
+          <input type="range" id="studio-board-scale" min="50" max="320" step="10" value="${ui.studioBoardScale || 100}" />
         </label>
       </div>
 
@@ -554,7 +558,7 @@ export function renderBeadStudio(main, scope) {
         <h4>🎛️ 核心像素化参数（实时生效）</h4>
         <label class="studio-scale-row" style="margin-top:0;">
           <span>📐 精细度（长边格数）：<b id="photo-gran-val">${photoState.granularity} 格</b></span>
-          <input type="range" id="input-photo-gran" min="16" max="60" step="2" value="${photoState.granularity}" />
+          <input type="range" id="input-photo-gran" min="16" max="100" step="2" value="${photoState.granularity}" />
         </label>
         <label class="studio-scale-row">
           <span>✨ BFS 杂色合并阈值：<b id="photo-sim-val">${photoState.similarity}</b></span>
@@ -631,7 +635,7 @@ export function renderBeadStudio(main, scope) {
             <button class="btn ${ui.studioMirror ? "btn-secondary" : "btn-ghost"} btn-sm" id="btn-3d-mirror">🪞 镜像</button>
           </div>
           <div class="studio-btn-row" style="margin-bottom:8px;">
-            ${[9, 12, 16, 20]
+            ${[9, 12, 16, 20, 29, 40, 52, 64]
               .map(
                 (sz) =>
                   `<button class="btn ${ui.studioSize === sz ? "btn-secondary" : "btn-ghost"} btn-sm" data-3d-size="${sz}">${sz}×${sz}</button>`
