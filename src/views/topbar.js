@@ -9,8 +9,16 @@ export function applyTheme() {
   THEMES.forEach((item) => document.body.classList.remove(item.cls));
   const t = THEMES.find((x) => x.id === state.theme) || THEMES[0];
   document.body.classList.add(t.cls);
-  const btn = document.getElementById("btn-theme");
-  if (btn) btn.textContent = t.label;
+  const icoEl = document.getElementById("theme-icon");
+  const lblEl = document.getElementById("theme-label");
+  const parts = String(t.label || "🌸 樱花粉").split(/\s+/);
+  if (icoEl && lblEl) {
+    icoEl.textContent = parts[0] || "🌸";
+    lblEl.textContent = parts.slice(1).join(" ") || t.label;
+  } else {
+    const btn = document.getElementById("btn-theme");
+    if (btn) btn.textContent = t.label;
+  }
 }
 
 export function updateTopbar() {
@@ -19,6 +27,8 @@ export function updateTopbar() {
   const ui = store.getUi();
   const book = getCurrentBook(state);
   document.getElementById("book-select").value = state.bookId;
+  const bookMiniIco = document.getElementById("book-mini-icon");
+  if (bookMiniIco) bookMiniIco.textContent = state.bookId === "shenzhen_old_5a" ? "📗" : "📘";
   document.getElementById("book-subtitle").textContent = book.subtitle;
   document.getElementById("bead-balance").textContent = state.beads;
   const rareEl = document.getElementById("rare-balance");
@@ -34,13 +44,16 @@ export function updateTopbar() {
   document.body.classList.toggle("page-unit", ui.page === "unit");
   document.body.classList.toggle("topbar-collapsed", isCollapsed);
 
+  const collapseIco = document.getElementById("sidebar-collapse-ico");
+  const collapseLbl = document.getElementById("sidebar-collapse-lbl");
+  const collapseBtn = document.getElementById("btn-sidebar-collapse");
+  if (collapseIco) collapseIco.textContent = isCollapsed ? "▶" : "◀";
+  if (collapseLbl) collapseLbl.textContent = isCollapsed ? "展开导航" : "收起导航";
+  if (collapseBtn) collapseBtn.title = isCollapsed ? "展开左侧导航栏" : "收起为精简图标栏";
+
   const restoreBtn = document.getElementById("btn-topbar-restore");
   if (restoreBtn) {
-    restoreBtn.classList.toggle("hidden", !isCollapsed);
-  }
-  const unitToggleBtn = document.getElementById("btn-toggle-unit-topbar");
-  if (unitToggleBtn) {
-    unitToggleBtn.textContent = isCollapsed ? "▶ 展开导航" : "◀ 收起导航";
+    restoreBtn.classList.add("hidden");
   }
 }
 
@@ -56,6 +69,15 @@ export function bindTopbarEvents({
 
   document.getElementById("book-select")?.addEventListener("change", (e) => {
     if (store.actions.setBook(e.target.value)) {
+      showToast(`已切换教材：${getCurrentBook(store.getState()).name}`);
+    }
+  });
+
+  document.getElementById("btn-book-cycle")?.addEventListener("click", () => {
+    const cur = store.getState().bookId;
+    const next = cur === "shenzhen_2026_5a" ? "shenzhen_old_5a" : "shenzhen_2026_5a";
+    if (store.actions.setBook(next)) {
+      playSfx("pop");
       showToast(`已切换教材：${getCurrentBook(store.getState()).name}`);
     }
   });
@@ -76,7 +98,8 @@ export function bindTopbarEvents({
   });
 
   document.getElementById("btn-sidebar-collapse")?.addEventListener("click", () => {
-    store.setUi({ topbarCollapsed: true }, "topbar");
+    const next = !store.getUi().topbarCollapsed;
+    store.setUi({ topbarCollapsed: next }, "topbar");
     playSfx("pop");
   });
 

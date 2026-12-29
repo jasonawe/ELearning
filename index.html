@@ -23,37 +23,52 @@
           <option value="shenzhen_old_5a">📗 老版 深圳沪教版（对照）</option>
         </select>
 
-        <button id="btn-theme" class="pill-btn" title="切换梦幻主题皮肤">🌸 樱花粉</button>
+        <button id="btn-book-cycle" class="pill-btn sidebar-book-mini" title="切换教材版本（新版/老版）">
+          <span class="nav-ico" id="book-mini-icon">📘</span>
+          <span class="nav-lbl">切换教材</span>
+        </button>
+
+        <button id="btn-theme" class="pill-btn" title="切换梦幻主题皮肤">
+          <span class="nav-ico" id="theme-icon">🌸</span>
+          <span class="nav-lbl" id="theme-label">樱花粉</span>
+        </button>
 
         <button id="btn-speed" class="pill-btn" title="切换英语朗读语速">
-          <span id="speed-icon">🐇</span> <span id="speed-label">正常</span>
+          <span class="nav-ico" id="speed-icon">🐇</span>
+          <span class="nav-lbl" id="speed-label">正常</span>
         </button>
 
         <button id="btn-mistakes" class="pill-btn pill-warn" title="错题悬赏榜（消灭领双倍豆！）">
-          🎯 悬赏 <span class="badge-num" id="mistake-count">0</span>
+          <span class="nav-ico">🎯</span>
+          <span class="nav-lbl">悬赏</span>
+          <span class="badge-num" id="mistake-count">0</span>
         </button>
 
         <button id="btn-prizes" class="pill-btn pill-prize" title="查看奖励规则与现实奖品兑换">
-          🎁 奖品屋
+          <span class="nav-ico">🎁</span>
+          <span class="nav-lbl">奖品屋</span>
         </button>
 
         <button id="btn-bead-studio" class="pill-btn pill-studio" title="打开独立全屏拼豆创作工坊">
-          🫧 拼豆工坊
+          <span class="nav-ico">🫧</span>
+          <span class="nav-lbl">拼豆工坊</span>
         </button>
 
         <button id="btn-gallery" class="pill-btn pill-accent" title="我的 3D 拼豆作品墙">
-          🎨 作品 <span class="badge-num" id="gallery-count">0</span>
+          <span class="nav-ico">🎨</span>
+          <span class="nav-lbl">作品</span>
+          <span class="badge-num" id="gallery-count">0</span>
         </button>
 
         <div class="bead-jar-pill" title="普通拼豆 + 稀有闪豆库存">
-          <span class="mini-bead"></span>
-          <span id="bead-balance">0</span>
+          <span class="jar-item"><span class="mini-bead"></span><span id="bead-balance">0</span></span>
           <span class="rare-pill-sep">·</span>
-          <span title="连击盲盒与错题悬赏获得的稀有闪豆">✨<span id="rare-balance">0</span></span>
+          <span class="jar-item" title="连击盲盒与错题悬赏获得的稀有闪豆">✨<span id="rare-balance">0</span></span>
         </div>
 
-        <button id="btn-sidebar-collapse" class="pill-btn sidebar-collapse-btn" title="收起左侧导航栏，享受全屏宽阔视野">
-          ◀ 收起导航
+        <button id="btn-sidebar-collapse" class="pill-btn sidebar-collapse-btn" title="收起/展开左侧导航栏">
+          <span class="nav-ico" id="sidebar-collapse-ico">◀</span>
+          <span class="nav-lbl" id="sidebar-collapse-lbl">收起导航</span>
         </button>
       </div>
     </header>

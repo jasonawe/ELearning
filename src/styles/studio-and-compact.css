@@ -977,22 +977,39 @@ body.page-bead-studio .main-view {
 
 
 /* ========================================================
-   macOS 左侧悬浮毛玻璃导航栏（降低页面高度，首屏内容直达顶部）
+   macOS 左侧悬浮毛玻璃导航栏（展开 222px ↔ 收起 68px 图标栏）
    ======================================================== */
 
+.sidebar-book-mini {
+  display: none;
+}
+
+.jar-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
 @media (min-width: 960px) {
-  body:not(.page-bead-studio):not(.topbar-collapsed) .app-shell {
+  body:not(.page-bead-studio) .app-shell {
     display: grid;
     grid-template-columns: 222px minmax(0, 1fr);
     gap: 18px;
     align-items: start;
     max-width: 1480px;
     padding: 14px 20px 36px;
+    transition: grid-template-columns 0.22s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  body:not(.page-bead-studio):not(.topbar-collapsed) .topbar {
+  body:not(.page-bead-studio).topbar-collapsed .app-shell {
+    grid-template-columns: 68px minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  body:not(.page-bead-studio) .topbar {
     position: sticky;
     top: 14px;
+    display: flex !important;
     flex-direction: column;
     align-items: stretch;
     justify-content: flex-start;
@@ -1002,27 +1019,45 @@ body.page-bead-studio .main-view {
     max-height: calc(100vh - 28px);
     overflow-y: auto;
     border-radius: 24px;
+    transition: padding 0.2s ease;
   }
 
-  body:not(.page-bead-studio):not(.topbar-collapsed) .brand {
+  body:not(.page-bead-studio).topbar-collapsed .topbar {
+    padding: 14px 10px;
+    align-items: center;
+    overflow: visible;
+  }
+
+  body:not(.page-bead-studio) .brand {
     padding-bottom: 10px;
-    border-bottom: 1px dashed rgba(244, 114, 182, 0.25);
+    border-bottom: 1px dashed rgba(206, 132, 155, 0.3);
   }
 
-  body:not(.page-bead-studio):not(.topbar-collapsed) .brand-bead {
+  body:not(.page-bead-studio).topbar-collapsed .brand {
+    justify-content: center;
+    padding-bottom: 10px;
+    width: 100%;
+  }
+
+  body:not(.page-bead-studio).topbar-collapsed .brand > div {
+    display: none;
+  }
+
+  body:not(.page-bead-studio) .brand-bead {
     width: 34px;
     height: 34px;
+    flex-shrink: 0;
   }
 
-  body:not(.page-bead-studio):not(.topbar-collapsed) .brand-bead::after {
+  body:not(.page-bead-studio) .brand-bead::after {
     inset: 9px;
   }
 
-  body:not(.page-bead-studio):not(.topbar-collapsed) .brand-title {
+  body:not(.page-bead-studio) .brand-title {
     font-size: 1.08rem;
   }
 
-  body:not(.page-bead-studio):not(.topbar-collapsed) .brand-sub {
+  body:not(.page-bead-studio) .brand-sub {
     font-size: 0.72rem;
     line-height: 1.35;
     display: -webkit-box;
@@ -1031,63 +1066,118 @@ body.page-bead-studio .main-view {
     overflow: hidden;
   }
 
-  body:not(.page-bead-studio):not(.topbar-collapsed) .topbar-actions {
+  body:not(.page-bead-studio) .topbar-actions {
     flex-direction: column;
     align-items: stretch;
     gap: 7px;
+    width: 100%;
   }
 
-  body:not(.page-bead-studio):not(.topbar-collapsed) .book-select {
+  body:not(.page-bead-studio).topbar-collapsed .topbar-actions {
+    align-items: center;
+    gap: 8px;
+  }
+
+  body:not(.page-bead-studio) .book-select {
     width: 100%;
     border-radius: 12px;
     padding: 7px 10px;
     font-size: 0.78rem;
   }
 
-  body:not(.page-bead-studio):not(.topbar-collapsed) .pill-btn {
+  body:not(.page-bead-studio).topbar-collapsed .book-select {
+    display: none;
+  }
+
+  body:not(.page-bead-studio).topbar-collapsed .sidebar-book-mini {
+    display: inline-flex;
+  }
+
+  body:not(.page-bead-studio) .pill-btn {
     width: 100%;
-    justify-content: space-between;
+    justify-content: flex-start;
+    gap: 8px;
     border-radius: 13px;
     padding: 8px 12px;
     font-size: 0.84rem;
+    position: relative;
   }
 
-  body:not(.page-bead-studio):not(.topbar-collapsed) .bead-jar-pill {
+  body:not(.page-bead-studio) .pill-btn .badge-num {
+    margin-left: auto;
+  }
+
+  body:not(.page-bead-studio).topbar-collapsed .pill-btn {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+    border-radius: 14px;
+  }
+
+  body:not(.page-bead-studio).topbar-collapsed .pill-btn .nav-ico {
+    font-size: 1.15rem;
+    line-height: 1;
+  }
+
+  body:not(.page-bead-studio).topbar-collapsed .pill-btn .nav-lbl {
+    display: none;
+  }
+
+  body:not(.page-bead-studio).topbar-collapsed .pill-btn .badge-num {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    margin-left: 0;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    font-size: 0.65rem;
+    line-height: 17px;
+    text-align: center;
+    border: 1.5px solid #fff;
+  }
+
+  body:not(.page-bead-studio) .bead-jar-pill {
     width: 100%;
     justify-content: center;
     border-radius: 14px;
-    padding: 8px 12px;
+    padding: 8px 10px;
     margin-top: 4px;
   }
 
-  body:not(.page-bead-studio):not(.topbar-collapsed) .main-view {
+  body:not(.page-bead-studio).topbar-collapsed .bead-jar-pill {
+    width: 48px;
+    flex-direction: column;
+    gap: 3px;
+    padding: 7px 4px;
+    font-size: 0.72rem;
+    border-radius: 14px;
+  }
+
+  body:not(.page-bead-studio).topbar-collapsed .bead-jar-pill .rare-pill-sep {
+    display: none;
+  }
+
+  body:not(.page-bead-studio).topbar-collapsed .bead-jar-pill .mini-bead {
+    width: 10px;
+    height: 10px;
+  }
+
+  body:not(.page-bead-studio) .main-view {
     min-width: 0;
     padding-top: 0;
   }
+
+  .topbar-restore-btn {
+    display: none !important;
+  }
 }
 
-
-/* 侧边导航栏一键收纳与左上角展开胶囊 */
+/* 侧边导航栏一键收纳按钮 */
 .sidebar-collapse-btn {
   justify-content: center !important;
   color: var(--muted) !important;
   font-size: 0.78rem !important;
-  background: rgba(255, 255, 255, 0.55) !important;
-}
-
-@media (min-width: 960px) {
-  .topbar-restore-btn {
-    top: 14px;
-    left: 16px;
-    transform: none;
-    padding: 7px 14px;
-    font-size: 0.84rem;
-  }
-  .topbar-restore-btn:hover {
-    transform: translateY(-1px);
-  }
-  body.topbar-collapsed .app-shell {
-    max-width: 1440px;
-    padding: 14px 24px 36px 24px;
-  }
+  background: rgba(255, 255, 255, 0.68) !important;
 }
