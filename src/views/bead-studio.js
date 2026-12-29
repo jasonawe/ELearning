@@ -140,6 +140,34 @@ function findUnitIdForPattern(patternId) {
   return found ? found.id : `studio_${patternId}`;
 }
 
+function applyStudioBoardZoom(scalePct) {
+  const clamped = Math.max(50, Math.min(220, Math.round(scalePct)));
+  const ui = store.getUi();
+  ui.studioBoardScale = clamped;
+  const valEl = document.getElementById("studio-scale-val");
+  if (valEl) valEl.textContent = `${clamped}%`;
+  const dockVal = document.getElementById("studio-zoom-val");
+  if (dockVal) dockVal.textContent = `${clamped}%`;
+  const slider = document.getElementById("studio-board-scale");
+  if (slider) slider.value = String(clamped);
+
+  const basePx = Math.min(window.innerHeight * 0.74, 680);
+  const frame = document.getElementById("studio-board-frame");
+  if (frame) {
+    const px = Math.round(basePx * (clamped / 100));
+    frame.style.width = `${px}px`;
+    frame.style.height = `${px}px`;
+  }
+  const proCanvas = document.getElementById("photo-pro-canvas");
+  if (proCanvas && proCanvas.width > 0 && proCanvas.height > 0) {
+    const fitRatio = Math.min(basePx / proCanvas.width, basePx / proCanvas.height);
+    const w = Math.round(proCanvas.width * fitRatio * (clamped / 100));
+    const h = Math.round(proCanvas.height * fitRatio * (clamped / 100));
+    proCanvas.style.width = `${w}px`;
+    proCanvas.style.height = `${h}px`;
+  }
+}
+
 export function renderBeadStudio(main, scope) {
   // 保留左侧图鉴、右侧工具栏及用豆清单滚动位置，防止点击任意按钮时跳回顶部
   const prevInspectorScroll = main.querySelector(".studio-inspector")?.scrollTop || 0;
@@ -239,7 +267,7 @@ export function renderBeadStudio(main, scope) {
         }
       }
     }
-    const boardPx = Math.round(Math.min(window.innerHeight * 0.78, 720) * ((ui.studioBoardScale || 100) / 100));
+    const boardPx = Math.round(Math.min(window.innerHeight * 0.74, 680) * ((ui.studioBoardScale || 100) / 100));
     centerHtml = `
       <div class="pegboard-frame studio-board-frame" id="studio-board-frame" style="width:${boardPx}px; height:${boardPx}px;">
         <div class="pegboard-grid studio-grid-${size} ${ui.studioMode === "pattern" && board.ironed ? "ironed" : ""}"
@@ -351,8 +379,8 @@ export function renderBeadStudio(main, scope) {
           <button class="btn ${ui.studioShowMard ? "btn-secondary" : "btn-ghost"} btn-sm" id="btn-studio-mard">🏷️ MARD色号${ui.studioShowMard ? "：开" : "：关"}</button>
         </div>
         <label class="studio-scale-row">
-          <span>🔍 拼豆盘大小：<b id="studio-scale-val">${ui.studioBoardScale || 100}%</b></span>
-          <input type="range" id="studio-board-scale" min="55" max="100" step="5" value="${ui.studioBoardScale || 100}" />
+          <span>🔍 拼豆盘缩放：<b id="studio-scale-val">${ui.studioBoardScale || 100}%</b>（支持放大精修）</span>
+          <input type="range" id="studio-board-scale" min="50" max="220" step="10" value="${ui.studioBoardScale || 100}" />
         </label>
       </div>
 
@@ -407,8 +435,8 @@ export function renderBeadStudio(main, scope) {
           <button class="btn btn-ghost btn-sm" id="btn-studio-import">🎨 导入自由画板改色</button>
         </div>
         <label class="studio-scale-row">
-          <span>🔍 拼豆盘大小：<b id="studio-scale-val">${ui.studioBoardScale || 100}%</b></span>
-          <input type="range" id="studio-board-scale" min="55" max="100" step="5" value="${ui.studioBoardScale || 100}" />
+          <span>🔍 拼豆盘缩放：<b id="studio-scale-val">${ui.studioBoardScale || 100}%</b>（支持放大精修）</span>
+          <input type="range" id="studio-board-scale" min="50" max="220" step="10" value="${ui.studioBoardScale || 100}" />
         </label>
       </div>
 
@@ -536,7 +564,19 @@ export function renderBeadStudio(main, scope) {
           <div class="studio-pat-list">${patternListHtml}</div>
         </aside>
 
-        <section class="studio-stage-center">${centerHtml}</section>
+        <section class="studio-stage-center" id="studio-stage-center">
+          ${centerHtml}
+          ${
+            ui.studioMode !== "3d"
+              ? `<div class="studio-zoom-dock" title="缩放拼豆盘显示尺寸（也可按住 Ctrl/⌘ + 滚轮缩放）">
+                   <button type="button" id="btn-zoom-out">➖</button>
+                   <span id="studio-zoom-val">${ui.studioBoardScale || 100}%</span>
+                   <button type="button" id="btn-zoom-in">➕</button>
+                   <button type="button" id="btn-zoom-fit">适配</button>
+                 </div>`
+              : ""
+          }
+        </section>
 
         <aside class="studio-inspector">${rightPanelHtml}</aside>
       </div>
@@ -573,22 +613,32 @@ export function renderBeadStudio(main, scope) {
     });
   });
 
-  // 实时调节拼豆盘显示大小（拖动不重绘整页，丝滑缩放）
+  // 实时调节拼豆盘显示大小（50%–220% 丝滑缩放，支持滑块、右下角按钮和 Ctrl/⌘+滚轮）
   const scaleInput = document.getElementById("studio-board-scale");
   if (scaleInput) {
-    scaleInput.addEventListener("input", (e) => {
-      const val = Number(e.target.value);
-      ui.studioBoardScale = val;
-      const valEl = document.getElementById("studio-scale-val");
-      if (valEl) valEl.textContent = `${val}%`;
-      const frame = document.getElementById("studio-board-frame");
-      if (frame) {
-        const px = Math.round(Math.min(window.innerHeight * 0.78, 720) * (val / 100));
-        frame.style.width = `${px}px`;
-        frame.style.height = `${px}px`;
-      }
-    });
+    scaleInput.addEventListener("input", (e) => applyStudioBoardZoom(Number(e.target.value)));
   }
+  document.getElementById("btn-zoom-out")?.addEventListener("click", () => {
+    applyStudioBoardZoom((store.getUi().studioBoardScale || 100) - 20);
+  });
+  document.getElementById("btn-zoom-in")?.addEventListener("click", () => {
+    applyStudioBoardZoom((store.getUi().studioBoardScale || 100) + 20);
+  });
+  document.getElementById("btn-zoom-fit")?.addEventListener("click", () => {
+    applyStudioBoardZoom(100);
+  });
+  document.getElementById("studio-stage-center")?.addEventListener(
+    "wheel",
+    (e) => {
+      if (ui.studioMode === "3d") return;
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 15 : -15;
+        applyStudioBoardZoom((store.getUi().studioBoardScale || 100) + delta);
+      }
+    },
+    { passive: false }
+  );
 
   // 图鉴切换
   main.querySelectorAll("[data-studio-pat]").forEach((btn) => {
@@ -602,6 +652,7 @@ export function renderBeadStudio(main, scope) {
     const proCanvas = document.getElementById("photo-pro-canvas");
     if (proCanvas && photoState.img) {
       drawPhotoCanvas(proCanvas);
+      applyStudioBoardZoom(ui.studioBoardScale || 100);
 
       const getCellFromEvent = (e) => {
         const rect = proCanvas.getBoundingClientRect();

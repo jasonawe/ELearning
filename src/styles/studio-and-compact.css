@@ -447,6 +447,7 @@ body.page-bead-studio .main-view {
 }
 
 .studio-stage-center {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -455,13 +456,11 @@ body.page-bead-studio .main-view {
   border-radius: 24px;
   border: 1px solid rgba(255, 133, 179, 0.25);
   padding: 18px;
-  overflow: hidden;
+  overflow: auto;
 }
 
 .studio-board-frame {
   aspect-ratio: 1 / 1;
-  max-width: 100%;
-  max-height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -469,6 +468,8 @@ body.page-bead-studio .main-view {
   box-sizing: border-box;
   overflow: hidden;
   flex-shrink: 0;
+  margin: auto;
+  transition: width 0.1s ease, height 0.1s ease;
 }
 
 .studio-board-frame .pegboard-grid {
@@ -723,12 +724,13 @@ body.page-bead-studio .main-view {
 
 .photo-canvas-wrap {
   width: 100%;
-  height: 100%;
+  min-height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 10px;
+  margin: auto;
 }
 
 .photo-empty-drop {
@@ -755,13 +757,52 @@ body.page-bead-studio .main-view {
 }
 
 .photo-pro-canvas {
-  max-width: 100%;
-  max-height: calc(100vh - 160px);
   border-radius: 18px;
   background: #FFFFFF;
   box-shadow: 0 14px 34px rgba(60, 40, 80, 0.12);
   border: 2px solid #E2E8F0;
   cursor: crosshair;
+  flex-shrink: 0;
+}
+
+.studio-zoom-dock {
+  position: sticky;
+  bottom: 8px;
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 133, 179, 0.35);
+  border-radius: 999px;
+  padding: 5px 10px;
+  box-shadow: 0 8px 22px rgba(60, 40, 80, 0.12);
+  z-index: 15;
+  margin-top: 8px;
+}
+
+.studio-zoom-dock button {
+  border: none;
+  background: #FFF0F6;
+  color: #BE185D;
+  font-weight: 900;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.studio-zoom-dock button:hover {
+  background: #FCE7F3;
+}
+
+.studio-zoom-dock span {
+  font-size: 0.8rem;
+  font-weight: 900;
+  color: var(--ink);
+  min-width: 44px;
+  text-align: center;
 }
 
 .photo-hover-bar {
