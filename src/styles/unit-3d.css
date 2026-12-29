@@ -75,75 +75,118 @@
   box-shadow: 0 1px 0 rgba(220, 214, 228, 0.75);
 }
 
-/* ---------- 2. 6 关立体按键标签栏（3D Keycap Tabs） ---------- */
+/* ---------- 2. 6 关莫兰迪 3D 立体卡片导航栏（精装磨砂托盘 + 独立柔彩图标球） ---------- */
 .stage-tabs {
-  gap: 12px;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 10px;
+  padding: 10px;
+  margin-bottom: 20px;
+  border-radius: 24px;
+  background: linear-gradient(180deg, rgba(240, 235, 244, 0.62) 0%, rgba(250, 248, 252, 0.78) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    inset 0 3px 8px rgba(80, 70, 95, 0.07),
+    0 6px 18px rgba(70, 62, 82, 0.05);
 }
 
 .stage-tab {
+  --tab-accent: #C7899D;
+  --tab-tint: #F9F2F5;
+  --tab-lip: #DEC8D0;
   position: relative;
-  background: linear-gradient(180deg, #FFFFFF 0%, #F5F2F7 100%);
+  background: linear-gradient(175deg, #FFFFFF 0%, var(--tab-tint) 100%);
   border: 1.5px solid rgba(255, 255, 255, 0.96);
   border-bottom: none;
   border-radius: 18px;
-  padding: 13px 10px;
+  padding: 11px 8px 10px;
+  gap: 7px;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #5C5668;
   box-shadow:
-    0 5px 0 #DCD6E2,
-    0 10px 18px rgba(70, 62, 82, 0.07),
+    0 4.5px 0 var(--tab-lip),
+    0 8px 14px rgba(70, 62, 82, 0.06),
     inset 0 2px 0 #fff;
   transition:
-    transform 0.15s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.15s ease,
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.16s ease,
     background 0.18s ease,
-    color 0.18s ease;
+    color 0.18s ease,
+    border-color 0.18s ease;
 }
 
+.stage-tab:nth-child(1) { --tab-accent: #C7869A; --tab-tint: #FAF3F6; --tab-lip: #E2CDD4; }
+.stage-tab:nth-child(2) { --tab-accent: #73A690; --tab-tint: #F2F8F5; --tab-lip: #C8DDD3; }
+.stage-tab:nth-child(3) { --tab-accent: #769AC0; --tab-tint: #F2F6FA; --tab-lip: #C8D7E6; }
+.stage-tab:nth-child(4) { --tab-accent: #9A8CC0; --tab-tint: #F6F4FA; --tab-lip: #D6CFE6; }
+.stage-tab:nth-child(5) { --tab-accent: #CC967A; --tab-tint: #FAF5F1; --tab-lip: #E4D0C4; }
+.stage-tab:nth-child(6) { --tab-accent: #CFA168; --tab-tint: #FAF6EE; --tab-lip: #E3D3BA; }
+
 .stage-tab:hover:not(.active) {
-  transform: translateY(-2.5px);
-  box-shadow:
-    0 7px 0 #D2CBDB,
-    0 14px 24px rgba(70, 62, 82, 0.1),
-    inset 0 2px 0 #fff;
+  transform: translateY(-3px);
   color: var(--ink);
+  border-color: color-mix(in srgb, var(--tab-accent) 42%, #fff);
+  box-shadow:
+    0 7px 0 var(--tab-lip),
+    0 14px 22px rgba(70, 62, 82, 0.1),
+    inset 0 2px 0 #fff;
 }
 
 .stage-tab:active {
-  transform: translateY(3px);
+  transform: translateY(2.5px);
   box-shadow:
-    0 2px 0 #DCD6E2,
-    0 4px 10px rgba(70, 62, 82, 0.06);
+    0 1.5px 0 var(--tab-lip),
+    0 4px 8px rgba(70, 62, 82, 0.06);
 }
 
 .stage-tab .tab-icon {
-  display: inline-block;
-  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
-  filter: drop-shadow(0 3px 4px rgba(60, 50, 75, 0.14));
+  width: 38px;
+  height: 38px;
+  border-radius: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.28rem;
+  background: linear-gradient(145deg, #FFFFFF 0%, var(--tab-tint) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.96);
+  box-shadow:
+    0 3px 0 color-mix(in srgb, var(--tab-lip) 85%, #fff),
+    0 6px 10px rgba(70, 62, 82, 0.08),
+    inset 0 2px 2px #fff;
+  transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
 }
 
-.stage-tab:hover .tab-icon,
-.stage-tab.active .tab-icon {
-  transform: translateY(-2px) scale(1.12);
+.stage-tab:hover .tab-icon {
+  transform: translateY(-2px) scale(1.08) rotate(-4deg);
 }
 
-.stage-tab.active {
-  background: linear-gradient(180deg, #FBF4F6 0%, #F2E2E8 100%);
-  border-color: rgba(206, 132, 155, 0.55);
-  color: #8F4D63;
+.stage-tab.active,
+.stage-tab.bead-tab.active {
+  background: linear-gradient(168deg, color-mix(in srgb, var(--tab-accent) 18%, #FFFFFF) 0%, color-mix(in srgb, var(--tab-accent) 30%, #FFFFFF) 100%);
+  border-color: color-mix(in srgb, var(--tab-accent) 62%, #fff);
+  color: color-mix(in srgb, var(--tab-accent) 82%, #241D2E);
   transform: translateY(-3px);
   box-shadow:
-    0 6px 0 #CFA4B3,
-    0 14px 24px rgba(164, 93, 116, 0.18),
+    0 6px 0 color-mix(in srgb, var(--tab-accent) 55%, #C9C0D0),
+    0 14px 24px color-mix(in srgb, var(--tab-accent) 24%, transparent),
     inset 0 2px 0 rgba(255, 255, 255, 0.95);
 }
 
-.stage-tab.bead-tab.active {
-  background: linear-gradient(180deg, #FDF9F0 0%, #F5E8CE 100%);
-  border-color: rgba(216, 162, 103, 0.55);
-  color: #8B5E2A;
+.stage-tab.active .tab-icon,
+.stage-tab.bead-tab.active .tab-icon {
+  transform: translateY(-2px) scale(1.1);
+  background: linear-gradient(145deg, #FFFFFF 0%, color-mix(in srgb, var(--tab-accent) 16%, #fff) 100%);
   box-shadow:
-    0 6px 0 #D8BE94,
-    0 14px 24px rgba(173, 122, 66, 0.18),
-    inset 0 2px 0 rgba(255, 255, 255, 0.95);
+    0 4px 0 color-mix(in srgb, var(--tab-accent) 45%, #D0C8D8),
+    0 8px 16px color-mix(in srgb, var(--tab-accent) 24%, transparent),
+    inset 0 2px 2px #fff;
+}
+
+@media (max-width: 960px) {
+  .stage-tabs {
+    grid-template-columns: repeat(3, 1fr);
+  }
 }
 
 /* ---------- 3. 关卡主工作台 3D 亚克力底板 ---------- */
@@ -163,17 +206,153 @@
 }
 
 .flip-scene {
+  perspective: 1200px;
+  margin-bottom: 20px;
   transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
 }
 
+.flip-card-3d {
+  min-height: 405px;
+}
+
 .flip-face {
-  background: linear-gradient(168deg, #FFFFFF 0%, #FAF8FA 100%);
+  padding: 20px 24px;
+  gap: 2px;
+  transform-style: preserve-3d;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(236, 224, 232, 0.42) 0%, transparent 56%),
+    linear-gradient(168deg, #FFFFFF 0%, #FAF8FA 100%);
   border: 2px solid rgba(255, 255, 255, 0.98);
   box-shadow:
-    0 9px 0 #DFD8E5,
-    0 22px 42px rgba(70, 62, 82, 0.1),
+    0 10px 0 #DDD6E4,
+    0 24px 46px rgba(70, 62, 82, 0.11),
     inset 0 2px 0 #fff;
+}
+
+.flip-face .key-star-badge {
+  transform: translateZ(24px);
+  margin-bottom: 8px;
+  background: linear-gradient(180deg, #DCAC78 0%, #CC8C98 100%);
+  box-shadow:
+    0 3px 0 #A86D7A,
+    0 6px 12px rgba(168, 109, 122, 0.22),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.45);
+}
+
+.flip-face .word-emoji {
+  width: 66px;
+  height: 66px;
+  border-radius: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.5rem;
+  margin-bottom: 8px;
+  background: linear-gradient(145deg, #FFFFFF 0%, #F5F0F6 100%);
+  border: 2px solid #fff;
+  transform: translateZ(38px);
+  box-shadow:
+    0 5px 0 #DFD7E6,
+    0 12px 20px rgba(70, 62, 82, 0.12),
+    inset 0 3px 4px rgba(255, 255, 255, 0.96);
+  transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.flip-scene:hover .flip-face .word-emoji {
+  transform: translateZ(48px) scale(1.08) rotate(-4deg);
+}
+
+.flip-face .word-en {
+  transform: translateZ(34px);
+  color: #363042;
+  letter-spacing: 0.6px;
+  text-shadow:
+    0 1px 0 #FFFFFF,
+    0 2px 0 #E5DFEC,
+    0 3.5px 0 #D8D0E2,
+    0 8px 16px rgba(70, 62, 82, 0.16);
+}
+
+.flip-face .hl-letter {
+  background: linear-gradient(180deg, transparent 36%, #F3DFB8 36%, #F3DFB8 94%, transparent 94%);
+  color: #B45D74;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+  padding: 0 4px;
+  border-radius: 6px;
+}
+
+.flip-face .word-chunks {
+  transform: translateZ(26px);
+  padding: 6px 16px;
+  background: linear-gradient(180deg, #F5F8FC 0%, #E8F0F8 100%);
+  color: #527598;
+  border: 1.5px solid #fff;
+  box-shadow:
+    0 4px 0 #CBD8E6,
+    0 8px 14px rgba(82, 117, 152, 0.12),
+    inset 0 1.5px 0 #fff;
+}
+
+.flip-face .word-ipa-row {
+  transform: translateZ(28px);
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 9px 14px;
+  margin: 6px auto 12px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #FAF8FC 0%, #F1EDF6 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.96);
+  box-shadow:
+    0 5px 0 #DDD6E5,
+    0 10px 20px rgba(70, 62, 82, 0.08),
+    inset 0 2px 0 #fff;
+}
+
+.flip-face .word-ipa-row > span:first-child {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: #6B627B;
+  font-size: 0.82rem;
+  font-weight: 800;
+  box-shadow:
+    0 2.5px 0 #DED8E6,
+    inset 0 1px 0 #fff;
+}
+
+.flip-face .word-ipa-row > span:nth-child(2) {
+  padding: 3px 11px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #FFFFFF 0%, #F8F4F9 100%);
+  color: #4A4258;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.92rem;
+  font-weight: 800;
+  box-shadow:
+    0 2.5px 0 #DED8E6,
+    inset 0 1px 0 #fff;
+}
+
+.flip-face .formula-banner {
+  transform: translateZ(22px);
+  background: linear-gradient(180deg, #F7F6FC 0%, #ECEAF6 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.96);
+  color: #5A527A;
+  box-shadow:
+    0 4px 0 #D5D0E6,
+    0 8px 14px rgba(90, 82, 122, 0.09),
+    inset 0 1.5px 0 #fff;
+}
+
+.flip-face .flip-hint-pill {
+  transform: translateZ(16px);
+  background: linear-gradient(180deg, #FFFFFF 0%, #F4F1F7 100%);
+  border: 1px solid rgba(226, 220, 234, 0.9);
+  box-shadow: 0 2.5px 0 #DFD9E8;
 }
 
 .quick-word-tile {
