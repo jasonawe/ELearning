@@ -86,6 +86,8 @@ export function renderHome(
 
   const nextUnit =
     book.units.find((u) => u.words.some((w) => !state.mastered[`${u.id}:${w.word}`])) || book.units[0];
+  const nextUnitDone = nextUnit.words.filter((w) => state.mastered[`${nextUnit.id}:${w.word}`]).length;
+  const nextUnitPct = Math.round((nextUnitDone / Math.max(1, nextUnit.words.length)) * 100);
 
   const tiers =
     book.units.length >= 6
@@ -198,7 +200,7 @@ export function renderHome(
           </button>
         </div>
 
-        <div class="level-bar-card">
+        <div class="level-bar-card level-bar-clickable" id="btn-hero-progress" role="button" tabindex="0" title="点击进入 ${nextUnit.number} ${escapeHtml(nextUnit.zhTitle)} 详情">
           <div class="level-bar-top">
             <span>${lvl.icon} Lv.${lvl.level} ${lvl.title}</span>
             <span style="color:var(--muted);">${nextLvl ? `距「${nextLvl.title}」还差 ${Math.max(0, nextLvl.minXp - state.xp)} 经验` : "🎉 已达最高段位！"}</span>
@@ -206,11 +208,10 @@ export function renderHome(
           <div class="progress-bar">
             <div class="progress-fill" style="width:${lvlPct}%; background:linear-gradient(90deg,#FF6B9D,#9B6BFF)"></div>
           </div>
-        </div>
-
-        <div class="hero-cta-row">
-          <button class="btn btn-primary" id="btn-hero-start">▶️ 进入 ${nextUnit.number} 闯关</button>
-          <button class="btn btn-ghost" id="btn-hero-prizes">🎁 查看奖品与奖励规则</button>
+          <div class="level-bar-foot">
+            <span>当前学习：<b>${nextUnit.emoji} ${nextUnit.number} ${escapeHtml(nextUnit.zhTitle)}</b>（${nextUnitDone}/${nextUnit.words.length} 词 · ${nextUnitPct}%）</span>
+            <span class="level-bar-go">进入详情 →</span>
+          </div>
         </div>
       </div>
 
@@ -246,8 +247,16 @@ export function renderHome(
     <section class="roadmap-wrap">${tiersHtml}</section>
   `;
 
-  document.getElementById("btn-hero-start").addEventListener("click", () => openUnit(nextUnit.id));
-  document.getElementById("btn-hero-prizes").addEventListener("click", openPrizesModal);
+  const heroProgressEl = document.getElementById("btn-hero-progress");
+  if (heroProgressEl) {
+    heroProgressEl.addEventListener("click", () => openUnit(nextUnit.id));
+    heroProgressEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openUnit(nextUnit.id);
+      }
+    });
+  }
   document.getElementById("btn-hero-review").addEventListener("click", openReviewModal);
   document.getElementById("card-reward-1").addEventListener("click", openMistakesModal);
   document.getElementById("card-reward-2").addEventListener("click", openGalleryModal);
@@ -322,6 +331,10 @@ export function renderHome(
       }
     });
   };
+
+  if (heroProgressEl) {
+    bindBeadCardHover(heroProgressEl, nextUnit.color || "#D995AA");
+  }
 
   const rewardColors = ["#D995AA", "#8BB0D2", "#E2B37D"];
   main.querySelectorAll(".reward-step-card").forEach((card, i) => {
