@@ -48,7 +48,10 @@ export function renderHome(
 
     return `
       <article class="unit-card holo-card" data-open-unit="${u.id}" style="--i:${idx}; --uc:${u.color}; --ucl:${u.colorLight || "#FFF5F8"};">
-        <div class="holo-sheen" aria-hidden="true"></div>
+        <div class="holo-sheen-clip" aria-hidden="true">
+          <div class="holo-sheen"></div>
+          <div class="holo-spot"></div>
+        </div>
 
         <div class="holo-cover">
           <div class="holo-cover-left">
@@ -232,8 +235,7 @@ export function renderHome(
     });
   });
 
-  main.querySelectorAll("[data-open-unit]").forEach((card) => {
-    card.addEventListener("click", () => openUnit(card.dataset.openUnit));
+  const bind3dTiltCard = (card, maxRx = 9, maxRy = 11, liftY = -6) => {
     card.addEventListener("mousemove", (e) => {
       const rect = card.getBoundingClientRect();
       const px = e.clientX - rect.left;
@@ -242,10 +244,19 @@ export function renderHome(
       card.style.setProperty("--my", `${py}px`);
       const x = px / rect.width - 0.5;
       const y = py / rect.height - 0.5;
-      card.style.transform = `translateY(-4px) rotateX(${(-y * 7).toFixed(1)}deg) rotateY(${(x * 9).toFixed(1)}deg)`;
+      card.style.transform = `perspective(900px) translateY(${liftY}px) rotateX(${(-y * maxRx).toFixed(1)}deg) rotateY(${(x * maxRy).toFixed(1)}deg)`;
     });
     card.addEventListener("mouseleave", () => {
       card.style.transform = "";
     });
+  };
+
+  main.querySelectorAll(".reward-step-card").forEach((card) => {
+    bind3dTiltCard(card, 8, 10, -5);
+  });
+
+  main.querySelectorAll("[data-open-unit]").forEach((card) => {
+    card.addEventListener("click", () => openUnit(card.dataset.openUnit));
+    bind3dTiltCard(card, 10, 12, -7);
   });
 }

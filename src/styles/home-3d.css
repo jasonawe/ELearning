@@ -1,0 +1,497 @@
+/* ========================================================
+   首页 3D 立体果冻按钮 + 亚克力浮雕面板 + 景深悬浮卡片系统
+   ======================================================== */
+
+/* ---------- 1. 真·3D 按压果冻按钮（3D Tactile Jelly Buttons） ---------- */
+.btn {
+  position: relative;
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  border-bottom: none;
+  transform: translateY(0);
+  transition:
+    transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.15s ease;
+  will-change: transform, box-shadow;
+}
+
+.btn::after {
+  content: "";
+  position: absolute;
+  inset: 2px 3px auto 3px;
+  height: 44%;
+  border-radius: 12px 12px 40% 40%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.02));
+  pointer-events: none;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.03);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(3px);
+}
+
+.btn-primary {
+  background: linear-gradient(180deg, #FF7EA8 0%, var(--primary) 100%);
+  box-shadow:
+    0 5px 0 #D93D73,
+    0 10px 20px rgba(255, 107, 157, 0.34),
+    inset 0 2px 1px rgba(255, 255, 255, 0.55);
+}
+
+.btn-primary:hover:not(:disabled) {
+  box-shadow:
+    0 7px 0 #D93D73,
+    0 14px 26px rgba(255, 107, 157, 0.42),
+    inset 0 2px 1px rgba(255, 255, 255, 0.65);
+}
+
+.btn-primary:active:not(:disabled) {
+  box-shadow:
+    0 2px 0 #D93D73,
+    0 4px 10px rgba(255, 107, 157, 0.28),
+    inset 0 2px 2px rgba(0, 0, 0, 0.1);
+}
+
+.btn-secondary {
+  background: linear-gradient(180deg, #6EB0FF 0%, var(--secondary) 100%);
+  box-shadow:
+    0 5px 0 #2B6FD6,
+    0 10px 20px rgba(77, 150, 255, 0.3),
+    inset 0 2px 1px rgba(255, 255, 255, 0.55);
+}
+
+.btn-secondary:active:not(:disabled) {
+  box-shadow:
+    0 2px 0 #2B6FD6,
+    0 4px 10px rgba(77, 150, 255, 0.24);
+}
+
+.btn-success {
+  background: linear-gradient(180deg, #52D69A 0%, var(--success) 100%);
+  box-shadow:
+    0 5px 0 #1E9E63,
+    0 10px 20px rgba(45, 198, 127, 0.3),
+    inset 0 2px 1px rgba(255, 255, 255, 0.55);
+}
+
+.btn-success:active:not(:disabled) {
+  box-shadow:
+    0 2px 0 #1E9E63,
+    0 4px 10px rgba(45, 198, 127, 0.24);
+}
+
+.btn-warning {
+  background: linear-gradient(180deg, #FFBE4F 0%, var(--warning) 100%);
+  box-shadow:
+    0 5px 0 #D47A08,
+    0 10px 20px rgba(245, 158, 11, 0.32),
+    inset 0 2px 1px rgba(255, 255, 255, 0.55);
+}
+
+.btn-warning:active:not(:disabled) {
+  box-shadow:
+    0 2px 0 #D47A08,
+    0 4px 10px rgba(245, 158, 11, 0.24);
+}
+
+.btn-ghost {
+  background: linear-gradient(180deg, #FFFFFF 0%, #F7F2FA 100%);
+  color: var(--ink);
+  border: 1.5px solid rgba(220, 208, 232, 0.9);
+  box-shadow:
+    0 4px 0 #DDD2E8,
+    0 8px 16px rgba(85, 55, 110, 0.09),
+    inset 0 2px 0 rgba(255, 255, 255, 0.95);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  box-shadow:
+    0 6px 0 #D5C6E3,
+    0 12px 22px rgba(85, 55, 110, 0.13),
+    inset 0 2px 0 rgba(255, 255, 255, 1);
+}
+
+.btn-ghost:active:not(:disabled) {
+  box-shadow:
+    0 1.5px 0 #DDD2E8,
+    0 3px 8px rgba(85, 55, 110, 0.08);
+}
+
+.btn-sm {
+  box-shadow:
+    0 3px 0 rgba(0, 0, 0, 0.14),
+    0 6px 12px rgba(60, 40, 80, 0.09),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.55);
+}
+
+.btn-ghost.btn-sm {
+  box-shadow:
+    0 3px 0 #DDD2E8,
+    0 5px 12px rgba(85, 55, 110, 0.08),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.95);
+}
+
+.btn-sm:active:not(:disabled) {
+  transform: translateY(2px);
+}
+
+/* 3D 立体徽章与胶囊按钮（每日目标 / 闪复习 / 3D 展台悬浮按钮） */
+.streak-chip {
+  background: linear-gradient(180deg, #FFF9EB 0%, #FFEAC2 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 4px 0 #EBC378,
+    0 8px 16px rgba(245, 158, 11, 0.16),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.9);
+}
+
+.review-chip-btn {
+  background: linear-gradient(180deg, #FFFFFF 0%, #F1ECFF 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    0 4px 0 #CFC1F5,
+    0 8px 16px rgba(139, 92, 246, 0.16),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.95);
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease;
+}
+
+.review-chip-btn:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 6px 0 #C4B3F2,
+    0 12px 20px rgba(139, 92, 246, 0.22),
+    inset 0 1.5px 0 rgba(255, 255, 255, 1);
+}
+
+.review-chip-btn:active {
+  transform: translateY(2.5px);
+  box-shadow:
+    0 1.5px 0 #CFC1F5,
+    0 3px 8px rgba(139, 92, 246, 0.12);
+}
+
+.glass-mini-btn {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(246, 241, 252, 0.9) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.98);
+  box-shadow:
+    0 3.5px 0 rgba(190, 172, 210, 0.72),
+    0 6px 14px rgba(40, 24, 64, 0.12),
+    inset 0 1.5px 0 rgba(255, 255, 255, 1);
+  transition: transform 0.13s ease, box-shadow 0.13s ease;
+}
+
+.glass-mini-btn:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow:
+    0 5px 0 rgba(180, 160, 205, 0.78),
+    0 10px 18px rgba(40, 24, 64, 0.16),
+    inset 0 1.5px 0 rgba(255, 255, 255, 1);
+}
+
+.glass-mini-btn:active {
+  transform: translateY(2px) scale(0.99);
+  box-shadow:
+    0 1px 0 rgba(190, 172, 210, 0.72),
+    0 2px 6px rgba(40, 24, 64, 0.1);
+}
+
+/* ---------- 2. 首页 Hero 3D 亚克力主展板 & 立体组件 ---------- */
+.hero-v2 {
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 247, 252, 0.76) 100%);
+  border: 2px solid rgba(255, 255, 255, 0.96);
+  box-shadow:
+    0 9px 0 rgba(235, 214, 232, 0.72),
+    0 26px 54px rgba(85, 55, 95, 0.12),
+    inset 0 2px 0 rgba(255, 255, 255, 1);
+}
+
+.bunny-avatar {
+  background: linear-gradient(145deg, #FFF0F6 0%, #FFE0EC 55%, #FFF2CC 100%);
+  border: 2px solid #fff;
+  box-shadow:
+    0 5px 0 #F2BDD2,
+    0 12px 22px rgba(255, 107, 157, 0.25),
+    inset 0 3px 4px rgba(255, 255, 255, 0.95);
+}
+
+.companion-bubble {
+  background: linear-gradient(180deg, #FFFFFF 0%, #FFF9FC 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    0 4px 0 rgba(244, 188, 214, 0.55),
+    0 10px 20px rgba(244, 114, 182, 0.1),
+    inset 0 2px 0 #fff;
+}
+
+.level-bar-card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(250, 245, 255, 0.82) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.96);
+  box-shadow:
+    0 5px 0 rgba(226, 212, 240, 0.7),
+    0 12px 24px rgba(80, 50, 110, 0.07),
+    inset 0 2px 0 #fff;
+}
+
+.level-bar-card .progress-bar,
+.candy-bar {
+  height: 11px;
+  background: #EFE8F6;
+  box-shadow: inset 0 2px 4px rgba(60, 40, 90, 0.14);
+}
+
+.progress-fill {
+  position: relative;
+  box-shadow:
+    0 2px 6px rgba(255, 107, 157, 0.35),
+    inset 0 2px 1px rgba(255, 255, 255, 0.55);
+}
+
+.hero-3d-stage {
+  border: 2px solid rgba(255, 255, 255, 0.98);
+  box-shadow:
+    0 7px 0 rgba(235, 206, 226, 0.65),
+    inset 0 8px 24px rgba(236, 72, 153, 0.1),
+    0 18px 34px rgba(236, 72, 153, 0.12);
+}
+
+/* ---------- 3. 3D 立体交互奖励卡（带真实鼠标 3D 倾斜与浮雕图标） ---------- */
+.reward-strip {
+  perspective: 1100px;
+}
+
+.reward-step-card {
+  position: relative;
+  transform-style: preserve-3d;
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.92) 0%, rgba(252, 247, 255, 0.84) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.98);
+  box-shadow:
+    0 6px 0 rgba(226, 212, 238, 0.82),
+    0 14px 28px rgba(70, 45, 95, 0.08),
+    inset 0 2px 0 rgba(255, 255, 255, 1);
+  transition:
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s ease,
+    border-color 0.2s ease;
+  will-change: transform;
+}
+
+.reward-step-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    220px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.72),
+    transparent 68%
+  );
+  opacity: 0;
+  transition: opacity 0.22s ease;
+  pointer-events: none;
+}
+
+.reward-step-card:hover {
+  border-color: rgba(255, 133, 179, 0.6);
+  box-shadow:
+    0 10px 0 rgba(235, 198, 224, 0.85),
+    0 24px 40px rgba(236, 72, 153, 0.16),
+    inset 0 2px 0 rgba(255, 255, 255, 1);
+}
+
+.reward-step-card:hover::after {
+  opacity: 1;
+}
+
+.reward-step-card:active {
+  transform: translateY(3px) scale(0.99) !important;
+  box-shadow:
+    0 2px 0 rgba(226, 212, 238, 0.82),
+    0 6px 14px rgba(70, 45, 95, 0.08);
+}
+
+.reward-step-icon {
+  transform: translateZ(24px);
+  border: 2px solid #fff;
+  box-shadow:
+    0 4px 0 rgba(200, 182, 214, 0.55),
+    0 8px 16px rgba(60, 40, 80, 0.1),
+    inset 0 2px 2px rgba(255, 255, 255, 0.9);
+  transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.reward-step-card:hover .reward-step-icon {
+  transform: translateZ(34px) scale(1.1) rotate(-6deg);
+}
+
+/* ---------- 4. 阶梯章节 3D 容器 & 多层 Z 轴景深全息单元卡 ---------- */
+.tier-section {
+  background: linear-gradient(175deg, rgba(255, 255, 255, 0.72) 0%, rgba(252, 248, 255, 0.6) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.94);
+  box-shadow:
+    0 7px 0 rgba(228, 216, 240, 0.68),
+    0 16px 32px rgba(65, 45, 90, 0.06),
+    inset 0 2px 0 rgba(255, 255, 255, 0.98);
+}
+
+.tier-badge {
+  box-shadow:
+    0 3px 0 rgba(0, 0, 0, 0.18),
+    0 6px 12px rgba(0, 0, 0, 0.12),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.45);
+}
+
+.unit-grid-clean {
+  perspective: 1200px;
+}
+
+.unit-card.holo-card {
+  overflow: visible;
+  transform-style: preserve-3d;
+  background: linear-gradient(170deg, rgba(255, 255, 255, 0.94) 0%, rgba(253, 249, 255, 0.88) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.98);
+  box-shadow:
+    0 8px 0 color-mix(in srgb, var(--uc, #FF6B9D) 24%, #E4DCED),
+    0 16px 32px rgba(60, 40, 80, 0.1),
+    inset 0 2px 0 rgba(255, 255, 255, 1);
+  transition:
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s ease,
+    border-color 0.2s ease;
+  will-change: transform;
+}
+
+.unit-card.holo-card::before {
+  display: none;
+}
+
+.unit-card.holo-card:hover {
+  border-color: var(--uc, #FF6B9D);
+  box-shadow:
+    0 12px 0 color-mix(in srgb, var(--uc, #FF6B9D) 34%, #DDD2E8),
+    0 26px 46px rgba(60, 40, 80, 0.16),
+    0 0 0 3px color-mix(in srgb, var(--uc, #FF6B9D) 18%, transparent);
+}
+
+.unit-card.holo-card:active {
+  transform: translateY(3px) scale(0.99) !important;
+  box-shadow:
+    0 3px 0 color-mix(in srgb, var(--uc, #FF6B9D) 28%, #E4DCED),
+    0 8px 16px rgba(60, 40, 80, 0.1);
+}
+
+/* 独立裁剪扫光层，不破坏卡片自身的 preserve-3d 景深 */
+.holo-sheen-clip {
+  position: absolute;
+  inset: 0;
+  border-radius: 23px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.holo-spot {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    240px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.72),
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+
+.unit-card.holo-card:hover .holo-spot {
+  opacity: 1;
+}
+
+.holo-cover {
+  border-radius: 22px 22px 0 0;
+  transform-style: preserve-3d;
+}
+
+.holo-cover-left,
+.holo-body,
+.holo-footer {
+  transform-style: preserve-3d;
+}
+
+.holo-unit-pill {
+  transform: translateZ(22px);
+  box-shadow:
+    0 3.5px 0 color-mix(in srgb, var(--uc, #FF6B9D) 72%, #2B193D),
+    0 6px 12px color-mix(in srgb, var(--uc, #FF6B9D) 35%, transparent),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.48);
+}
+
+.holo-emoji-orb {
+  transform: translateZ(30px);
+  background: linear-gradient(145deg, #FFFFFF 0%, var(--ucl, #FFF0F6) 100%);
+  box-shadow:
+    0 5px 0 color-mix(in srgb, var(--uc, #FF6B9D) 26%, #E5DCED),
+    0 12px 22px color-mix(in srgb, var(--uc, #FF6B9D) 22%, transparent),
+    inset 0 3px 4px rgba(255, 255, 255, 0.95);
+}
+
+.unit-card.holo-card:hover .holo-emoji-orb {
+  transform: translateZ(42px) scale(1.12) rotate(-6deg);
+}
+
+.holo-bead-frame {
+  transform: translateZ(26px);
+}
+
+.unit-card.holo-card:hover .holo-bead-frame {
+  transform: translateZ(44px) translateY(-4px) rotate(4deg) scale(1.06);
+}
+
+.holo-bead-frame .mini-pattern {
+  box-shadow:
+    0 5px 0 rgba(215, 204, 224, 0.85),
+    0 12px 22px rgba(60, 40, 80, 0.14),
+    inset 0 2px 0 #fff;
+}
+
+.holo-go-btn {
+  transform: translateZ(18px);
+  box-shadow:
+    0 3px 0 color-mix(in srgb, var(--uc, #FF6B9D) 28%, #E0D5EC),
+    0 4px 10px color-mix(in srgb, var(--uc, #FF6B9D) 18%, transparent),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.85);
+}
+
+.unit-card.holo-card:hover .holo-go-btn {
+  transform: translateZ(26px) translateX(3px);
+  box-shadow:
+    0 3.5px 0 color-mix(in srgb, var(--uc, #FF6B9D) 72%, #2B193D),
+    0 8px 16px color-mix(in srgb, var(--uc, #FF6B9D) 36%, transparent),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.45);
+}
+
+/* 左侧收纳侧栏按钮也同步加上轻盈 3D 浮雕感 */
+.sidebar-nav-btn {
+  box-shadow:
+    0 3px 0 rgba(214, 200, 228, 0.65),
+    0 4px 10px rgba(60, 40, 80, 0.05),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.9);
+  transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.15s ease;
+}
+
+.sidebar-nav-btn:hover {
+  transform: translateY(-1.5px);
+  box-shadow:
+    0 4.5px 0 rgba(206, 188, 224, 0.78),
+    0 8px 16px rgba(60, 40, 80, 0.09),
+    inset 0 1.5px 0 #fff;
+}
+
+.sidebar-nav-btn:active {
+  transform: translateY(2px);
+  box-shadow:
+    0 1px 0 rgba(214, 200, 228, 0.65),
+    0 2px 6px rgba(60, 40, 80, 0.05);
+}
