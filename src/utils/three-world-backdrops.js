@@ -1,5 +1,7 @@
 // 3D 场景主题专属动态远景：🌲 森林河流 & ✨ 元素世界（与 🪐 银河太阳系同规格）
 import * as THREE from "three";
+import { STAGE_3D_BACKGROUNDS } from "../data/progression.js";
+import { createGalaxyBackdrop } from "./three-galaxy-bg.js";
 
 /**
  * 🌲 森林河流主题：青翠层叠松树林 + 蜿蜒波光蓝绿河流 + 河岸鹅卵石 + 漂浮白云与林间萤火/花粉
@@ -370,6 +372,46 @@ export function createElementsWorldBackdrop(innerClearRadius = 18) {
       disposables.forEach((d) => {
         if (typeof d.dispose === "function") d.dispose();
       });
+    }
+  };
+}
+
+
+/**
+ * 为任意 3D 小岛/世界场景统一应用 5 套全局背景主题（🪐 银河太阳系 / 🌲 森林河流 / ✨ 元素世界 / 🌸 莫兰迪玫 / 🍦 奶油画室）
+ */
+export function applyWorldBgTheme({ scene, renderer, container, bgId = "cream", clearRadius = 24, disposables = [] }) {
+  const preset = STAGE_3D_BACKGROUNDS.find((b) => b.id === bgId) || STAGE_3D_BACKGROUNDS[0];
+  if (container) {
+    container.style.background = preset.cssBg;
+  }
+  if (scene) {
+    scene.background = null;
+    scene.fog = null;
+  }
+  if (renderer) {
+    renderer.setClearColor(0x000000, 0);
+  }
+
+  let backdrop = null;
+  if (preset.id === "galaxy") {
+    backdrop = createGalaxyBackdrop(clearRadius);
+  } else if (preset.id === "forest") {
+    backdrop = createForestRiverBackdrop(clearRadius);
+  } else if (preset.id === "elements") {
+    backdrop = createElementsWorldBackdrop(clearRadius);
+  }
+
+  if (backdrop && scene) {
+    scene.add(backdrop.group);
+    if (Array.isArray(disposables)) disposables.push(backdrop);
+  }
+
+  return {
+    preset,
+    isDark: Boolean(preset.isDark),
+    update(dt, elapsed) {
+      if (backdrop) backdrop.update(dt, elapsed);
     }
   };
 }

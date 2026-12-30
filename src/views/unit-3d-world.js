@@ -1,6 +1,6 @@
 import { BEAD_WORLD_SCENES } from "../data/bead-worlds.js";
 import { BEAD_PATTERNS } from "../data/patterns.js";
-import { BEAD_SHAPES } from "../data/progression.js";
+import { BEAD_SHAPES, STAGE_3D_BACKGROUNDS } from "../data/progression.js";
 import { store } from "../store/index.js";
 import { getCurrentUnit, getUnitBoard, getUnitStageStatus } from "../store/selectors.js";
 import { playSfx, speak } from "../services/audio.js";
@@ -87,6 +87,7 @@ export function renderUnit3dWorld(main, scope) {
   const stageStatus = getUnitStageStatus(state, unit);
   const has3dPark = !!BEAD_WORLD_SCENES[unit.id];
   const curBeadShape = BEAD_SHAPES.find((s) => s.id === (state.beadShape || "round")) || BEAD_SHAPES[0];
+  const curWorldBg = STAGE_3D_BACKGROUNDS.find((b) => b.id === (state.worldBg || "cream")) || STAGE_3D_BACKGROUNDS[0];
 
   const stations = STAGES.map((s) => {
     const isBead = !!s.isBeadTab;
@@ -205,6 +206,7 @@ export function renderUnit3dWorld(main, scope) {
         </div>
 
         <div class="bw-hud-right">
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-u3d-world-bg" title="切换 3D 场景背景主题：银河太阳系 / 森林河流 / 元素世界 / 莫兰迪玫 / 奶油画室">${curWorldBg.icon} ${escapeHtml(curWorldBg.name)}</button>
           <button type="button" class="btn btn-ghost btn-sm" id="btn-u3d-bead-shape" title="切换拼豆形状：圆豆 / 方豆 / 星豆 / 爱豆">${curBeadShape.icon} ${escapeHtml(curBeadShape.name)}</button>
           <button type="button" class="btn btn-ghost btn-sm" id="btn-u3d-focus">🔑 单元重点</button>
           <button type="button" class="btn btn-ghost btn-sm" id="btn-u3d-print">🖨️ 默写纸</button>
@@ -293,6 +295,11 @@ export function renderUnit3dWorld(main, scope) {
 
   // 顶部与岛屿按钮事件
   document.getElementById("btn-u3d-home")?.addEventListener("click", teleportBackHome);
+  document.getElementById("btn-u3d-world-bg")?.addEventListener("click", () => {
+    playSfx("pop");
+    const next = store.actions.cycleWorldBg();
+    showToast(`${next.icon} 已切换 3D 场景主题：${next.name}！`);
+  });
   document.getElementById("btn-u3d-bead-shape")?.addEventListener("click", () => {
     playSfx("pop");
     const next = store.actions.cycleBeadShape();

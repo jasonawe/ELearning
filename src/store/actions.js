@@ -1,5 +1,5 @@
 import { BOOKS_DATA } from "../data/books/index.js";
-import { BEAD_SHAPES, BLIND_BOX_REWARDS, DAILY_GOAL, DEFAULT_PRIZES, REVIEW_DAYS, THEMES } from "../data/progression.js";
+import { BEAD_SHAPES, BLIND_BOX_REWARDS, DAILY_GOAL, DEFAULT_PRIZES, REVIEW_DAYS, STAGE_3D_BACKGROUNDS, THEMES } from "../data/progression.js";
 import { countIronedTotal, getCurrentBook, getUnitBoard, getUnitStageStatus } from "./selectors.js";
 
 export function createActions({ state, ui, persist, notify, now, today }) {
@@ -395,6 +395,22 @@ export function createActions({ state, ui, persist, notify, now, today }) {
       const idx = BEAD_SHAPES.findIndex((s) => s.id === (state.beadShape || "round"));
       const next = BEAD_SHAPES[(idx + 1) % BEAD_SHAPES.length];
       return this.setBeadShape(next.id);
+    },
+
+    setWorldBg(bgId) {
+      const found = STAGE_3D_BACKGROUNDS.find((b) => b.id === bgId) || STAGE_3D_BACKGROUNDS[0];
+      state.worldBg = found.id;
+      ui.studio3dBg = found.id;
+      ui.gallery3dBg = found.id;
+      persist();
+      notify("view");
+      return found;
+    },
+
+    cycleWorldBg() {
+      const idx = STAGE_3D_BACKGROUNDS.findIndex((b) => b.id === (state.worldBg || "cream"));
+      const next = STAGE_3D_BACKGROUNDS[(idx + 1) % STAGE_3D_BACKGROUNDS.length];
+      return this.setWorldBg(next.id);
     },
 
     cycleTheme() {

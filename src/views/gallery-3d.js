@@ -103,7 +103,7 @@ export function renderGallery3d(main, scope) {
   const curItem = exhibits[activeIdx];
   const curShape = BEAD_SHAPES.find((s) => s.id === (state.beadShape || "round")) || BEAD_SHAPES[0];
   const curCharm = CHARM_STYLES[(ui.charmIdx || 0) % CHARM_STYLES.length];
-  const curBgId = ui.gallery3dBg || ui.studio3dBg || "galaxy";
+  const curBgId = state.worldBg || ui.gallery3dBg || "galaxy";
   const curBg = STAGE_3D_BACKGROUNDS.find((b) => b.id === curBgId) || STAGE_3D_BACKGROUNDS[0];
 
   const exhibitPillsHtml = exhibits
@@ -236,10 +236,8 @@ export function renderGallery3d(main, scope) {
   });
   document.getElementById("btn-gal3d-bg")?.addEventListener("click", () => {
     playSfx("pop");
-    const idx = STAGE_3D_BACKGROUNDS.findIndex((b) => b.id === curBgId);
-    const nextBg = STAGE_3D_BACKGROUNDS[(idx + 1) % STAGE_3D_BACKGROUNDS.length];
-    store.setUi({ gallery3dBg: nextBg.id }, "view");
-    showToast(`${nextBg.icon} 已切换 3D 展馆主题：${nextBg.name}`);
+    const nextBg = store.actions.cycleWorldBg();
+    showToast(`${nextBg.icon} 已切换 3D 场景主题：${nextBg.name}`);
   });
   document.getElementById("btn-gal3d-overview")?.addEventListener("click", () => {
     playSfx("click");

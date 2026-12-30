@@ -1,4 +1,5 @@
 import { getBeadWorldScene } from "../data/bead-worlds.js";
+import { STAGE_3D_BACKGROUNDS } from "../data/progression.js";
 import { store } from "../store/index.js";
 import { playSfx, speak } from "../services/audio.js";
 import { burstBeadParticles } from "../services/fx-canvas.js";
@@ -32,6 +33,7 @@ export function renderBeadWorld(main, scope) {
   const npcsDoneSet = new Set(Object.keys(prog.npcsDone || {}));
   const totalWords = sceneConfig.collectibles.length;
   const totalNpcs = sceneConfig.npcs.length;
+  const curWorldBg = STAGE_3D_BACKGROUNDS.find((b) => b.id === (state.worldBg || "cream")) || STAGE_3D_BACKGROUNDS[0];
 
   scope.onCleanup(stopActiveSpeech);
 
@@ -53,6 +55,7 @@ export function renderBeadWorld(main, scope) {
         <div class="bw-hud-right">
           <span class="bw-stat-pill" id="bw-stat-words">✨ 词汇 <b>${collectedSet.size}/${totalWords}</b></span>
           <span class="bw-stat-pill" id="bw-stat-npcs">💬 对话 <b>${npcsDoneSet.size}/${totalNpcs}</b></span>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-bw-world-bg" title="切换 3D 场景背景主题">${curWorldBg.icon} ${escapeHtml(curWorldBg.name)}</button>
           <button type="button" class="btn btn-ghost btn-sm" id="btn-bw-reset-cam">🧭 重置视角</button>
           <button type="button" class="btn btn-primary btn-sm" id="btn-bw-blindbox">🎁 盲盒 (${state.blindBoxes || 0})</button>
         </div>
@@ -318,6 +321,11 @@ export function renderBeadWorld(main, scope) {
   // 顶部与虚拟方向键绑定
   document.getElementById("btn-bw-back")?.addEventListener("click", () => {
     store.setUi({ page: "home" }, "view");
+  });
+  document.getElementById("btn-bw-world-bg")?.addEventListener("click", () => {
+    playSfx("pop");
+    const next = store.actions.cycleWorldBg();
+    showToast(`${next.icon} 已切换 3D 场景主题：${next.name}！`);
   });
   document.getElementById("btn-bw-reset-cam")?.addEventListener("click", () => {
     worldApi.resetCamera();

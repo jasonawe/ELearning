@@ -1,5 +1,5 @@
 import { BOOKS_DATA } from "../data/books/index.js";
-import { THEMES } from "../data/progression.js";
+import { STAGE_3D_BACKGROUNDS, THEMES } from "../data/progression.js";
 import { todayStr } from "../utils/helpers.js";
 
 export const SCHEMA_VERSION = 1;
@@ -11,6 +11,7 @@ export function defaultPersistedState(today = todayStr()) {
     homeMode: "3d",
     stageMode: "3d",
     beadShape: "round",
+    worldBg: "cream",
     theme: "sakura",
     beads: 12,
     rareBeads: 1,
@@ -128,6 +129,7 @@ export function migrateState(raw, today = todayStr()) {
   if (merged.homeMode !== "3d" && merged.homeMode !== "classic") merged.homeMode = "3d";
   if (merged.stageMode !== "3d" && merged.stageMode !== "classic") merged.stageMode = "3d";
   if (!["round", "square", "star", "heart"].includes(merged.beadShape)) merged.beadShape = "round";
+  if (!STAGE_3D_BACKGROUNDS.some((b) => b.id === merged.worldBg)) merged.worldBg = "cream";
   if (!THEMES.some((t) => t.id === merged.theme)) merged.theme = "sakura";
   if (!Number.isFinite(merged.beads) || merged.beads < 0) merged.beads = base.beads;
   if (!Number.isFinite(merged.rareBeads) || merged.rareBeads < 0) merged.rareBeads = base.rareBeads;

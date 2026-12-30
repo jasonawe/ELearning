@@ -1,4 +1,4 @@
-import { BEAD_SHAPES } from "../data/progression.js";
+import { BEAD_SHAPES, STAGE_3D_BACKGROUNDS } from "../data/progression.js";
 import { store } from "../store/index.js";
 import { countIronedTotal, getCurrentLevelInfo, getDueReviewWords } from "../store/selectors.js";
 import { playSfx } from "../services/audio.js";
@@ -21,6 +21,7 @@ export function renderMyWorld3d(
   const ironedCount = countIronedTotal(state);
   const bbCount = state.blindBoxes || 0;
   const curBeadShape = BEAD_SHAPES.find((s) => s.id === (state.beadShape || "round")) || BEAD_SHAPES[0];
+  const curWorldBg = STAGE_3D_BACKGROUNDS.find((b) => b.id === (state.worldBg || "cream")) || STAGE_3D_BACKGROUNDS[0];
 
   const stations = [
     {
@@ -82,6 +83,7 @@ export function renderMyWorld3d(
         </div>
 
         <div class="bw-hud-right">
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-mw-world-bg" title="切换 3D 场景背景主题">${curWorldBg.icon} ${escapeHtml(curWorldBg.name)}</button>
           <button type="button" class="btn btn-ghost btn-sm" id="btn-mw-bead-shape" title="切换拼豆形状：圆豆 / 方豆 / 星豆 / 爱豆">${curBeadShape.icon} ${escapeHtml(curBeadShape.name)}</button>
           <button type="button" class="btn btn-ghost btn-sm" id="btn-mw-reset-cam">🧭 重置视角</button>
         </div>
@@ -141,6 +143,11 @@ export function renderMyWorld3d(
   scope.onCleanup(() => worldApi.dispose());
 
   document.getElementById("btn-mw-home")?.addEventListener("click", teleportBackHome);
+  document.getElementById("btn-mw-world-bg")?.addEventListener("click", () => {
+    playSfx("pop");
+    const next = store.actions.cycleWorldBg();
+    showToast(`${next.icon} 已切换 3D 场景主题：${next.name}！`);
+  });
   document.getElementById("btn-mw-bead-shape")?.addEventListener("click", () => {
     playSfx("pop");
     const next = store.actions.cycleBeadShape();

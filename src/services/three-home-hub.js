@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { store } from "../store/index.js";
 import { createBeadGeometryByShape } from "../utils/bead-geometry.js";
+import { applyWorldBgTheme } from "../utils/three-world-backdrops.js";
 
 function createVoxelBeadGeometry(outerR = 0.44, innerR = 0.16, height = 0.72) {
   const beadShape = store.getState().beadShape || "round";
@@ -205,13 +206,11 @@ export function mountHomeHubScene(container, hubConfig, options = {}) {
   const height = Math.max(380, container.clientHeight || 620);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color("#ECF3FA");
-  scene.fog = new THREE.FogExp2("#F3EFEA", 0.013);
 
-  const camera = new THREE.PerspectiveCamera(46, width / height, 0.1, 180);
+  const camera = new THREE.PerspectiveCamera(46, width / height, 0.1, 280);
   camera.position.set(0, 12.6, 25.5);
 
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
   renderer.setSize(width, height);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.shadowMap.enabled = true;
@@ -220,6 +219,16 @@ export function mountHomeHubScene(container, hubConfig, options = {}) {
   renderer.toneMappingExposure = 1.08;
   container.innerHTML = "";
   container.appendChild(renderer.domElement);
+
+  const worldBgDisposables = [];
+  const worldBgCtrl = applyWorldBgTheme({
+    scene,
+    renderer,
+    container,
+    bgId: store.getState().worldBg || "cream",
+    clearRadius: 27,
+    disposables: worldBgDisposables
+  });
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
@@ -1055,6 +1064,7 @@ export function mountHomeHubScene(container, hubConfig, options = {}) {
       destRing.scale.set(s, s, 1);
     }
 
+    worldBgCtrl.update(dt, t);
     renderer.render(scene, camera);
   };
   rafId = requestAnimationFrame(animate);

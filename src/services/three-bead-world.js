@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { store } from "../store/index.js";
 import { createBeadGeometryByShape } from "../utils/bead-geometry.js";
+import { applyWorldBgTheme } from "../utils/three-world-backdrops.js";
 
 /**
  * 创建经典中空倒角拼豆体素几何体（支持圆豆/方豆/星豆/爱豆）
@@ -161,13 +162,11 @@ export function mountBeadWorldScene(container, sceneConfig, options = {}) {
   const height = Math.max(360, container.clientHeight || 560);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(sceneConfig.skyTop || "#EAF3FA");
-  scene.fog = new THREE.FogExp2(sceneConfig.fogColor || "#F2EFEA", 0.024);
 
-  const camera = new THREE.PerspectiveCamera(48, width / height, 0.1, 120);
+  const camera = new THREE.PerspectiveCamera(48, width / height, 0.1, 260);
   camera.position.set(0, 7.2, 15.5);
 
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
   renderer.setSize(width, height);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.shadowMap.enabled = true;
@@ -176,6 +175,16 @@ export function mountBeadWorldScene(container, sceneConfig, options = {}) {
   renderer.toneMappingExposure = 1.08;
   container.innerHTML = "";
   container.appendChild(renderer.domElement);
+
+  const worldBgDisposables = [];
+  const worldBgCtrl = applyWorldBgTheme({
+    scene,
+    renderer,
+    container,
+    bgId: store.getState().worldBg || "cream",
+    clearRadius: 20,
+    disposables: worldBgDisposables
+  });
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
@@ -677,6 +686,7 @@ export function mountBeadWorldScene(container, sceneConfig, options = {}) {
       destRing.scale.set(s, s, 1);
     }
 
+    worldBgCtrl.update(dt, t);
     renderer.render(scene, camera);
   };
   rafId = requestAnimationFrame(animate);

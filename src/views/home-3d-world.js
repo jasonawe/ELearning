@@ -1,5 +1,5 @@
 import { BEAD_WORLD_SCENES } from "../data/bead-worlds.js";
-import { BEAD_SHAPES, DAILY_GOAL } from "../data/progression.js";
+import { BEAD_SHAPES, DAILY_GOAL, STAGE_3D_BACKGROUNDS } from "../data/progression.js";
 import { store } from "../store/index.js";
 import {
   getCurrentBook,
@@ -23,6 +23,7 @@ export function renderHome3dWorld(main, scope, { openUnit }) {
   const bbCount = state.blindBoxes || 0;
   const todoBadge = bbCount + state.mistakes.length + getDueReviewWords(state).length;
   const curBeadShape = BEAD_SHAPES.find((s) => s.id === (state.beadShape || "round")) || BEAD_SHAPES[0];
+  const curWorldBg = STAGE_3D_BACKGROUNDS.find((b) => b.id === (state.worldBg || "cream")) || STAGE_3D_BACKGROUNDS[0];
 
   const hubUnits = book.units.map((u) => {
     const doneWords = u.words.filter((w) => state.mastered[`${u.id}:${w.word}`]).length;
@@ -68,6 +69,9 @@ export function renderHome3dWorld(main, scope, { openUnit }) {
         </div>
 
         <div class="bw-hud-right">
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-hub-world-bg" title="切换 3D 场景背景主题：银河太阳系 / 森林河流 / 元素世界 / 莫兰迪玫 / 奶油画室">
+            ${curWorldBg.icon} ${escapeHtml(curWorldBg.name)}
+          </button>
           <button type="button" class="btn btn-ghost btn-sm" id="btn-hub-bead-shape" title="切换拼豆形状：经典圆豆 / 复古方豆 / 梦幻星豆 / 甜心爱豆">
             ${curBeadShape.icon} ${escapeHtml(curBeadShape.name)}
           </button>
@@ -220,6 +224,11 @@ export function renderHome3dWorld(main, scope, { openUnit }) {
     if (store.actions.setBook(e.target.value)) {
       showToast(`已切换教材：${getCurrentBook(store.getState()).name}`);
     }
+  });
+  document.getElementById("btn-hub-world-bg")?.addEventListener("click", () => {
+    playSfx("pop");
+    const next = store.actions.cycleWorldBg();
+    showToast(`${next.icon} 已切换 3D 场景主题：${next.name}！`);
   });
   document.getElementById("btn-hub-bead-shape")?.addEventListener("click", () => {
     playSfx("pop");

@@ -58,7 +58,7 @@ export function renderFull3dWorkshop(main, scope, { onExit, onSwitchClassic }) {
   const ui = store.getUi();
 
   const size = WORKSHOP_SIZES.some((s) => s.size === ui.studioSize) ? ui.studioSize : 12;
-  const curBgId = ui.studio3dBg || "cream";
+  const curBgId = state.worldBg || ui.studio3dBg || "cream";
   const curBg = STAGE_3D_BACKGROUNDS.find((b) => b.id === curBgId) || STAGE_3D_BACKGROUNDS[0];
   const curShape = BEAD_SHAPES.find((s) => s.id === (state.beadShape || "round")) || BEAD_SHAPES[0];
   const activeColor = ui.freeColor || "R";
@@ -344,10 +344,8 @@ export function renderFull3dWorkshop(main, scope, { onExit, onSwitchClassic }) {
   });
   document.getElementById("btn-ws3d-bg")?.addEventListener("click", () => {
     playSfx("pop");
-    const idx = STAGE_3D_BACKGROUNDS.findIndex((b) => b.id === curBgId);
-    const nextBg = STAGE_3D_BACKGROUNDS[(idx + 1) % STAGE_3D_BACKGROUNDS.length];
-    store.setUi({ studio3dBg: nextBg.id }, "view");
-    showToast(`${nextBg.icon} 已切换 3D 工坊氛围：${nextBg.name}`);
+    const nextBg = store.actions.cycleWorldBg();
+    showToast(`${nextBg.icon} 已切换 3D 场景主题：${nextBg.name}`);
   });
   document.getElementById("btn-ws3d-template")?.addEventListener("click", () => {
     playSfx("pop");
