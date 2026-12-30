@@ -59,6 +59,7 @@ export function openPrizesModal() {
         <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
           <span class="pill" style="background:#fff; border-color:#FBCFE8; font-size:0.8rem;">🫧 库存学习豆 <b>${state.beads}</b></span>
           <span class="pill" style="background:#fff; border-color:#FBCFE8; font-size:0.8rem;">✨ 稀有闪豆 <b>${state.rareBeads}</b></span>
+          <span class="pill" style="background:#fff; border-color:#FBCFE8; font-size:0.8rem;">🎁 待拆盲盒 <b>${state.blindBoxes || 0}</b></span>
           <span class="pill" style="background:#fff; border-color:#FBCFE8; font-size:0.8rem;">🔥 已熨烫 3D 作品 <b>${ironedCount}</b></span>
           <span class="pill" style="background:#fff; border-color:#FBCFE8; font-size:0.8rem;">🏅 已通关单元 <b>${clearedUnits}</b></span>
         </div>
@@ -66,7 +67,7 @@ export function openPrizesModal() {
         <h3 style="margin-bottom:6px;">✨ 最新奖励与闯关规则</h3>
         <div style="font-size:0.84rem; color:#5B4B66; line-height:1.72;">
           <div>1️⃣ <b>学英语赚拼豆（1 豆 = +2 经验）</b>：学会单词 <b>+2</b>、听音选对 <b>+3</b>、消消乐通关 <b>+6</b>、字母拼豆 <b>+4</b>、拼句 <b>+5</b>、微阅读答对 <b>+4</b>、在线跟读打分达标 <b>+2~3</b>、智能复习 <b>+3</b>、英语配色挑战 <b>+5</b>。</div>
-          <div>2️⃣ <b>赚 ✨ 稀有闪豆 & 每日目标</b>：听音连对 <b>3 题</b> 爆盲盒（<b>+1 稀有豆</b>）、消消乐快速通关（<b>+1 稀有豆</b>）、消灭 <b>🎯 错题悬赏</b>（<b>+4 豆 + 1 稀有豆</b>）；每日攒满 <b>${DAILY_GOAL} 豆</b> 达成连胜，额外奖 <b>+5 豆 + 1 稀有豆</b>！</div>
+          <div>2️⃣ <b>拆 🎁 拼豆盲盒 & 赚 ✨ 稀有闪豆</b>：听音连对 <b>3 题</b>、每日攒满 <b>${DAILY_GOAL} 豆</b> 达成连胜或单单元 <b>1–5 关通关</b> 都会掉落可拆开的 <b>🎁 拼豆盲盒</b>（随机爆 SSR/SR/R 大量学习豆与稀有闪豆）；消消乐快速通关（<b>+1 稀有豆</b>）、消灭 <b>🎯 错题悬赏</b>（<b>+4 豆 + 1 稀有豆</b>）。</div>
           <div>3️⃣ <b>通关 1–5 关解锁图鉴 · 学习豆拼 3D 作品</b>：完成单元 <b>第 1–5 关全部任务</b>（背词、短语/句型听读、听音、拼词、对话与阅读）后解锁本单元 <b>「6. 3D 拼豆台」</b> 与对应图鉴；在 <b>「🫧 拼豆工坊」</b> 自由创作也消耗学习豆（擦除/删草稿全额退豆），<b>🔥 熨烫定型</b> 后永久锁定展示并计入 3D 作品总数。</div>
           <div>4️⃣ <b>兑换现实奖品券</b>：满足 <b>🔥 已熨烫 3D 作品数</b>（含单元挂件 + 自由创作作品）和 <b>✨ 稀有闪豆</b> 即可兑换（仅扣稀有闪豆，3D 作品永久保留在作品墙与首页 3D 展台！）。</div>
         </div>

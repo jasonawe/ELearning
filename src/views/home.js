@@ -75,7 +75,7 @@ function buildHomeShowcaseItems(state) {
 export function renderHome(
   main,
   scope,
-  { openUnit, openReviewModal, openPrizesModal, openMistakesModal, openGalleryModal }
+  { openUnit, openReviewModal, openPrizesModal, openMistakesModal, openGalleryModal, openBlindBoxModal }
 ) {
   const state = store.getState();
   const ui = store.getUi();
@@ -222,8 +222,8 @@ export function renderHome(
       <div class="reward-step-card" id="card-reward-1">
         <div class="reward-step-icon" style="background:#FFF0F5;">🎁</div>
         <div>
-          <div class="reward-step-title">① 学英语攒豆 · 错题赏稀有豆</div>
-          <div class="reward-step-desc">学 1–5 关与跟读赚学习豆；听音连对 3 题或消灭错题拿 <b>✨ 稀有闪豆</b>！</div>
+          <div class="reward-step-title">① 拆拼豆幸运盲盒${(state.blindBoxes || 0) > 0 ? `（待拆 ${state.blindBoxes} 个！）` : ""}</div>
+          <div class="reward-step-desc">听音 3 连击、达每日目标或通关单元掉 <b>🎁 盲盒</b>，点我亲手拆出 <b>✨ 稀有闪豆</b>！</div>
         </div>
       </div>
 
@@ -258,7 +258,10 @@ export function renderHome(
     });
   }
   document.getElementById("btn-hero-review").addEventListener("click", openReviewModal);
-  document.getElementById("card-reward-1").addEventListener("click", openMistakesModal);
+  document.getElementById("card-reward-1").addEventListener("click", () => {
+    if (openBlindBoxModal) openBlindBoxModal();
+    else openMistakesModal();
+  });
   document.getElementById("card-reward-2").addEventListener("click", openGalleryModal);
   document.getElementById("card-reward-3").addEventListener("click", openPrizesModal);
 

@@ -211,4 +211,29 @@ describe("src/store 集中式状态管理", () => {
 
     expect(getCurrentLevelInfo(store.getState()).cur.level).toBe(1);
   });
+
+  it("拼豆盲盒支持发放、摇奖拆箱、写入历史与空盒拦截", () => {
+    const store = createStore({ storage: createStorage(createMemoryBackend()), today: () => "2026-12-30" });
+    // 初始赠送 1 个新手盲盒
+    expect(store.getState().blindBoxes).toBe(1);
+
+    store.actions.addBlindBox(1);
+    expect(store.getState().blindBoxes).toBe(2);
+
+    // rng 返回 0 -> 命中 SSR (+10 豆, +2 稀有豆)
+    const beadsBefore = store.getState().beads;
+    const rareBefore = store.getState().rareBeads;
+    const res1 = store.actions.openBlindBox(() => 0);
+    expect(res1.ok).toBe(true);
+    expect(res1.reward.rarity).toBe("SSR");
+    expect(store.getState().blindBoxes).toBe(1);
+    expect(store.getState().beads).toBe(beadsBefore + 10);
+    expect(store.getState().rareBeads).toBe(rareBefore + 2);
+    expect(store.getState().blindBoxHistory).toHaveLength(1);
+
+    // 拆完第 2 个后再拆应被拦截
+    expect(store.actions.openBlindBox(() => 0.99).ok).toBe(true);
+    expect(store.getState().blindBoxes).toBe(0);
+    expect(store.actions.openBlindBox()).toEqual({ ok: false, reason: "empty" });
+  });
 });

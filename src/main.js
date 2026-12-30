@@ -13,6 +13,7 @@ import { openUnit, renderUnit } from "./views/unit.js";
 import { openBeadStudio, renderBeadStudio } from "./views/bead-studio.js";
 import { getStageDef, STAGES } from "./views/stages/index.js";
 import {
+  openBlindBoxModal,
   openGalleryModal,
   openMistakesModal,
   openPrizesModal,
@@ -128,7 +129,8 @@ function renderMain() {
       openReviewModal,
       openPrizesModal,
       openMistakesModal,
-      openGalleryModal
+      openGalleryModal,
+      openBlindBoxModal
     });
   } else if (ui.page === "bead-studio") {
     renderBeadStudio(main, currentViewScope);
@@ -140,6 +142,7 @@ function renderMain() {
 initFxCanvas();
 bindModalCloseEvents();
 bindTopbarEvents({
+  openBlindBoxModal,
   openPrizesModal,
   openGalleryModal,
   openMistakesModal,

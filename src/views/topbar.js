@@ -34,6 +34,11 @@ export function updateTopbar() {
   const rareEl = document.getElementById("rare-balance");
   if (rareEl) rareEl.textContent = state.rareBeads;
   document.getElementById("mistake-count").textContent = state.mistakes.length;
+  const bbCountEl = document.getElementById("blindbox-count");
+  const bbBtn = document.getElementById("btn-blindbox");
+  const bbCount = state.blindBoxes || 0;
+  if (bbCountEl) bbCountEl.textContent = bbCount;
+  if (bbBtn) bbBtn.classList.toggle("has-boxes", bbCount > 0);
   document.getElementById("gallery-count").textContent = countIronedTotal(state);
   document.getElementById("speed-icon").textContent = state.slowSpeech ? "🐢" : "🐇";
   document.getElementById("speed-label").textContent = state.slowSpeech ? "慢速" : "正常";
@@ -58,6 +63,7 @@ export function updateTopbar() {
 }
 
 export function bindTopbarEvents({
+  openBlindBoxModal,
   openPrizesModal,
   openGalleryModal,
   openMistakesModal,
@@ -108,6 +114,7 @@ export function bindTopbarEvents({
     playSfx("pop");
   });
 
+  document.getElementById("btn-blindbox")?.addEventListener("click", () => openBlindBoxModal());
   document.getElementById("btn-prizes")?.addEventListener("click", openPrizesModal);
   document.getElementById("btn-gallery")?.addEventListener("click", openGalleryModal);
   document.getElementById("btn-mistakes")?.addEventListener("click", openMistakesModal);

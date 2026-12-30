@@ -1,6 +1,6 @@
 import { BOOKS_DATA } from "../data/books/index.js";
-import { DAILY_GOAL, DEFAULT_PRIZES, REVIEW_DAYS, THEMES } from "../data/progression.js";
-import { countIronedTotal, getUnitBoard } from "./selectors.js";
+import { BLIND_BOX_REWARDS, DAILY_GOAL, DEFAULT_PRIZES, REVIEW_DAYS, THEMES } from "../data/progression.js";
+import { countIronedTotal, getCurrentBook, getUnitBoard, getUnitStageStatus } from "./selectors.js";
 
 export function createActions({ state, ui, persist, notify, now, today }) {
   return {
@@ -23,6 +23,7 @@ export function createActions({ state, ui, persist, notify, now, today }) {
           state.streakDays = (state.streakDays || 0) + 1;
           state.beads += 5;
           state.rareBeads += 1;
+          state.blindBoxes = (state.blindBoxes || 0) + 1;
           dailyJustFinished = true;
         }
       }
@@ -69,8 +70,62 @@ export function createActions({ state, ui, persist, notify, now, today }) {
       } else if (taskType === "reading" && key !== null) {
         prog.readingSolved[String(key)] = true;
       }
+      if (!state.unitBoxClaimed) state.unitBoxClaimed = {};
+      if (!state.unitBoxClaimed[unitId]) {
+        const book = getCurrentBook(state);
+        const targetUnit = book?.units?.find((u) => u.id === unitId);
+        if (targetUnit && getUnitStageStatus(state, targetUnit).allCleared) {
+          state.unitBoxClaimed[unitId] = true;
+          state.blindBoxes = (state.blindBoxes || 0) + 1;
+          notify("topbar");
+        }
+      }
       persist();
       return prog;
+    },
+
+    addBlindBox(count = 1) {
+      const n = Math.max(1, Math.trunc(Number(count) || 1));
+      state.blindBoxes = (state.blindBoxes || 0) + n;
+      persist();
+      notify("topbar");
+      return state.blindBoxes;
+    },
+
+    openBlindBox(rng = Math.random) {
+      if ((state.blindBoxes || 0) <= 0) {
+        return { ok: false, reason: "empty" };
+      }
+      state.blindBoxes -= 1;
+      const totalWeight = BLIND_BOX_REWARDS.reduce((s, r) => s + r.weight, 0);
+      let roll = rng() * totalWeight;
+      let picked = BLIND_BOX_REWARDS[BLIND_BOX_REWARDS.length - 1];
+      for (const item of BLIND_BOX_REWARDS) {
+        roll -= item.weight;
+        if (roll <= 0) {
+          picked = item;
+          break;
+        }
+      }
+      state.beads += picked.beads;
+      state.rareBeads += picked.rare;
+      state.xp += picked.beads * 2;
+      if (!Array.isArray(state.blindBoxHistory)) state.blindBoxHistory = [];
+      state.blindBoxHistory.unshift({
+        id: "bb_" + now(),
+        rarity: picked.rarity,
+        icon: picked.icon,
+        title: picked.title,
+        beads: picked.beads,
+        rare: picked.rare,
+        date: today()
+      });
+      if (state.blindBoxHistory.length > 20) {
+        state.blindBoxHistory = state.blindBoxHistory.slice(0, 20);
+      }
+      persist();
+      notify("topbar");
+      return { ok: true, reward: picked, remaining: state.blindBoxes };
     },
 
     markWordMastered(unitId, word) {

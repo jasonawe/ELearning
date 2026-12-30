@@ -4,6 +4,7 @@ import { burstBeadParticles } from "../../services/fx-canvas.js";
 import { escapeHtml, showToast } from "../../utils/dom.js";
 import { shuffle } from "../../utils/helpers.js";
 import { rewardBeads } from "../feedback.js";
+import { openBlindBoxModal } from "../modals/blindbox.js";
 
 export function initListenStage(unit) {
   store.setUi({
@@ -248,11 +249,15 @@ export function renderStageListen(panel, unit, { scope, switchStage }) {
         store.actions.markWordMastered(unit.id, target.word);
         playSfx("correct");
         const gotBlindBox = ui.quizCombo > 0 && ui.quizCombo % 3 === 0;
-        rewardBeads(
-          gotBlindBox ? 5 : 3,
-          gotBlindBox ? `🎁 ${ui.quizCombo}连击触发盲盒！` : `${target.word} = ${target.zh}`,
-          gotBlindBox ? 1 : 0
-        );
+        if (gotBlindBox) {
+          store.actions.addBlindBox(1);
+          rewardBeads(3, `🎁 ${ui.quizCombo}连击掉落 1 个拼豆盲盒！快去拆箱吧！`);
+          scope.setTimeout(() => {
+            openBlindBoxModal({ sourceHint: `🔥 听音 ${ui.quizCombo} 连击掉落拼豆盲盒！` });
+          }, 420);
+        } else {
+          rewardBeads(3, `${target.word} = ${target.zh}`);
+        }
       } else {
         btn.classList.add("wrong");
         ui.quizCombo = 0;

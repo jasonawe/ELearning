@@ -150,6 +150,54 @@ export const BEAD_COLORS = [
 export const DAILY_GOAL = 15;
 export const REVIEW_DAYS = [1, 3, 7, 15];
 
+// 拼豆幸运盲盒奖池（支持真实拆箱动效与稀有度掉落）
+export const BLIND_BOX_REWARDS = [
+  {
+    id: "ssr_galaxy",
+    rarity: "SSR",
+    weight: 12,
+    icon: "🦄",
+    title: "星光银河盲盒",
+    beads: 10,
+    rare: 2,
+    color: "#C98A9E",
+    quote: "哇塞！抽中传说级星光银河豆，糯米兔都惊呆啦！"
+  },
+  {
+    id: "sr_macaron",
+    rarity: "SR",
+    weight: 28,
+    icon: "🎀",
+    title: "马卡龙双倍豆袋",
+    beads: 8,
+    rare: 1,
+    color: "#9B8EC4",
+    quote: "超级幸运！马卡龙学习豆和稀有闪豆一次抱回家！"
+  },
+  {
+    id: "r_pearl",
+    rarity: "R",
+    weight: 35,
+    icon: "🫧",
+    title: "奶油珠光闪豆盒",
+    beads: 5,
+    rare: 1,
+    color: "#769EC4",
+    quote: "闪闪发光的珠光稀有豆，离现实大奖又近一步啦！"
+  },
+  {
+    id: "n_energy",
+    rarity: "N",
+    weight: 25,
+    icon: "🍬",
+    title: "元气拼豆补充包",
+    beads: 8,
+    rare: 0,
+    color: "#6FB397",
+    quote: "满满一袋元气彩豆，快去 3D 拼豆台拼出新作品吧！"
+  }
+];
+
 
 // 英语拼豆创作挑战卡（紧扣 2026 深圳沪教版五上单元主题，玩拼豆顺便练英语！）
 export const BEAD_MISSIONS = [

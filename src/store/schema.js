@@ -11,6 +11,9 @@ export function defaultPersistedState(today = todayStr()) {
     theme: "sakura",
     beads: 12,
     rareBeads: 1,
+    blindBoxes: 1,
+    blindBoxHistory: [],
+    unitBoxClaimed: {},
     xp: 0,
     slowSpeech: false,
     mastered: {},
@@ -112,6 +115,9 @@ export function migrateState(raw, today = todayStr()) {
   if (!THEMES.some((t) => t.id === merged.theme)) merged.theme = "sakura";
   if (!Number.isFinite(merged.beads) || merged.beads < 0) merged.beads = base.beads;
   if (!Number.isFinite(merged.rareBeads) || merged.rareBeads < 0) merged.rareBeads = base.rareBeads;
+  if (!Number.isFinite(merged.blindBoxes) || merged.blindBoxes < 0) merged.blindBoxes = base.blindBoxes;
+  if (!Array.isArray(merged.blindBoxHistory)) merged.blindBoxHistory = [];
+  if (!isPlainObject(merged.unitBoxClaimed)) merged.unitBoxClaimed = {};
   if (!Number.isFinite(merged.xp) || merged.xp < 0) merged.xp = 0;
   if (typeof merged.slowSpeech !== "boolean") merged.slowSpeech = false;
   if (!isPlainObject(merged.mastered)) merged.mastered = {};
