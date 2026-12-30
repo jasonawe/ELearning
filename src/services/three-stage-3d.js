@@ -211,31 +211,8 @@ export function mountStage3dScene(container, config) {
   dirLight.position.set(6, 11, 8);
   scene.add(dirLight);
 
-  // 字母拼豆板不需要底部旋转圆盘，其他关卡保留莫兰迪拼豆圆形展示底座
+  // 保持清爽干净的 3D 展示空间（全部模块均去掉底部旋转圆盘与绕圈彩豆）
   const ringColors = ["#E39EB2", "#8BB0D2", "#82C2A8", "#E6B87A", "#B2A4D4"];
-  const orbitBeads = [];
-  if (mode !== "spell") {
-    const stageBase = new THREE.Mesh(
-      new THREE.CylinderGeometry(4.6, 5.0, 0.36, 40),
-      new THREE.MeshPhysicalMaterial({ color: "#F8F3EE", roughness: 0.4, clearcoat: 0.3 })
-    );
-    stageBase.position.y = -0.58;
-    scene.add(stageBase);
-
-    const ringBeadGeo = createHollowBeadGeo(0.24, 0.09, 0.22);
-    for (let i = 0; i < 12; i++) {
-      const a = (i / 12) * Math.PI * 2;
-      const mat = new THREE.MeshPhysicalMaterial({
-        color: ringColors[i % ringColors.length],
-        roughness: 0.28,
-        clearcoat: 0.65
-      });
-      const b = new THREE.Mesh(ringBeadGeo, mat);
-      b.position.set(Math.cos(a) * 4.35, -0.36, Math.sin(a) * 4.35);
-      scene.add(b);
-      orbitBeads.push({ mesh: b, angle: a, idx: i });
-    }
-  }
 
   const clickables = [];
   let updateDynamic = () => {};
@@ -489,10 +466,6 @@ export function mountStage3dScene(container, config) {
     prev = now;
     const t = now * 0.001;
 
-    orbitBeads.forEach((ob) => {
-      const a = ob.angle + t * 0.25;
-      ob.mesh.position.set(Math.cos(a) * 4.35, -0.36 + Math.sin(t * 2 + ob.idx) * 0.04, Math.sin(a) * 4.35);
-    });
     updateDynamic(t, dt);
     controls.update();
     renderer.render(scene, camera);
