@@ -12,6 +12,7 @@ export function escapeHtml(str) {
 }
 
 export function showToast(msg) {
+  if (typeof document === "undefined") return;
   const container = document.getElementById("toast-container");
   if (!container) return;
   const el = document.createElement("div");

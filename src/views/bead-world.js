@@ -8,6 +8,7 @@ import { mountBeadWorldScene } from "../services/three-bead-world.js";
 import { escapeHtml, showToast } from "../utils/dom.js";
 import { renderBgmButtonHtml } from "../services/bgm.js";
 import { renderFullscreenButtonHtml } from "../utils/fullscreen.js";
+import { bindPlayerActionPad, renderPlayerActionPadHtml } from "../utils/player-controller.js";
 import { rewardBeads } from "./feedback.js";
 import { openBlindBoxModal } from "./modals/blindbox.js";
 
@@ -73,9 +74,10 @@ export function renderBeadWorld(main, scope) {
           <button type="button" class="bw-dpad-btn down" data-vkey="s">▼</button>
           <button type="button" class="bw-dpad-btn right" data-vkey="d">▶</button>
         </div>
+        ${renderPlayerActionPadHtml()}
         <div class="bw-hint-text">
-          <div><b>WASD / 方向键</b> 或 <b>点击地面</b> 走动</div>
-          <div><b>拖拽</b> 旋转视角 · <b>点发光词汇/NPC</b> 互动</div>
+          <div><b>WASD / 点地面</b> 走动 · <b>空格</b> 二段跳 · <b>F</b> 自由飞行越池塘</div>
+          <div><b>Shift</b> 冲刺 · <b>1/2/3</b> 炫舞 · <b>点发光词汇/NPC</b> 互动</div>
         </div>
       </div>
 
@@ -351,4 +353,5 @@ export function renderBeadWorld(main, scope) {
     btn.addEventListener("pointerleave", endMove);
     btn.addEventListener("pointercancel", endMove);
   });
+  bindPlayerActionPad(main, worldApi, scope);
 }

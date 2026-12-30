@@ -8,6 +8,7 @@ import { mountUnitIslandScene } from "../services/three-unit-island.js";
 import { escapeHtml, openModal, playTeleportTransition, showToast } from "../utils/dom.js";
 import { renderBgmButtonHtml } from "../services/bgm.js";
 import { renderFullscreenButtonHtml } from "../utils/fullscreen.js";
+import { bindPlayerActionPad, renderPlayerActionPadHtml } from "../utils/player-controller.js";
 import { getPatternRequiredCells } from "../utils/helpers.js";
 import { createScope } from "../utils/lifecycle.js";
 import { openBeadWorld } from "./bead-world.js";
@@ -229,9 +230,10 @@ export function renderUnit3dWorld(main, scope) {
           <button type="button" class="bw-dpad-btn down" data-vkey="s">▼</button>
           <button type="button" class="bw-dpad-btn right" data-vkey="d">▶</button>
         </div>
+        ${renderPlayerActionPadHtml()}
         <div class="bw-hint-text">
-          <div><b>走碰或点击 1–6 关站点</b> 直接全屏进入闯关</div>
-          <div>走入南侧 <b>🏝️ 拱门</b> 自动传送回 3D 首页</div>
+          <div><b>走碰或点击 1–6 关站点</b> 闯关 · <b>空格</b> 二段跳 · <b>F</b> 自由飞行</div>
+          <div><b>Shift</b> 冲刺 · <b>1/2/3</b> 炫舞 · 走入南侧 <b>🏝️ 拱门</b> 返回首页</div>
         </div>
       </div>
 
@@ -337,4 +339,5 @@ export function renderUnit3dWorld(main, scope) {
     btn.addEventListener("pointerleave", endMove);
     btn.addEventListener("pointercancel", endMove);
   });
+  bindPlayerActionPad(main, islandApi, scope);
 }

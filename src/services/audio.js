@@ -4,6 +4,7 @@ import { showToast } from "../utils/dom.js";
 let audioCtx = null;
 
 export function getAudioCtx() {
+  if (typeof window === "undefined") return null;
   if (!audioCtx) {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (Ctx) audioCtx = new Ctx();

@@ -14,6 +14,7 @@ import { mountHomeHubScene } from "../services/three-home-hub.js";
 import { escapeHtml, playTeleportTransition, showToast } from "../utils/dom.js";
 import { renderBgmButtonHtml } from "../services/bgm.js";
 import { renderFullscreenButtonHtml } from "../utils/fullscreen.js";
+import { bindPlayerActionPad, renderPlayerActionPadHtml } from "../utils/player-controller.js";
 import { openBeadStudio } from "./bead-studio.js";
 import { openBeadWorld } from "./bead-world.js";
 import { openMyWorld3d } from "./my-world-3d.js";
@@ -90,9 +91,10 @@ export function renderHome3dWorld(main, scope, { openUnit }) {
           <button type="button" class="bw-dpad-btn down" data-vkey="s">▼</button>
           <button type="button" class="bw-dpad-btn right" data-vkey="d">▶</button>
         </div>
+        ${renderPlayerActionPadHtml()}
         <div class="bw-hint-text">
-          <div><b>走碰或点击任意单元传送门</b> 立即传送进单元 3D 岛！</div>
-          <div>WASD / 点地面漫步 · 拖拽旋转视角 · 右上角可切经典首页</div>
+          <div><b>走碰或点击传送门</b> 进单元 · <b>空格</b> 跳/二段跳 · <b>F</b> 自由飞行</div>
+          <div>WASD / 点地面漫步 · <b>Shift</b> 疾跑 · <b>1/2/3</b> 炫舞空翻 · 拖拽转视角</div>
         </div>
       </div>
 
@@ -257,4 +259,5 @@ export function renderHome3dWorld(main, scope, { openUnit }) {
     btn.addEventListener("pointerleave", endMove);
     btn.addEventListener("pointercancel", endMove);
   });
+  bindPlayerActionPad(main, hubApi, scope);
 }

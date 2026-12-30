@@ -6,6 +6,7 @@ import { mountMyWorldScene } from "../services/three-my-world.js";
 import { escapeHtml, playTeleportTransition, showToast } from "../utils/dom.js";
 import { renderBgmButtonHtml } from "../services/bgm.js";
 import { renderFullscreenButtonHtml } from "../utils/fullscreen.js";
+import { bindPlayerActionPad, renderPlayerActionPadHtml } from "../utils/player-controller.js";
 
 export function openMyWorld3d() {
   store.setUi({ page: "my-world" }, "view");
@@ -101,9 +102,10 @@ export function renderMyWorld3d(
           <button type="button" class="bw-dpad-btn down" data-vkey="s">▼</button>
           <button type="button" class="bw-dpad-btn right" data-vkey="d">▶</button>
         </div>
+        ${renderPlayerActionPadHtml()}
         <div class="bw-hint-text">
-          <div><b>点击或走近 5 座 3D 建筑</b>：复习、错题罐、作品墙、奖品屋、拆盲盒</div>
-          <div>走到南侧 <b>🏝️ 传送门</b> 即可传送回 3D 首页</div>
+          <div><b>走近 5 座 3D 建筑</b> 互动 · <b>空格</b> 跳/二段跳 · <b>F</b> 自由飞行</div>
+          <div><b>Shift</b> 冲刺 · <b>1/2/3</b> 炫舞 · 走到南侧 <b>🏝️ 传送门</b> 回首页</div>
         </div>
       </div>
 
@@ -174,4 +176,5 @@ export function renderMyWorld3d(
     btn.addEventListener("pointerleave", endMove);
     btn.addEventListener("pointercancel", endMove);
   });
+  bindPlayerActionPad(main, worldApi, scope);
 }

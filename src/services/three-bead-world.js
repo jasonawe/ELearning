@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { store } from "../store/index.js";
 import { createBeadGeometryByShape } from "../utils/bead-geometry.js";
+import { createPlayerController } from "../utils/player-controller.js";
 import { applyWorldBgTheme } from "../utils/three-world-backdrops.js";
 import {
   buildBeadAvatar as buildBeadCharacter,
@@ -405,6 +406,7 @@ export function mountBeadWorldScene(container, sceneConfig, options = {}) {
     if (k === "e" && currentProximity) {
       triggerInteract(currentProximity);
     }
+    playerCtrl.handleKeyDown(e);
   };
   const onKeyUp = (e) => {
     const k = e.key.toLowerCase();
@@ -412,6 +414,7 @@ export function mountBeadWorldScene(container, sceneConfig, options = {}) {
     if (k === "s" || k === "arrowdown") keys.s = false;
     if (k === "a" || k === "arrowleft") keys.a = false;
     if (k === "d" || k === "arrowright") keys.d = false;
+    playerCtrl.handleKeyUp(e);
   };
 
   window.addEventListener("keydown", onKeyDown);
@@ -485,7 +488,12 @@ export function mountBeadWorldScene(container, sceneConfig, options = {}) {
   let rafId = 0;
   let disposed = false;
   let prevTime = performance.now();
-  let walkPhase = 0;
+  const playerStateListeners = [];
+  const playerCtrl = createPlayerController({
+    baseY: 0.06,
+    baseSpeed: 6.4,
+    onStateChange: (st) => playerStateListeners.forEach((fn) => fn(st))
+  });
   const forwardVec = new THREE.Vector3();
   const rightVec = new THREE.Vector3();
   const moveVec = new THREE.Vector3();
@@ -528,37 +536,28 @@ export function mountBeadWorldScene(container, sceneConfig, options = {}) {
       }
     }
 
-    if (moveVec.lengthSq() > 0.001) {
-      moveVec.normalize();
-      const speed = 5.4 * dt;
-      const nextX = Math.max(-half + 1, Math.min(half - 1, player.position.x + moveVec.x * speed));
-      const nextZ = Math.max(-half + 1, Math.min(half - 1, player.position.z + moveVec.z * speed));
-      if (!isInPond(nextX, nextZ)) {
-        player.position.x = nextX;
-        player.position.z = nextZ;
-      } else {
-        moveTarget = null;
-        destRing.visible = false;
+    const pState = playerCtrl.update({
+      player,
+      moveVec,
+      dt,
+      t,
+      clampPosition(nx, nz, isFlying) {
+        const limit = isFlying ? half + 6 : half - 0.6;
+        const cx = Math.max(-limit, Math.min(limit, nx));
+        const cz = Math.max(-limit, Math.min(limit, nz));
+        // 飞行或起跳超过水面高度时可以自由飞越池塘！
+        if (!isFlying && player.position.y < 0.7 && isInPond(cx, cz)) {
+          moveTarget = null;
+          destRing.visible = false;
+          return null;
+        }
+        return { x: cx, z: cz };
       }
-      const targetYaw = Math.atan2(moveVec.x, moveVec.z);
-      let diff = targetYaw - player.rotation.y;
-      while (diff > Math.PI) diff -= Math.PI * 2;
-      while (diff < -Math.PI) diff += Math.PI * 2;
-      player.rotation.y += diff * Math.min(1, dt * 12);
+    });
 
-      walkPhase += dt * 12;
-      player.position.y = 0.06 + Math.abs(Math.sin(walkPhase)) * 0.14;
-      if (player.userData.leftFoot && player.userData.rightFoot) {
-        player.userData.leftFoot.position.z = Math.sin(walkPhase) * 0.14;
-        player.userData.rightFoot.position.z = -Math.sin(walkPhase) * 0.14;
-      }
-    } else {
-      player.position.y = 0.06 + Math.sin(t * 2.4) * 0.03;
-    }
-
-    // 相机平滑跟随主角
+    // 相机平滑跟随主角（含飞行高度）
     const prevTarget = controls.target.clone();
-    controls.target.lerp(new THREE.Vector3(player.position.x, 1.0, player.position.z), Math.min(1, dt * 6));
+    controls.target.lerp(new THREE.Vector3(player.position.x, Math.max(1.0, pState.y + 0.95), player.position.z), Math.min(1, dt * 6));
     camera.position.add(controls.target.clone().sub(prevTarget));
     controls.update();
 
@@ -626,9 +625,25 @@ export function mountBeadWorldScene(container, sceneConfig, options = {}) {
         if (active) moveTarget = null;
       }
     },
+    triggerPlayerAction(act) {
+      if (act === "jump") return playerCtrl.triggerJump();
+      if (act === "fly") return playerCtrl.toggleFly();
+      if (act === "sprint") return playerCtrl.toggleSprint();
+      if (act === "emote") return playerCtrl.triggerEmote();
+      return null;
+    },
+    setFlyVertical(dir, active) {
+      playerCtrl.setFlyVertical(dir, active);
+    },
+    getPlayerState() {
+      return playerCtrl.getState();
+    },
+    onPlayerStateChange(fn) {
+      if (typeof fn === "function") playerStateListeners.push(fn);
+    },
     resetCamera() {
-      controls.target.set(player.position.x, 1.0, player.position.z);
-      camera.position.set(player.position.x, 7.2, player.position.z + 8.5);
+      controls.target.set(player.position.x, Math.max(1.0, player.position.y + 0.9), player.position.z);
+      camera.position.set(player.position.x, Math.max(7.2, player.position.y + 6.4), player.position.z + 8.5);
       controls.update();
     },
     triggerNearest() {
