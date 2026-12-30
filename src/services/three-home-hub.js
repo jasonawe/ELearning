@@ -473,13 +473,24 @@ export function mountHomeHubScene(container, hubConfig, options = {}) {
   scene.add(balloonGroup);
 
   // 🎈 右侧第二只薄荷绿热气球（对称大场景氛围！）
-  const balloonGroup2 = balloonGroup.clone();
-  balloonGroup2.children[0] = new THREE.Mesh(
+  const balloonGroup2 = new THREE.Group();
+  const b2Body = new THREE.Mesh(
     new THREE.SphereGeometry(1.05, 18, 16),
     new THREE.MeshPhysicalMaterial({ color: "#9CC7B1", roughness: 0.35, clearcoat: 0.45 })
   );
-  balloonGroup2.children[0].scale.set(1, 1.18, 1);
-  balloonGroup2.position.set(14.2, 8.6, -11.0);
+  b2Body.scale.set(1, 1.18, 1);
+  const b2Band = new THREE.Mesh(
+    new THREE.TorusGeometry(1.02, 0.13, 10, 24),
+    new THREE.MeshPhysicalMaterial({ color: "#FFF6EA", roughness: 0.35 })
+  );
+  b2Band.rotation.x = Math.PI / 2;
+  const b2Basket = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.3, 0.26, 0.34, 12),
+    new THREE.MeshPhysicalMaterial({ color: "#C9A179", roughness: 0.5 })
+  );
+  b2Basket.position.y = -1.62;
+  balloonGroup2.add(b2Body, b2Band, b2Basket);
+  balloonGroup2.position.set(13.6, 7.6, -11.0);
   scene.add(balloonGroup2);
 
   // 🦋 3 只在花丛上飞舞的 3D 拼豆小蝴蝶
@@ -544,20 +555,20 @@ export function mountHomeHubScene(container, hubConfig, options = {}) {
   const interactables = [];
   const skyBubbles = [];
 
-  // 3.0 北侧彩虹拱门正上方巨型英语欢迎牌（点击朗读！）
+  // 3.0 北侧彩虹拱门内侧正中巨型英语欢迎牌（点击朗读，不与顶栏重叠！）
   const welcomeBanner = createHubEnglishBanner(
     "✨ BEAD ENGLISH ISLAND · GRADE 5A ✨",
     "🔊 Learn English, Collect Beads & Explore 3D Worlds!",
     "#CE849B",
     9.2
   );
-  welcomeBanner.sprite.position.set(0, 9.4, -14.8);
+  welcomeBanner.sprite.position.set(0, 5.4, -14.2);
   scene.add(welcomeBanner.sprite);
   const bannerHit = new THREE.Mesh(
     new THREE.BoxGeometry(8.5, 1.8, 1.2),
     new THREE.MeshBasicMaterial({ visible: false })
   );
-  bannerHit.position.set(0, 9.4, -14.8);
+  bannerHit.position.set(0, 5.4, -14.2);
   bannerHit.userData = {
     speakData: {
       text: "Welcome to Bead English Island! Learn English, collect beads, and explore 3D worlds!",
@@ -1015,7 +1026,7 @@ export function mountHomeHubScene(container, hubConfig, options = {}) {
     });
     balloonGroup.position.y = 8.2 + Math.sin(t * 0.7) * 0.45;
     balloonGroup.rotation.y = t * 0.22;
-    balloonGroup2.position.y = 8.6 + Math.cos(t * 0.65) * 0.42;
+    balloonGroup2.position.y = 7.6 + Math.cos(t * 0.65) * 0.42;
     balloonGroup2.rotation.y = -t * 0.18;
 
     skyBubbles.forEach((b) => {
