@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { store } from "../store/index.js";
 import { createBeadGeometryByShape } from "../utils/bead-geometry.js";
+import { parseBeadKey } from "../utils/bead-voxel.js";
 import { getBeadInfo } from "../utils/image-to-bead.js";
 
 function createPerlerBeadGeometry(isIroned, beadShape = "round") {
@@ -286,7 +287,7 @@ export function mountThreeBeadViewer(container, options = {}) {
   });
   disposables.push(beadGeom, beadMat);
 
-  const maxInstances = Math.max(cols * rows, 1);
+  const maxInstances = Math.max(cols * rows, Object.keys(placedMap || {}).length + cols * rows, 1);
   const instMesh = new THREE.InstancedMesh(beadGeom, beadMat, maxInstances);
   const dummy = new THREE.Object3D();
   const tmpColor = new THREE.Color();
@@ -295,13 +296,16 @@ export function mountThreeBeadViewer(container, options = {}) {
   const syncBeadInstances = (mapObj) => {
     let count = 0;
     minRow = rows;
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        const code = mapObj?.[`${r},${c}`];
-        const info = code ? getBeadInfo(code) : null;
+    if (mapObj && typeof mapObj === "object") {
+      for (const [key, code] of Object.entries(mapObj)) {
+        if (!code || code === ".") continue;
+        if (count >= maxInstances) break;
+        const pos = parseBeadKey(key);
+        if (!pos || pos.r >= rows || pos.c >= cols) continue;
+        const info = getBeadInfo(code);
         if (!info) continue;
-        if (r < minRow) minRow = r;
-        dummy.position.set(c - halfCols, halfRows - r, 0.25);
+        if (pos.r < minRow) minRow = pos.r;
+        dummy.position.set(pos.c - halfCols, halfRows - pos.r, 0.25 + pos.y * (isIroned ? 0.42 : 0.52));
         dummy.updateMatrix();
         instMesh.setMatrixAt(count, dummy.matrix);
         tmpColor.set(info.hex);

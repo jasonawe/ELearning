@@ -1349,3 +1349,274 @@ body.page-bead-studio .main-view {
 .studio-title-input:focus {
   border-color: var(--primary);
 }
+
+
+/* ===== 全屏沉浸式 3D 多层立体拼豆创作工坊 ===== */
+.ws3d-shell {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  overflow: hidden;
+  user-select: none;
+  background: #F5EFEA;
+}
+
+.ws3d-canvas-host {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ws3d-topbar {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  right: 16px;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  pointer-events: none;
+}
+
+.ws3d-topbar-left,
+.ws3d-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  pointer-events: auto;
+}
+
+.ws3d-brand-pill,
+.ws3d-stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: rgba(255, 252, 249, 0.88);
+  backdrop-filter: blur(12px);
+  border: 1.5px solid rgba(206, 132, 155, 0.28);
+  box-shadow: 0 6px 18px rgba(45, 38, 64, 0.1);
+  color: #3B3448;
+  font-size: 0.84rem;
+  font-weight: 800;
+}
+
+.ws3d-drawer {
+  position: absolute;
+  top: 68px;
+  right: 16px;
+  z-index: 12;
+  width: 268px;
+  max-height: calc(100vh - 165px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+.ws3d-drawer-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(206, 132, 155, 0.35);
+  background: rgba(255, 252, 249, 0.92);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 20px rgba(45, 38, 64, 0.12);
+  color: #3B3448;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.ws3d-active-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1.5px rgba(59, 52, 72, 0.25);
+}
+
+.ws3d-drawer-body {
+  width: 100%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 20px;
+  background: rgba(255, 252, 249, 0.86);
+  backdrop-filter: blur(14px);
+  border: 1.5px solid rgba(206, 132, 155, 0.26);
+  box-shadow: 0 14px 32px rgba(45, 38, 64, 0.14);
+}
+
+.ws3d-drawer.is-collapsed .ws3d-drawer-body {
+  display: none;
+}
+
+.ws3d-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.ws3d-sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 8px;
+  font-size: 0.82rem;
+  color: #3B3448;
+}
+
+.ws3d-en-tag {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #8A5A76;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 130px;
+}
+
+.ws3d-group-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.ws3d-group-tab {
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(138, 90, 118, 0.2);
+  background: rgba(255, 255, 255, 0.78);
+  color: #5C526B;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ws3d-group-tab.active {
+  background: #CE849B;
+  color: #fff;
+  border-color: #CE849B;
+}
+
+.ws3d-swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+  max-height: 156px;
+  overflow-y: auto;
+  padding: 4px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.ws3d-swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.14);
+  cursor: pointer;
+  transition: transform 0.14s ease;
+}
+
+.ws3d-swatch:hover {
+  transform: scale(1.16);
+}
+
+.ws3d-swatch.active {
+  transform: scale(1.2);
+  box-shadow: 0 0 0 2.5px #3B3448, 0 3px 8px rgba(0, 0, 0, 0.22);
+}
+
+.ws3d-title-input {
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(206, 132, 155, 0.35);
+  background: rgba(255, 255, 255, 0.9);
+  color: #3B3448;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.ws3d-mini-row {
+  display: flex;
+  gap: 6px;
+}
+
+.ws3d-hover-pill {
+  position: absolute;
+  left: 50%;
+  bottom: 72px;
+  transform: translateX(-50%);
+  z-index: 11;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(45, 38, 64, 0.72);
+  backdrop-filter: blur(8px);
+  color: #FFFDFB;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.ws3d-bottom-dock {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: calc(100vw - 28px);
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(255, 252, 249, 0.88);
+  backdrop-filter: blur(14px);
+  border: 1.5px solid rgba(206, 132, 155, 0.28);
+  box-shadow: 0 12px 30px rgba(45, 38, 64, 0.14);
+}
+
+.ws3d-dock-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ws3d-dock-divider {
+  width: 1px;
+  height: 22px;
+  background: rgba(138, 90, 118, 0.22);
+}
+
+.ws3d-layer-badge {
+  font-size: 0.8rem;
+  font-weight: 900;
+  color: #8A5A76;
+  padding: 0 4px;
+}
+
+.ws3d-shell.is-clean-view .ws3d-drawer,
+.ws3d-shell.is-clean-view .ws3d-bottom-dock,
+.ws3d-shell.is-clean-view .ws3d-hover-pill {
+  opacity: 0;
+  pointer-events: none;
+}

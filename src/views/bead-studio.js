@@ -28,6 +28,7 @@ import {
 import { escapeHtml, showToast } from "../utils/dom.js";
 import { getPatternRequiredCells } from "../utils/helpers.js";
 import { bind3dStageEvents, build3dBoardHtml, renderMiniPatternHtml } from "./bead-3d.js";
+import { renderFull3dWorkshop } from "./bead-workshop-3d.js";
 
 const studioHistory = createHistory({});
 let lastUploadedPhoto = null; // { img, previewUrl }
@@ -188,6 +189,23 @@ function applyStudioBoardZoom(scalePct) {
 }
 
 export function renderBeadStudio(main, scope) {
+  const uiEarly = store.getUi();
+  if (uiEarly.studioFull3d !== false && uiEarly.studioMode === "3d" && !uiEarly.studio3dReadonly) {
+    renderFull3dWorkshop(main, scope, {
+      onExit() {
+        if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+        store.setUi({ page: uiEarly.studioReturnPage || "home" }, "view");
+      },
+      onSwitchClassic() {
+        store.setUi({ studioFull3d: false }, "view");
+        showToast("📋 已切换至经典分栏工坊（含 2D 画板、照片转图纸与图鉴），右上角可随时切回全 3D！");
+      }
+    });
+    return;
+  }
+
   // 保留左侧图鉴、右侧工具栏、用豆清单及放大后主画布的滚动位置，防止点击按钮跳回顶部/左上角
   const prevInspectorScroll = main.querySelector(".studio-inspector")?.scrollTop || 0;
   const prevSidebarScroll = main.querySelector(".studio-pat-list")?.scrollTop || 0;
@@ -910,6 +928,7 @@ export function renderBeadStudio(main, scope) {
               : ""
           }
           <span class="studio-bead-chip" id="studio-bead-chip" title="通过学英语闯关赚取的可用拼豆库存">🫧 <span id="studio-bead-num">${state.beads}</span> · ✨${state.rareBeads}</span>
+          <button class="btn btn-primary btn-sm" id="btn-studio-enter-full3d" title="进入 100% 全屏沉浸式 3D 多层立体拼豆工坊">🧊 全 3D 立体工坊</button>
           <button class="btn btn-ghost btn-sm" id="btn-studio-fullscreen">⛶ ${document.fullscreenElement ? "退出全屏" : "浏览器全屏"}</button>
         </div>
       </header>
@@ -952,6 +971,12 @@ export function renderBeadStudio(main, scope) {
   document.getElementById("btn-sidebar-close")?.addEventListener("click", () => {
     store.setUi({ studioSidebarCollapsed: true }, "view");
     playSfx("pop");
+  });
+
+  document.getElementById("btn-studio-enter-full3d")?.addEventListener("click", () => {
+    playSfx("pop");
+    store.setUi({ studioFull3d: true, studioMode: "3d", studio3dReadonly: false }, "view");
+    showToast("🧊 已进入全 3D 沉浸式多层立体拼豆工坊！");
   });
 
   document.getElementById("btn-studio-fullscreen").addEventListener("click", () => {

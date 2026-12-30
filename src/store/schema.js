@@ -88,12 +88,19 @@ export function defaultUiState() {
     // 详情页 1080p 紧凑布局 & 顶栏收起
     topbarCollapsed: false,
     focusDrawerOpen: false,
-    // 独立全屏拼豆工坊状态（默认 3D 立体拼豆！）
+    // 独立全屏拼豆工坊状态（默认全 3D 立体堆叠工坊！）
     studioPatternId: "bunny",
     studioMode: "3d", // "3d" | "free" | "photo" | "atlas"
+    studioFull3d: true,
     studio3dEdit: true,
     studio3dReadonly: false,
     studioReadonlyItem: null,
+    workshopStackMode: "free", // "free" | "layer"
+    workshopActiveLayer: 0,
+    workshopDrawerOpen: true,
+    workshopCleanView: false,
+    workshopIronPreview: false,
+    workshopTemplateId: "",
     activeDraftId: null,
     freeDraftTitle: "我的 3D 拼豆作品",
     studioSize: 9, // 9 | 12 | 16 | 20
@@ -101,7 +108,7 @@ export function defaultUiState() {
     studioTool: "brush", // "brush" | "fill" | "eraser"
     studioMirror: false,
     studioNightGlow: true,
-    studio3dBg: "aurora",
+    studio3dBg: "cream",
     studioReturnPage: "home",
     worldSceneId: "sz26_u1",
     unit3dStageOpen: false
