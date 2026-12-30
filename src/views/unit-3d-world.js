@@ -227,6 +227,11 @@ export function renderUnit3dWorld(main, scope) {
       playTeleportTransition(`🌍 正在传送至 ${unit.number} 3D 拼豆公园…`, () => {
         openBeadWorld(unit.id);
       });
+    },
+    onSpeakText(text, label) {
+      playSfx("pop");
+      speak(text);
+      if (label) showToast(`🔊 ${label}`);
     }
   });
   scope.onCleanup(() => islandApi.dispose());
