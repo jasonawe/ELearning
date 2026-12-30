@@ -101,21 +101,21 @@ function ensureBgmBus(ctx) {
 }
 
 function getTargetGain() {
-  if (!isBgmEnabled() || isPageHidden || isRecordingMuted || !playing) return 0.0001;
+  if (!isBgmEnabled() || isPageHidden || isRecordingMuted || !playing) return 0;
   return isDucked ? DUCKED_GAIN : NORMAL_GAIN;
 }
 
-function applyGainRamp(durationSec = 0.4) {
+function applyGainRamp(durationSec = 0.35) {
   if (!bgmMasterGain) return;
   const ctx = bgmMasterGain.context;
   const now = ctx.currentTime;
   const target = getTargetGain();
   try {
     bgmMasterGain.gain.cancelScheduledValues(now);
-    bgmMasterGain.gain.setValueAtTime(Math.max(0.0001, bgmMasterGain.gain.value), now);
-    bgmMasterGain.gain.exponentialRampToValueAtTime(target, now + durationSec);
+    bgmMasterGain.gain.setValueAtTime(bgmMasterGain.gain.value, now);
+    bgmMasterGain.gain.linearRampToValueAtTime(target, now + durationSec);
   } catch {
-    // ignore audio param scheduling edge cases
+    bgmMasterGain.gain.value = target;
   }
 }
 
@@ -259,7 +259,7 @@ export function stopBgm() {
 }
 
 export function toggleBgm() {
-  const next = store.toggleBgm();
+  const next = store.actions.toggleBgm();
   if (next) {
     startBgm();
     showToast("🎵 已开启轻柔背景音乐");

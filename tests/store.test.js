@@ -278,4 +278,16 @@ describe("src/store 集中式状态管理", () => {
     expect(store.actions.setBgmEnabled(true)).toBe(true);
     expect(JSON.parse(backend.getItem(STORAGE_KEY)).bgmEnabled).toBe(true);
   });
+
+  it("bgm 服务 toggleBgm 能正常来回切换开启与关闭状态", async () => {
+    const { isBgmEnabled, toggleBgm } = await import("../src/services/bgm.js");
+    const initial = isBgmEnabled();
+    const afterOff = toggleBgm();
+    expect(afterOff).toBe(!initial);
+    expect(isBgmEnabled()).toBe(!initial);
+
+    const afterOn = toggleBgm();
+    expect(afterOn).toBe(initial);
+    expect(isBgmEnabled()).toBe(initial);
+  });
 });
