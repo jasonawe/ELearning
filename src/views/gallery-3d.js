@@ -272,10 +272,72 @@ export function renderGallery3d(main, scope) {
   document.getElementById("btn-gal3d-export")?.addEventListener("click", () => {
     const item = exhibits[focusedIdx];
     if (!item) return;
+    const cleanTitle = item.title.replace(/^[^\w\u4e00-\u9fa5]+/, "").trim() || "我的拼豆作品";
+    const snapUrl = galleryApi?.captureSnapshotDataUrl?.();
+    if (snapUrl) {
+      const img = new Image();
+      img.onload = () => {
+        const card = document.createElement("canvas");
+        card.width = 960;
+        card.height = 1120;
+        const ctx = card.getContext("2d");
+        // 卡片底色
+        const grad = ctx.createLinearGradient(0, 0, 960, 1120);
+        if (curBg.isDark) {
+          grad.addColorStop(0, "#151936");
+          grad.addColorStop(1, "#2A1F47");
+        } else {
+          grad.addColorStop(0, "#FFF9F5");
+          grad.addColorStop(1, "#F3E8EE");
+        }
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 960, 1120);
+
+        // 圆角裁剪绘制实时 3D 展馆画面
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(48, 48, 864, 820, 36);
+        ctx.clip();
+        const scale = Math.max(864 / img.width, 820 / img.height);
+        const dw = img.width * scale;
+        const dh = img.height * scale;
+        ctx.drawImage(img, 48 + (864 - dw) / 2, 48 + (820 - dh) / 2, dw, dh);
+        ctx.restore();
+
+        ctx.strokeStyle = curBg.isDark ? "rgba(253,230,138,0.55)" : "rgba(206,132,155,0.45)";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.roundRect(48, 48, 864, 820, 36);
+        ctx.stroke();
+
+        ctx.fillStyle = curBg.isDark ? "#FFFDFB" : "#342F42";
+        ctx.font = "900 44px 'PingFang SC', system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(item.title, 480, 946, 840);
+
+        ctx.fillStyle = curBg.isDark ? "#CBD5E1" : "#766F85";
+        ctx.font = "700 26px 'PingFang SC', system-ui, sans-serif";
+        ctx.fillText(`${item.sub} · ${curShape.name} · ${curBg.name}`, 480, 998, 840);
+
+        ctx.fillStyle = curBg.isDark ? "#FDE68A" : "#CE849B";
+        ctx.font = "800 22px system-ui, sans-serif";
+        ctx.fillText("✨ Bead English Studio · 3D Keepsake Card ✨", 480, 1056);
+
+        const a = document.createElement("a");
+        a.download = `${cleanTitle}-3D纪念卡.png`;
+        a.href = card.toDataURL("image/png");
+        a.click();
+        playSfx("correct");
+        showToast("📸 已导出高清 3D 实景纪念卡 PNG！");
+      };
+      img.src = snapUrl;
+      return;
+    }
+
     exportBeadCardPng({
       grid: item.placed,
       size: item.size,
-      title: item.title.replace(/^[^\w\u4e00-\u9fa5]+/, "").trim() || "我的拼豆作品",
+      title: cleanTitle,
       charm: curCharm.icon,
       nightGlow: Boolean(curBg.isDark)
     });

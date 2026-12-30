@@ -3,6 +3,10 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { store } from "../store/index.js";
 import { createBeadGeometryByShape } from "../utils/bead-geometry.js";
 import { applyWorldBgTheme } from "../utils/three-world-backdrops.js";
+import {
+  buildBeadAvatar as buildBeadCharacter,
+  disposeSceneResources
+} from "../utils/three-world-common.js";
 
 /**
  * 创建经典中空倒角拼豆体素几何体（支持圆豆/方豆/星豆/爱豆）
@@ -56,94 +60,6 @@ function createLabelSprite(text, bgColor = "rgba(255,255,255,0.92)", textColor =
   sprite.scale.set(scaleW, scaleW * 0.25, 1);
   sprite.renderOrder = 20;
   return { sprite, tex, mat };
-}
-
-/**
- * 拼装一个 3D 拼豆小人（主角 / NPC）
- */
-function buildBeadCharacter(bodyHex, accentHex, isBunny = false) {
-  const group = new THREE.Group();
-  const bodyMat = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color(bodyHex),
-    roughness: 0.34,
-    metalness: 0.04,
-    clearcoat: 0.45
-  });
-  const accentMat = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color(accentHex),
-    roughness: 0.3,
-    metalness: 0.06,
-    clearcoat: 0.5
-  });
-  const skinMat = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color(isBunny ? "#FFF8FA" : "#FBE5D8"),
-    roughness: 0.42
-  });
-  const eyeMat = new THREE.MeshStandardMaterial({ color: "#342E3D", roughness: 0.3 });
-
-  // 底座拼豆脚
-  const footGeo = new THREE.CylinderGeometry(0.16, 0.18, 0.22, 14);
-  const leftFoot = new THREE.Mesh(footGeo, accentMat);
-  leftFoot.position.set(-0.18, 0.11, 0);
-  const rightFoot = new THREE.Mesh(footGeo, accentMat);
-  rightFoot.position.set(0.18, 0.11, 0);
-  group.add(leftFoot, rightFoot);
-
-  // 拼豆裙/身体（中空拼豆圆柱质感）
-  const torsoGeo = new THREE.CylinderGeometry(0.32, 0.42, 0.68, 16);
-  const torso = new THREE.Mesh(torsoGeo, bodyMat);
-  torso.position.y = 0.56;
-  torso.castShadow = true;
-  group.add(torso);
-
-  // 拼豆头
-  const headGeo = new THREE.CylinderGeometry(0.36, 0.36, 0.52, 18);
-  const head = new THREE.Mesh(headGeo, skinMat);
-  head.position.y = 1.18;
-  head.castShadow = true;
-  group.add(head);
-
-  // 眼睛（面向 +Z）
-  const eyeGeo = new THREE.SphereGeometry(0.055, 10, 10);
-  const eyeL = new THREE.Mesh(eyeGeo, eyeMat);
-  eyeL.position.set(-0.13, 1.22, 0.33);
-  const eyeR = new THREE.Mesh(eyeGeo, eyeMat);
-  eyeR.position.set(0.13, 1.22, 0.33);
-  group.add(eyeL, eyeR);
-
-  // 腮红
-  const blushMat = new THREE.MeshBasicMaterial({ color: "#F2A7BE" });
-  const blushGeo = new THREE.CircleGeometry(0.055, 10);
-  const blushL = new THREE.Mesh(blushGeo, blushMat);
-  blushL.position.set(-0.22, 1.13, 0.355);
-  const blushR = new THREE.Mesh(blushGeo, blushMat);
-  blushR.position.set(0.22, 1.13, 0.355);
-  group.add(blushL, blushR);
-
-  if (isBunny) {
-    // 糯米兔拼豆长耳朵
-    const earGeo = new THREE.CapsuleGeometry(0.09, 0.34, 6, 10);
-    const earL = new THREE.Mesh(earGeo, skinMat);
-    earL.position.set(-0.17, 1.66, 0);
-    earL.rotation.z = 0.14;
-    const earR = new THREE.Mesh(earGeo, skinMat);
-    earR.position.set(0.17, 1.66, 0);
-    earR.rotation.z = -0.14;
-    group.add(earL, earR);
-  } else {
-    // 拼豆蝴蝶结发饰 / 小帽檐
-    const bowGeo = new THREE.TorusGeometry(0.12, 0.055, 8, 14);
-    const bowL = new THREE.Mesh(bowGeo, accentMat);
-    bowL.position.set(-0.12, 1.49, 0.08);
-    bowL.rotation.y = 0.4;
-    const bowR = new THREE.Mesh(bowGeo, accentMat);
-    bowR.position.set(0.12, 1.49, 0.08);
-    bowR.rotation.y = -0.4;
-    group.add(bowL, bowR);
-  }
-
-  group.userData = { leftFoot, rightFoot };
-  return group;
 }
 
 /**
@@ -761,6 +677,7 @@ export function mountBeadWorldScene(container, sceneConfig, options = {}) {
       renderer.domElement.removeEventListener("pointerdown", onPointerDown);
       renderer.domElement.removeEventListener("pointerup", onPointerUp);
       controls.dispose();
+      disposeSceneResources(scene, worldBgDisposables);
       renderer.dispose();
     }
   };

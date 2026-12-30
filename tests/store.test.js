@@ -253,4 +253,17 @@ describe("src/store 集中式状态管理", () => {
     // 非法造型回退为默认 round
     expect(store.actions.setBeadShape("invalid").id).toBe("round");
   });
+
+  it("全局 3D 场景背景主题支持切换、持久化并安全回退", () => {
+    const backend = createMemoryBackend();
+    const store = createStore({ storage: createStorage(backend), today: () => "2026-12-30" });
+    expect(store.getState().worldBg).toBe("cream");
+
+    expect(store.actions.cycleWorldBg().id).toBe("galaxy");
+    expect(store.actions.cycleWorldBg().id).toBe("forest");
+    expect(store.actions.cycleWorldBg().id).toBe("elements");
+    expect(JSON.parse(backend.getItem(STORAGE_KEY)).worldBg).toBe("elements");
+
+    expect(store.actions.setWorldBg("nonexistent").id).toBe("galaxy");
+  });
 });

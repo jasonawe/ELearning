@@ -401,11 +401,11 @@ export function mountGallery3dScene(container, items = [], options = {}) {
     exhibits.forEach((e) => {
       e.ringMat.emissiveIntensity = e.idx === idx ? 0.85 : 0.16;
     });
-    const desiredTarget = ex.worldPos.clone();
+    const desiredTarget = ex.worldPos.clone().add(new THREE.Vector3(0, -0.35, 0));
     const desiredPos = ex.worldPos
       .clone()
-      .addScaledVector(ex.frontDir, 6.2)
-      .add(new THREE.Vector3(0, 1.45, 0));
+      .addScaledVector(ex.frontDir, 7.6)
+      .add(new THREE.Vector3(0, 1.85, 0));
 
     if (immediate) {
       camera.position.copy(desiredPos);
@@ -517,6 +517,10 @@ export function mountGallery3dScene(container, items = [], options = {}) {
     overviewCamera,
     setAutoSpin(val) {
       autoSpin = Boolean(val);
+    },
+    captureSnapshotDataUrl() {
+      renderer.render(scene, camera);
+      return renderer.domElement.toDataURL("image/png");
     },
     dispose() {
       disposed = true;

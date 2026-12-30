@@ -4,6 +4,8 @@ import { buildHashFromUi, parseHashToRoute } from "../src/utils/router.js";
 describe("src/utils/router Hash 路由序列化与解析", () => {
   it("buildHashFromUi 正确生成首页、单元关卡与拼豆工坊 Hash", () => {
     expect(buildHashFromUi({ page: "home" })).toBe("#/");
+    expect(buildHashFromUi({ page: "my-world" })).toBe("#/my-world");
+    expect(buildHashFromUi({ page: "gallery" })).toBe("#/gallery");
     expect(buildHashFromUi({ page: "unit", unitId: "u1", stage: "listen" })).toBe("#/unit/u1/listen");
     expect(
       buildHashFromUi({ page: "bead-studio", studioMode: "3d", studioPatternId: "bunny" })
@@ -19,6 +21,8 @@ describe("src/utils/router Hash 路由序列化与解析", () => {
 
     expect(parseHashToRoute("", opts)).toEqual({ page: "home" });
     expect(parseHashToRoute("#/", opts)).toEqual({ page: "home" });
+    expect(parseHashToRoute("#/my-world", opts)).toEqual({ page: "my-world" });
+    expect(parseHashToRoute("#/gallery", opts)).toEqual({ page: "gallery" });
     expect(parseHashToRoute("#/unit/u2/spell", opts)).toEqual({
       page: "unit",
       unitId: "u2",

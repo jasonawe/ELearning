@@ -79,6 +79,19 @@ export function renderFull3dWorkshop(main, scope, { onExit, onSwitchClassic }) {
 
   const stats = getVoxelGridStats(ui.freeGrid);
   const undoStack = (ui._workshopUndoStack = ui._workshopUndoStack || []);
+  const drafts = Array.isArray(state.freeDrafts) ? state.freeDrafts : [];
+  const draftPickerHtml =
+    drafts.length > 0
+      ? `<select id="select-ws3d-draft" class="ws3d-title-input" style="margin-top:6px;" aria-label="载入已保存的草稿">
+           <option value="">📂 载入已保存草稿（${drafts.length} 份）…</option>
+           ${drafts
+             .map(
+               (d) =>
+                 `<option value="${escapeHtml(d.id)}" ${ui.activeDraftId === d.id ? "selected" : ""}>📝 ${escapeHtml(d.title)} (${Object.keys(d.grid || {}).length} 豆)</option>`
+             )
+             .join("")}
+         </select>`
+      : "";
 
   const filteredPalette =
     activeColorGroup === "all"
@@ -173,6 +186,7 @@ export function renderFull3dWorkshop(main, scope, { onExit, onSwitchClassic }) {
                    maxlength="24"
                    value="${escapeHtml(ui.freeDraftTitle || "我的 3D 立体拼豆")}"
                    placeholder="给 3D 立体作品起个名字…" />
+            ${draftPickerHtml}
             <div class="ws3d-mini-row" style="margin-top:8px;">
               <button type="button" class="btn btn-secondary btn-sm" id="btn-ws3d-save-draft" style="flex:1;">💾 存草稿</button>
               <button type="button" class="btn ${isIronedPreview ? "btn-warning" : "btn-ghost"} btn-sm" id="btn-ws3d-iron-preview" style="flex:1;">
@@ -397,6 +411,25 @@ export function renderFull3dWorkshop(main, scope, { onExit, onSwitchClassic }) {
   });
   document.getElementById("input-ws3d-title")?.addEventListener("input", (e) => {
     ui.freeDraftTitle = e.target.value;
+  });
+  document.getElementById("select-ws3d-draft")?.addEventListener("change", (e) => {
+    const id = e.target.value;
+    if (!id) return;
+    const found = (store.getState().freeDrafts || []).find((d) => d.id === id);
+    if (!found) return;
+    undoStack.length = 0;
+    playSfx("pop");
+    store.setUi(
+      {
+        freeGrid: Object.assign({}, found.grid || {}),
+        studioSize: found.size || 12,
+        activeDraftId: found.id,
+        freeDraftTitle: found.title || "我的 3D 立体拼豆",
+        workshopIronPreview: false
+      },
+      "view"
+    );
+    showToast(`📂 已载入 3D 草稿「${found.title}」，可继续立体创作！`);
   });
   document.getElementById("btn-ws3d-save-draft")?.addEventListener("click", () => {
     const count = getVoxelGridStats(ui.freeGrid).count;

@@ -3,6 +3,11 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { store } from "../store/index.js";
 import { createBeadGeometryByShape } from "../utils/bead-geometry.js";
 import { applyWorldBgTheme } from "../utils/three-world-backdrops.js";
+import {
+  buildBeadAvatar,
+  createWorldLabelSprite as createStationLabel,
+  disposeSceneResources
+} from "../utils/three-world-common.js";
 
 function createVoxelBeadGeometry(outerR = 0.44, innerR = 0.16, height = 0.72) {
   const beadShape = store.getState().beadShape || "round";
@@ -14,46 +19,6 @@ function createVoxelBeadGeometry(outerR = 0.44, innerR = 0.16, height = 0.72) {
     bevelSize: 0.04,
     upright: true
   });
-}
-
-function createStationLabel(line1, line2 = "", accent = "#CE849B", scaleW = 3.0) {
-  const canvas = document.createElement("canvas");
-  canvas.width = 560;
-  canvas.height = line2 ? 156 : 116;
-  const ctx = canvas.getContext("2d");
-
-  const pad = 14;
-  const w = canvas.width - pad * 2;
-  const h = canvas.height - pad * 2;
-
-  ctx.fillStyle = "rgba(255, 255, 255, 0.95)";
-  ctx.beginPath();
-  ctx.roundRect(pad, pad, w, h, 34);
-  ctx.fill();
-
-  ctx.strokeStyle = accent;
-  ctx.lineWidth = 6;
-  ctx.stroke();
-
-  ctx.fillStyle = "#34323D";
-  ctx.font = "900 34px 'PingFang SC', 'Hiragino Sans GB', system-ui, sans-serif";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(line1, canvas.width / 2, line2 ? 58 : canvas.height / 2, w - 44);
-
-  if (line2) {
-    ctx.fillStyle = "#767282";
-    ctx.font = "700 25px 'PingFang SC', 'Hiragino Sans GB', system-ui, sans-serif";
-    ctx.fillText(line2, canvas.width / 2, 110, w - 44);
-  }
-
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
-  const sprite = new THREE.Sprite(mat);
-  sprite.scale.set(scaleW, scaleW * (canvas.height / canvas.width), 1);
-  sprite.renderOrder = 20;
-  return { sprite, tex, mat };
 }
 
 function createEnglishBannerSprite(titleEn, subEn = "", accent = "#CE849B", scaleW = 6.2) {
@@ -130,58 +95,6 @@ function createSkyWordBubble(wordEn, zh = "", bgHex = "#FFF6F9", borderHex = "#C
   sprite.scale.set(2.55, 0.76, 1);
   sprite.renderOrder = 17;
   return { sprite, tex, mat };
-}
-
-function buildBeadAvatar(bodyHex, accentHex) {
-  const group = new THREE.Group();
-  const bodyMat = new THREE.MeshPhysicalMaterial({ color: bodyHex, roughness: 0.34, clearcoat: 0.45 });
-  const accentMat = new THREE.MeshPhysicalMaterial({ color: accentHex, roughness: 0.3, clearcoat: 0.5 });
-  const skinMat = new THREE.MeshPhysicalMaterial({ color: "#FBE5D8", roughness: 0.42 });
-  const eyeMat = new THREE.MeshStandardMaterial({ color: "#342E3D", roughness: 0.3 });
-
-  const footGeo = new THREE.CylinderGeometry(0.16, 0.18, 0.22, 14);
-  const leftFoot = new THREE.Mesh(footGeo, accentMat);
-  leftFoot.position.set(-0.18, 0.11, 0);
-  const rightFoot = new THREE.Mesh(footGeo, accentMat);
-  rightFoot.position.set(0.18, 0.11, 0);
-  group.add(leftFoot, rightFoot);
-
-  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.42, 0.68, 16), bodyMat);
-  torso.position.y = 0.56;
-  torso.castShadow = true;
-  group.add(torso);
-
-  const head = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.52, 18), skinMat);
-  head.position.y = 1.18;
-  head.castShadow = true;
-  group.add(head);
-
-  const eyeGeo = new THREE.SphereGeometry(0.055, 10, 10);
-  const eyeL = new THREE.Mesh(eyeGeo, eyeMat);
-  eyeL.position.set(-0.13, 1.22, 0.33);
-  const eyeR = new THREE.Mesh(eyeGeo, eyeMat);
-  eyeR.position.set(0.13, 1.22, 0.33);
-  group.add(eyeL, eyeR);
-
-  const blushMat = new THREE.MeshBasicMaterial({ color: "#F2A7BE" });
-  const blushGeo = new THREE.CircleGeometry(0.055, 10);
-  const blushL = new THREE.Mesh(blushGeo, blushMat);
-  blushL.position.set(-0.22, 1.13, 0.355);
-  const blushR = new THREE.Mesh(blushGeo, blushMat);
-  blushR.position.set(0.22, 1.13, 0.355);
-  group.add(blushL, blushR);
-
-  const bowGeo = new THREE.TorusGeometry(0.12, 0.055, 8, 14);
-  const bowL = new THREE.Mesh(bowGeo, accentMat);
-  bowL.position.set(-0.12, 1.49, 0.08);
-  bowL.rotation.y = 0.4;
-  const bowR = new THREE.Mesh(bowGeo, accentMat);
-  bowR.position.set(0.12, 1.49, 0.08);
-  bowR.rotation.y = -0.4;
-  group.add(bowL, bowR);
-
-  group.userData = { leftFoot, rightFoot };
-  return group;
 }
 
 const UNIT_ZONE_PLAQUES = {
@@ -1408,6 +1321,7 @@ export function mountUnitIslandScene(container, unitConfig, options = {}) {
       renderer.domElement.removeEventListener("pointerdown", onPointerDown);
       renderer.domElement.removeEventListener("pointerup", onPointerUp);
       controls.dispose();
+      disposeSceneResources(scene, worldBgDisposables);
       renderer.dispose();
     }
   };
