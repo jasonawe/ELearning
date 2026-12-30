@@ -6,6 +6,10 @@ export function buildHashFromUi(ui) {
   if (!ui || ui.page === "home") {
     return "#/";
   }
+  if (ui.page === "bead-world") {
+    const sid = ui.worldSceneId || "sz26_u1";
+    return `#/world/${encodeURIComponent(sid)}`;
+  }
   if (ui.page === "bead-studio") {
     const mode = VALID_STUDIO_MODES.includes(ui.studioMode) ? ui.studioMode : "pattern";
     const pat = ui.studioPatternId ? `?p=${encodeURIComponent(ui.studioPatternId)}` : "";
@@ -49,6 +53,13 @@ export function parseHashToRoute(hash, options = {}) {
       page: "unit",
       unitId,
       stage
+    };
+  }
+
+  if (head === "world") {
+    return {
+      page: "bead-world",
+      worldSceneId: segments[1] || "sz26_u1"
     };
   }
 

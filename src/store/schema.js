@@ -26,6 +26,7 @@ export function defaultPersistedState(today = todayStr()) {
     mistakes: [],
     unitBoards: {},
     unitProgress: {},
+    worldProgress: {},
     freeArtworks: [],
     freeDrafts: [],
     vouchers: []
@@ -98,7 +99,8 @@ export function defaultUiState() {
     studioMirror: false,
     studioNightGlow: true,
     studio3dBg: "aurora",
-    studioReturnPage: "home"
+    studioReturnPage: "home",
+    worldSceneId: "sz26_u1"
   };
 }
 
@@ -126,6 +128,7 @@ export function migrateState(raw, today = todayStr()) {
   if (!Array.isArray(merged.mistakes)) merged.mistakes = [];
   if (!isPlainObject(merged.unitBoards)) merged.unitBoards = {};
   if (!isPlainObject(merged.unitProgress)) merged.unitProgress = {};
+  if (!isPlainObject(merged.worldProgress)) merged.worldProgress = {};
   if (!Array.isArray(merged.freeArtworks)) merged.freeArtworks = [];
   if (!Array.isArray(merged.freeDrafts)) merged.freeDrafts = [];
   if (!Array.isArray(merged.vouchers)) merged.vouchers = [];

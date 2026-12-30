@@ -128,6 +128,67 @@ export function createActions({ state, ui, persist, notify, now, today }) {
       return { ok: true, reward: picked, remaining: state.blindBoxes };
     },
 
+    collectWorldWord(sceneId, unitId, wordId, totalWords = 8, totalNpcs = 3) {
+      if (!state.worldProgress || typeof state.worldProgress !== "object") {
+        state.worldProgress = {};
+      }
+      if (!state.worldProgress[sceneId]) {
+        state.worldProgress[sceneId] = { collected: {}, npcsDone: {}, boxClaimed: false };
+      }
+      const prog = state.worldProgress[sceneId];
+      if (!prog.collected) prog.collected = {};
+      if (!prog.npcsDone) prog.npcsDone = {};
+
+      const newlyCollected = !prog.collected[wordId];
+      prog.collected[wordId] = true;
+      if (unitId) {
+        state.mastered[`${unitId}:${wordId}`] = true;
+      }
+
+      let sceneJustCleared = false;
+      if (
+        !prog.boxClaimed &&
+        Object.keys(prog.collected).length >= totalWords &&
+        Object.keys(prog.npcsDone).length >= totalNpcs
+      ) {
+        prog.boxClaimed = true;
+        state.blindBoxes = (state.blindBoxes || 0) + 1;
+        sceneJustCleared = true;
+        notify("topbar");
+      }
+      persist();
+      return { newlyCollected, sceneJustCleared };
+    },
+
+    completeWorldNpc(sceneId, npcId, totalWords = 8, totalNpcs = 3) {
+      if (!state.worldProgress || typeof state.worldProgress !== "object") {
+        state.worldProgress = {};
+      }
+      if (!state.worldProgress[sceneId]) {
+        state.worldProgress[sceneId] = { collected: {}, npcsDone: {}, boxClaimed: false };
+      }
+      const prog = state.worldProgress[sceneId];
+      if (!prog.collected) prog.collected = {};
+      if (!prog.npcsDone) prog.npcsDone = {};
+
+      const newlyDone = !prog.npcsDone[npcId];
+      prog.npcsDone[npcId] = true;
+
+      let sceneJustCleared = false;
+      if (
+        !prog.boxClaimed &&
+        Object.keys(prog.collected).length >= totalWords &&
+        Object.keys(prog.npcsDone).length >= totalNpcs
+      ) {
+        prog.boxClaimed = true;
+        state.blindBoxes = (state.blindBoxes || 0) + 1;
+        sceneJustCleared = true;
+        notify("topbar");
+      }
+      persist();
+      return { newlyDone, sceneJustCleared };
+    },
+
     markWordMastered(unitId, word) {
       const key = `${unitId}:${word}`;
       state.mastered[key] = true;

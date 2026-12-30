@@ -44,8 +44,10 @@ export function updateTopbar() {
   document.getElementById("speed-label").textContent = state.slowSpeech ? "慢速" : "正常";
 
   const isStudio = ui.page === "bead-studio";
-  const isCollapsed = !isStudio && ui.topbarCollapsed;
+  const isWorld = ui.page === "bead-world";
+  const isCollapsed = !isStudio && !isWorld && ui.topbarCollapsed;
   document.body.classList.toggle("page-bead-studio", isStudio);
+  document.body.classList.toggle("page-bead-world", isWorld);
   document.body.classList.toggle("page-unit", ui.page === "unit");
   document.body.classList.toggle("topbar-collapsed", isCollapsed);
 
@@ -67,7 +69,8 @@ export function bindTopbarEvents({
   openPrizesModal,
   openGalleryModal,
   openMistakesModal,
-  openBeadStudio
+  openBeadStudio,
+  openBeadWorld
 }) {
   document.getElementById("btn-go-home")?.addEventListener("click", () => {
     store.setUi({ page: "home" }, "view");
@@ -97,6 +100,10 @@ export function bindTopbarEvents({
     const next = store.actions.cycleTheme();
     playSfx("pop");
     showToast(`已切换柔雾主题：${next.label}`);
+  });
+
+  document.getElementById("btn-bead-world")?.addEventListener("click", () => {
+    if (openBeadWorld) openBeadWorld("sz26_u1");
   });
 
   document.getElementById("btn-bead-studio")?.addEventListener("click", () => {

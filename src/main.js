@@ -11,6 +11,7 @@ import { bindTopbarEvents, updateTopbar } from "./views/topbar.js";
 import { renderHome } from "./views/home.js";
 import { openUnit, renderUnit } from "./views/unit.js";
 import { openBeadStudio, renderBeadStudio } from "./views/bead-studio.js";
+import { openBeadWorld, renderBeadWorld } from "./views/bead-world.js";
 import { getStageDef, STAGES } from "./views/stages/index.js";
 import {
   openBlindBoxModal,
@@ -36,6 +37,8 @@ function getRouteValidationOptions() {
 function updateDocumentTitle(ui) {
   if (ui.page === "home") {
     document.title = "拼豆英语工坊 · 五年级上册互动自学";
+  } else if (ui.page === "bead-world") {
+    document.title = "🌍 3D 拼豆探索小镇 · 拼豆英语工坊";
   } else if (ui.page === "bead-studio") {
     const modeMap = {
       pattern: "按图纸拼豆",
@@ -85,6 +88,11 @@ function applyHashRoute(hash, { silent = false } = {}) {
       STAGES.forEach((s) => {
         if (s.init) s.init(unit);
       });
+    } else if (route.page === "bead-world") {
+      store.setUi({
+        page: "bead-world",
+        worldSceneId: route.worldSceneId || "sz26_u1"
+      });
     } else if (route.page === "bead-studio") {
       const patch = {
         page: "bead-studio",
@@ -132,6 +140,8 @@ function renderMain() {
       openGalleryModal,
       openBlindBoxModal
     });
+  } else if (ui.page === "bead-world") {
+    renderBeadWorld(main, currentViewScope);
   } else if (ui.page === "bead-studio") {
     renderBeadStudio(main, currentViewScope);
   } else {
@@ -146,7 +156,8 @@ bindTopbarEvents({
   openPrizesModal,
   openGalleryModal,
   openMistakesModal,
-  openBeadStudio
+  openBeadStudio,
+  openBeadWorld
 });
 
 window.addEventListener("hashchange", () => {
