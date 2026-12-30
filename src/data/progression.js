@@ -104,39 +104,21 @@ export const STAGE_3D_BACKGROUNDS = [
     isDark: true
   },
   {
-    id: "aurora",
-    icon: "🌌",
-    name: "极光梦境",
-    swatch: "linear-gradient(135deg, #2B4C7E, #4B2E83)",
+    id: "forest",
+    icon: "🌲",
+    name: "森林河流",
+    swatch: "linear-gradient(135deg, #74C69D, #48CAE4)",
     cssBg:
-      "radial-gradient(circle at 22% 18%, rgba(86, 204, 242, 0.34) 0%, transparent 46%), radial-gradient(circle at 82% 78%, rgba(196, 132, 252, 0.34) 0%, transparent 50%), radial-gradient(circle at 50% 45%, #232B52 0%, #13162D 100%)",
-    isDark: true
+      "linear-gradient(180deg, #B8E7FA 0%, #DFF6EE 46%, #BFE6C8 100%)",
+    isDark: false
   },
   {
-    id: "twilight",
-    icon: "🌆",
-    name: "紫霞晚风",
-    swatch: "linear-gradient(135deg, #6E3B6E, #2E1F47)",
+    id: "elements",
+    icon: "✨",
+    name: "元素世界",
+    swatch: "linear-gradient(135deg, #FF6B4A, #7E22CE 52%, #38BDF8)",
     cssBg:
-      "radial-gradient(circle at 78% 20%, rgba(244, 143, 177, 0.34) 0%, transparent 46%), radial-gradient(circle at 20% 82%, rgba(167, 139, 250, 0.28) 0%, transparent 48%), radial-gradient(circle at 50% 45%, #462B5C 0%, #1F1633 100%)",
-    isDark: true
-  },
-  {
-    id: "ocean",
-    icon: "🌊",
-    name: "深海微光",
-    swatch: "linear-gradient(135deg, #1E6B7B, #0F2940)",
-    cssBg:
-      "radial-gradient(circle at 50% 18%, rgba(103, 232, 249, 0.28) 0%, transparent 48%), radial-gradient(circle at 80% 85%, rgba(56, 189, 248, 0.22) 0%, transparent 45%), radial-gradient(circle at 50% 50%, #174663 0%, #0C1E30 100%)",
-    isDark: true
-  },
-  {
-    id: "studio",
-    icon: "🎬",
-    name: "黑曜暗棚",
-    swatch: "linear-gradient(135deg, #3A3F52, #171923)",
-    cssBg:
-      "radial-gradient(circle at 50% 38%, #363C4F 0%, #1E2230 58%, #12151E 100%)",
+      "radial-gradient(circle at 18% 22%, rgba(255, 107, 74, 0.28) 0%, transparent 42%), radial-gradient(circle at 82% 24%, rgba(56, 189, 248, 0.30) 0%, transparent 44%), radial-gradient(circle at 75% 78%, rgba(52, 211, 153, 0.24) 0%, transparent 46%), radial-gradient(circle at 22% 78%, rgba(192, 132, 252, 0.28) 0%, transparent 46%), radial-gradient(circle at 50% 45%, #241942 0%, #110C26 100%)",
     isDark: true
   },
   {

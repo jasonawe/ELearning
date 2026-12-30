@@ -7,6 +7,7 @@ import { createBeadGeometryByShape } from "../utils/bead-geometry.js";
 import { getVoxelGridStats, parseBeadKey } from "../utils/bead-voxel.js";
 import { getBeadInfo } from "../utils/image-to-bead.js";
 import { createGalaxyBackdrop } from "../utils/three-galaxy-bg.js";
+import { createElementsWorldBackdrop, createForestRiverBackdrop } from "../utils/three-world-backdrops.js";
 
 const GALLERY_THEMES = {
   galaxy: {
@@ -20,49 +21,27 @@ const GALLERY_THEMES = {
     accent: "#FDE68A",
     particles: 0xfef3c7
   },
-  aurora: {
-    floor: 0x1b2142,
-    pedestal: 0x2a3360,
-    ring: 0x67e8f9,
-    hemiSky: 0xbae6fd,
-    hemiGround: 0x2e1f5e,
-    key: 0xffffff,
-    fill: 0x818cf8,
-    accent: "#67E8F9",
-    particles: 0xa5f3fc
+  forest: {
+    floor: 0x8cc099,
+    pedestal: 0xfffaf0,
+    ring: 0x5ec6d4,
+    hemiSky: 0xe0f7ff,
+    hemiGround: 0x6ea87d,
+    key: 0xfff9eb,
+    fill: 0x7dd3fc,
+    accent: "#4E9A6E",
+    particles: 0xfef08a
   },
-  twilight: {
-    floor: 0x2c1b3d,
-    pedestal: 0x452b5e,
-    ring: 0xf4a2c4,
-    hemiSky: 0xffd1e6,
-    hemiGround: 0x2a163d,
-    key: 0xffe8dd,
-    fill: 0xd8b4fe,
-    accent: "#F48FB1",
-    particles: 0xfbcfe8
-  },
-  ocean: {
-    floor: 0x0f2b40,
-    pedestal: 0x194461,
-    ring: 0x5eead4,
-    hemiSky: 0xa5f3fc,
-    hemiGround: 0x0b2236,
-    key: 0xe6fbff,
+  elements: {
+    floor: 0x1d1433,
+    pedestal: 0x302254,
+    ring: 0xc084fc,
+    hemiSky: 0xe9d5ff,
+    hemiGround: 0x170f2b,
+    key: 0xfff1e6,
     fill: 0x38bdf8,
-    accent: "#5EEAD4",
-    particles: 0x7dd3fc
-  },
-  studio: {
-    floor: 0x1c202c,
-    pedestal: 0x2d3345,
-    ring: 0xcbd5e1,
-    hemiSky: 0xf1f5f9,
-    hemiGround: 0x141721,
-    key: 0xffffff,
-    fill: 0x94a3b8,
-    accent: "#CBD5E1",
-    particles: 0xe2e8f0
+    accent: "#C084FC",
+    particles: 0xfde047
   },
   sakura: {
     floor: 0xdfcad4,
@@ -320,12 +299,18 @@ export function mountGallery3dScene(container, items = [], options = {}) {
   );
   scene.add(dustPoints);
 
-  // 银河太阳系主题专属 3D 螺旋星河 + 公转行星
-  let galaxyBg = null;
+  // 主题专属 3D 远景世界（银河太阳系 / 森林河流 / 元素世界）
+  let worldBackdrop = null;
   if (bgPreset.id === "galaxy") {
-    galaxyBg = createGalaxyBackdrop(hallRadius + 3);
-    scene.add(galaxyBg.group);
-    disposables.push(galaxyBg);
+    worldBackdrop = createGalaxyBackdrop(hallRadius + 3);
+  } else if (bgPreset.id === "forest") {
+    worldBackdrop = createForestRiverBackdrop(hallRadius + 1);
+  } else if (bgPreset.id === "elements") {
+    worldBackdrop = createElementsWorldBackdrop(hallRadius + 1);
+  }
+  if (worldBackdrop) {
+    scene.add(worldBackdrop.group);
+    disposables.push(worldBackdrop);
   }
 
   // 摆放半圆形 3D 展台走廊
@@ -498,7 +483,7 @@ export function mountGallery3dScene(container, items = [], options = {}) {
       ex.artHolder.position.y = 1.48 + Math.sin(t * 2.1 + i * 0.9) * 0.08;
     });
     dustPoints.rotation.y = t * 0.02;
-    if (galaxyBg) galaxyBg.update(dt, t);
+    if (worldBackdrop) worldBackdrop.update(dt, t);
 
     if (camGoalPos && camGoalTarget) {
       const lerp = 1 - Math.exp(-dt * 6.5);

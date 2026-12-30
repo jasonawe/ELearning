@@ -103,7 +103,7 @@ export function renderGallery3d(main, scope) {
   const curItem = exhibits[activeIdx];
   const curShape = BEAD_SHAPES.find((s) => s.id === (state.beadShape || "round")) || BEAD_SHAPES[0];
   const curCharm = CHARM_STYLES[(ui.charmIdx || 0) % CHARM_STYLES.length];
-  const curBgId = ui.gallery3dBg || ui.studio3dBg || "aurora";
+  const curBgId = ui.gallery3dBg || ui.studio3dBg || "galaxy";
   const curBg = STAGE_3D_BACKGROUNDS.find((b) => b.id === curBgId) || STAGE_3D_BACKGROUNDS[0];
 
   const exhibitPillsHtml = exhibits

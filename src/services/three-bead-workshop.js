@@ -7,6 +7,7 @@ import { createBeadGeometryByShape } from "../utils/bead-geometry.js";
 import { makeBeadKey, MAX_VOXEL_LAYERS, parseBeadKey } from "../utils/bead-voxel.js";
 import { getBeadInfo } from "../utils/image-to-bead.js";
 import { createGalaxyBackdrop } from "../utils/three-galaxy-bg.js";
+import { createElementsWorldBackdrop, createForestRiverBackdrop } from "../utils/three-world-backdrops.js";
 
 const BEAD_HEIGHT = 0.62;
 const BEVEL_THICKNESS = 0.055;
@@ -25,53 +26,29 @@ const WORKSHOP_THEMES = {
     signAccent: "#FDE68A",
     particles: 0xfef3c7
   },
-  aurora: {
-    desk: 0x262d52,
-    rim: 0x67e8f9,
-    board: 0xe6eeff,
-    pin: 0x9db2dc,
-    hemiSky: 0x9be7ff,
-    hemiGround: 0x3b2566,
-    key: 0xfff5ff,
+  forest: {
+    desk: 0xc8a986,
+    rim: 0x67b887,
+    board: 0xfffcf5,
+    pin: 0xc9b89c,
+    hemiSky: 0xe0f7ff,
+    hemiGround: 0x7cb88c,
+    key: 0xfff8e7,
     fill: 0x7dd3fc,
-    signAccent: "#67E8F9",
-    particles: 0xa5f3fc
+    signAccent: "#4E9A6E",
+    particles: 0xfef08a
   },
-  twilight: {
-    desk: 0x412854,
-    rim: 0xf4a2c4,
-    board: 0xf7ebf5,
-    pin: 0xcba9c9,
-    hemiSky: 0xffd1e6,
-    hemiGround: 0x351c4d,
-    key: 0xffe4d6,
-    fill: 0xd8b4fe,
-    signAccent: "#F48FB1",
-    particles: 0xfbcfe8
-  },
-  ocean: {
-    desk: 0x153b54,
-    rim: 0x5eead4,
-    board: 0xe8f7fb,
-    pin: 0x96c5d4,
-    hemiSky: 0xa5f3fc,
-    hemiGround: 0x0e2a40,
-    key: 0xe0fbff,
+  elements: {
+    desk: 0x241a3d,
+    rim: 0xc084fc,
+    board: 0xf0e9ff,
+    pin: 0xb19cd9,
+    hemiSky: 0xe9d5ff,
+    hemiGround: 0x1e1338,
+    key: 0xfff1e6,
     fill: 0x38bdf8,
-    signAccent: "#5EEAD4",
-    particles: 0x7dd3fc
-  },
-  studio: {
-    desk: 0x242836,
-    rim: 0x94a3b8,
-    board: 0xedf0f5,
-    pin: 0xb0b9c9,
-    hemiSky: 0xe2e8f0,
-    hemiGround: 0x161924,
-    key: 0xffffff,
-    fill: 0x94a3b8,
-    signAccent: "#94A3B8",
-    particles: 0xcbd5e1
+    signAccent: "#C084FC",
+    particles: 0xfde047
   },
   sakura: {
     desk: 0xdfc4cf,
@@ -133,7 +110,7 @@ export function mountBeadWorkshop3d(container, options = {}) {
   if (!container) return null;
   const size = Math.max(6, Math.min(24, Number(options.size) || 12));
   const bgId = options.bgId || "cream";
-  const bgPreset = STAGE_3D_BACKGROUNDS.find((b) => b.id === bgId) || STAGE_3D_BACKGROUNDS[5];
+  const bgPreset = STAGE_3D_BACKGROUNDS.find((b) => b.id === bgId) || STAGE_3D_BACKGROUNDS[0];
   const theme = WORKSHOP_THEMES[bgPreset.id] || WORKSHOP_THEMES.cream;
   const isDark = Boolean(bgPreset.isDark);
   const beadShape = options.beadShape || store.getState().beadShape || "round";
@@ -232,12 +209,18 @@ export function mountBeadWorkshop3d(container, options = {}) {
   const dustPoints = new THREE.Points(pGeo, pMat);
   scene.add(dustPoints);
 
-  // 0b. 银河太阳系主题专属 3D 螺旋星河 + 公转太阳系行星
-  let galaxyBg = null;
+  // 0b. 主题专属 3D 远景世界（银河太阳系 / 森林河流 / 元素世界）
+  let worldBackdrop = null;
   if (bgPreset.id === "galaxy") {
-    galaxyBg = createGalaxyBackdrop(size * 0.9 + 7);
-    scene.add(galaxyBg.group);
-    disposables.push(galaxyBg);
+    worldBackdrop = createGalaxyBackdrop(size * 0.9 + 7);
+  } else if (bgPreset.id === "forest") {
+    worldBackdrop = createForestRiverBackdrop(size * 0.9 + 6);
+  } else if (bgPreset.id === "elements") {
+    worldBackdrop = createElementsWorldBackdrop(size * 0.9 + 6);
+  }
+  if (worldBackdrop) {
+    scene.add(worldBackdrop.group);
+    disposables.push(worldBackdrop);
   }
 
   // 1. 温馨 3D 拼豆手作桌面与小道具（围绕在钉板外侧，不遮挡操作）
@@ -668,7 +651,7 @@ export function mountBeadWorkshop3d(container, options = {}) {
       ghostMat.opacity = 0.44 + Math.sin(t * 5) * 0.14;
     }
     dustPoints.rotation.y = t * 0.025;
-    if (galaxyBg) galaxyBg.update(dt, t);
+    if (worldBackdrop) worldBackdrop.update(dt, t);
     controls.update();
     renderer.render(scene, camera);
   };

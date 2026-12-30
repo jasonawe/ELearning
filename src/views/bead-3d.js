@@ -75,7 +75,7 @@ function renderCharmClaspSvg(charmObj) {
 
 export function get3dBgPreset(bgId, fallbackDark = false) {
   if (fallbackDark) {
-    return STAGE_3D_BACKGROUNDS.find((b) => b.id === "aurora") || STAGE_3D_BACKGROUNDS[0];
+    return STAGE_3D_BACKGROUNDS.find((b) => b.id === "galaxy") || STAGE_3D_BACKGROUNDS[0];
   }
   return STAGE_3D_BACKGROUNDS.find((b) => b.id === bgId) || STAGE_3D_BACKGROUNDS[0];
 }

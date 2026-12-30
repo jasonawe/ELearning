@@ -48,7 +48,7 @@ export function renderFull3dWorkshop(main, scope, { onExit, onSwitchClassic }) {
 
   const size = [9, 12, 16, 20, 24].includes(ui.studioSize) ? ui.studioSize : 12;
   const curBgId = ui.studio3dBg || "cream";
-  const curBg = STAGE_3D_BACKGROUNDS.find((b) => b.id === curBgId) || STAGE_3D_BACKGROUNDS[5];
+  const curBg = STAGE_3D_BACKGROUNDS.find((b) => b.id === curBgId) || STAGE_3D_BACKGROUNDS[0];
   const curShape = BEAD_SHAPES.find((s) => s.id === (state.beadShape || "round")) || BEAD_SHAPES[0];
   const activeColor = ui.freeColor || "R";
   const paletteList = Object.entries(FULL_PHOTO_PALETTE)

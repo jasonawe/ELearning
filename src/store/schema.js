@@ -78,7 +78,7 @@ export function defaultUiState() {
     // 首页 & 3D 展台
     heroPatternIdx: 0,
     heroNightGlow: true,
-    hero3dBg: "aurora",
+    hero3dBg: "galaxy",
     charmIdx: 0,
     openTiers: { 0: true, 1: false, 2: false },
     rotX: 24,
