@@ -11,6 +11,81 @@ const BEAD_HEIGHT = 0.62;
 const BEVEL_THICKNESS = 0.055;
 export const LAYER_STEP = BEAD_HEIGHT + BEVEL_THICKNESS * 2; // 0.73 单位每层
 
+const WORKSHOP_THEMES = {
+  aurora: {
+    desk: 0x262d52,
+    rim: 0x67e8f9,
+    board: 0xe6eeff,
+    pin: 0x9db2dc,
+    hemiSky: 0x9be7ff,
+    hemiGround: 0x3b2566,
+    key: 0xfff5ff,
+    fill: 0x7dd3fc,
+    signAccent: "#67E8F9",
+    particles: 0xa5f3fc
+  },
+  twilight: {
+    desk: 0x412854,
+    rim: 0xf4a2c4,
+    board: 0xf7ebf5,
+    pin: 0xcba9c9,
+    hemiSky: 0xffd1e6,
+    hemiGround: 0x351c4d,
+    key: 0xffe4d6,
+    fill: 0xd8b4fe,
+    signAccent: "#F48FB1",
+    particles: 0xfbcfe8
+  },
+  ocean: {
+    desk: 0x153b54,
+    rim: 0x5eead4,
+    board: 0xe8f7fb,
+    pin: 0x96c5d4,
+    hemiSky: 0xa5f3fc,
+    hemiGround: 0x0e2a40,
+    key: 0xe0fbff,
+    fill: 0x38bdf8,
+    signAccent: "#5EEAD4",
+    particles: 0x7dd3fc
+  },
+  studio: {
+    desk: 0x242836,
+    rim: 0x94a3b8,
+    board: 0xedf0f5,
+    pin: 0xb0b9c9,
+    hemiSky: 0xe2e8f0,
+    hemiGround: 0x161924,
+    key: 0xffffff,
+    fill: 0x94a3b8,
+    signAccent: "#94A3B8",
+    particles: 0xcbd5e1
+  },
+  sakura: {
+    desk: 0xdfc4cf,
+    rim: 0xb77b92,
+    board: 0xfff7fa,
+    pin: 0xd9b3c2,
+    hemiSky: 0xfff0f6,
+    hemiGround: 0xc9a3b3,
+    key: 0xfff6f9,
+    fill: 0xf5c2d7,
+    signAccent: "#CE849B",
+    particles: 0xffe4ef
+  },
+  cream: {
+    desk: 0xefe5da,
+    rim: 0xd8c3b2,
+    board: 0xfffaf3,
+    pin: 0xd9cab8,
+    hemiSky: 0xfffaf4,
+    hemiGround: 0xe5d7cb,
+    key: 0xfff7ec,
+    fill: 0xfde2eb,
+    signAccent: "#CE849B",
+    particles: 0xfff1d6
+  }
+};
+
 function makeDeskSignSprite(text, accent = "#CE849B") {
   const canvas = document.createElement("canvas");
   canvas.width = 512;
@@ -44,8 +119,9 @@ function makeDeskSignSprite(text, accent = "#CE849B") {
 export function mountBeadWorkshop3d(container, options = {}) {
   if (!container) return null;
   const size = Math.max(6, Math.min(24, Number(options.size) || 12));
-  const bgPreset =
-    STAGE_3D_BACKGROUNDS.find((b) => b.id === (options.bgId || "cream")) || STAGE_3D_BACKGROUNDS[5];
+  const bgId = options.bgId || "cream";
+  const bgPreset = STAGE_3D_BACKGROUNDS.find((b) => b.id === bgId) || STAGE_3D_BACKGROUNDS[5];
+  const theme = WORKSHOP_THEMES[bgPreset.id] || WORKSHOP_THEMES.cream;
   const isDark = Boolean(bgPreset.isDark);
   const beadShape = options.beadShape || store.getState().beadShape || "round";
   let isIronedPreview = Boolean(options.isIroned);
@@ -60,9 +136,10 @@ export function mountBeadWorkshop3d(container, options = {}) {
   const width = Math.max(container.clientWidth || window.innerWidth, 320);
   const height = Math.max(container.clientHeight || window.innerHeight, 320);
 
+  // 让外层容器渲染 6 套渐变天空/灯光背景，WebGL 透明叠加呈现通透的 3D 工坊氛围！
+  container.style.background = bgPreset.cssBg;
+
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(isDark ? "#1B1E33" : "#F5EFEA");
-  scene.fog = new THREE.FogExp2(isDark ? "#1B1E33" : "#F5EFEA", 0.011);
 
   const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 180);
   const camDist = Math.max(size * 1.45, 16);
@@ -70,15 +147,16 @@ export function mountBeadWorkshop3d(container, options = {}) {
 
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: "high-performance" });
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
   } catch (err) {
     console.warn("WebGL 初始化失败:", err);
     return null;
   }
+  renderer.setClearColor(0x000000, 0);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(width, height);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = isDark ? 1.16 : 1.06;
+  renderer.toneMappingExposure = isDark ? 1.18 : 1.06;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   container.innerHTML = "";
@@ -99,11 +177,11 @@ export function mountBeadWorkshop3d(container, options = {}) {
     return obj;
   };
 
-  // 柔光三点照明
-  const hemi = new THREE.HemisphereLight(isDark ? 0xdbeafe : 0xfffaf4, isDark ? 0x2a2346 : 0xe5d7cb, isDark ? 0.95 : 1.05);
+  // 柔光三点照明（随 6 套主题动态变化）
+  const hemi = new THREE.HemisphereLight(theme.hemiSky, theme.hemiGround, isDark ? 0.98 : 1.08);
   scene.add(hemi);
 
-  const keyLight = new THREE.DirectionalLight(0xfff7ec, isDark ? 1.35 : 1.25);
+  const keyLight = new THREE.DirectionalLight(theme.key, isDark ? 1.38 : 1.25);
   keyLight.position.set(size * 0.9, size * 1.6, size * 0.85);
   keyLight.castShadow = true;
   keyLight.shadow.mapSize.set(1024, 1024);
@@ -114,9 +192,32 @@ export function mountBeadWorkshop3d(container, options = {}) {
   keyLight.shadow.camera.bottom = -shadowSpan;
   scene.add(keyLight);
 
-  const fillLight = new THREE.DirectionalLight(isDark ? 0x93c5fd : 0xfde2eb, 0.55);
+  const fillLight = new THREE.DirectionalLight(theme.fill, isDark ? 0.78 : 0.56);
   fillLight.position.set(-size, size * 0.7, -size * 0.6);
   scene.add(fillLight);
+
+  // 0. 氛围漂浮星光粒子（暗色主题如极光/紫霞/深海更有梦幻层次）
+  const pCount = isDark ? 90 : 36;
+  const pPos = new Float32Array(pCount * 3);
+  for (let i = 0; i < pCount; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const rad = size * 0.6 + Math.random() * (size * 1.2 + 8);
+    pPos[i * 3] = Math.cos(angle) * rad;
+    pPos[i * 3 + 1] = 1.0 + Math.random() * 14;
+    pPos[i * 3 + 2] = Math.sin(angle) * rad;
+  }
+  const pGeo = track(new THREE.BufferGeometry());
+  pGeo.setAttribute("position", new THREE.BufferAttribute(pPos, 3));
+  const pMat = track(
+    new THREE.PointsMaterial({
+      color: theme.particles,
+      size: isDark ? 0.24 : 0.18,
+      transparent: true,
+      opacity: isDark ? 0.75 : 0.55
+    })
+  );
+  const dustPoints = new THREE.Points(pGeo, pMat);
+  scene.add(dustPoints);
 
   // 1. 温馨 3D 拼豆手作桌面与小道具（围绕在钉板外侧，不遮挡操作）
   const deskGroup = new THREE.Group();
@@ -126,9 +227,9 @@ export function mountBeadWorkshop3d(container, options = {}) {
   const deskGeo = track(new THREE.CylinderGeometry(deskRadius, deskRadius + 0.6, 1.0, 48));
   const deskMat = track(
     new THREE.MeshStandardMaterial({
-      color: isDark ? 0x272b45 : 0xefe5da,
-      roughness: 0.72,
-      metalness: 0.04
+      color: theme.desk,
+      roughness: isDark ? 0.58 : 0.72,
+      metalness: isDark ? 0.12 : 0.04
     })
   );
   const deskMesh = new THREE.Mesh(deskGeo, deskMat);
@@ -137,12 +238,14 @@ export function mountBeadWorkshop3d(container, options = {}) {
   deskGroup.add(deskMesh);
 
   // 桌面外圈装饰环
-  const rimGeo = track(new THREE.TorusGeometry(deskRadius - 0.12, 0.12, 12, 64));
+  const rimGeo = track(new THREE.TorusGeometry(deskRadius - 0.12, 0.13, 12, 64));
   rimGeo.rotateX(Math.PI / 2);
   const rimMat = track(
     new THREE.MeshStandardMaterial({
-      color: isDark ? 0x5c6699 : 0xd8c3b2,
-      roughness: 0.45
+      color: theme.rim,
+      emissive: isDark ? new THREE.Color(theme.rim) : new THREE.Color(0x000000),
+      emissiveIntensity: isDark ? 0.35 : 0,
+      roughness: 0.36
     })
   );
   const rimMesh = new THREE.Mesh(rimGeo, rimMat);
@@ -201,7 +304,7 @@ export function mountBeadWorkshop3d(container, options = {}) {
   deskGroup.add(ironGroup);
 
   // 桌后英文工坊小木牌
-  const sign = makeDeskSignSprite("✨ 3D BEAD STUDIO · STACK & PLAY", isDark ? "#A78BFA" : "#CE849B");
+  const sign = makeDeskSignSprite("✨ 3D BEAD STUDIO · STACK & PLAY", theme.signAccent);
   disposables.push(sign.tex, sign.mat);
   sign.sprite.position.set(0, 1.15, -size * 0.5 - 2.4);
   deskGroup.add(sign.sprite);
@@ -215,7 +318,7 @@ export function mountBeadWorkshop3d(container, options = {}) {
   const boardGeo = track(new THREE.BoxGeometry(size + 0.7, boardThickness, size + 0.7));
   const boardMat = track(
     new THREE.MeshPhysicalMaterial({
-      color: isDark ? 0xebeff8 : 0xfffaf3,
+      color: theme.board,
       roughness: 0.36,
       metalness: 0.02,
       transparent: true,
@@ -230,7 +333,7 @@ export function mountBeadWorkshop3d(container, options = {}) {
 
   // 钉板平面小塑料钉
   const pinGeo = track(new THREE.CylinderGeometry(0.105, 0.125, 0.24, 10));
-  const pinMat = track(new THREE.MeshStandardMaterial({ color: isDark ? 0xb4bed4 : 0xd9cab8, roughness: 0.48 }));
+  const pinMat = track(new THREE.MeshStandardMaterial({ color: theme.pin, roughness: 0.48 }));
   const pinInst = new THREE.InstancedMesh(pinGeo, pinMat, size * size);
   const tmpDummy = new THREE.Object3D();
   let pIdx = 0;
@@ -543,6 +646,7 @@ export function mountBeadWorkshop3d(container, options = {}) {
     if (ghostMesh.visible) {
       ghostMat.opacity = 0.44 + Math.sin(t * 5) * 0.14;
     }
+    dustPoints.rotation.y = t * 0.025;
     controls.update();
     renderer.render(scene, camera);
   };
