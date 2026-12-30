@@ -120,9 +120,9 @@ export function renderMyWorld3d(
     }
     const text =
       data.type === "home"
-        ? "🏝️ 按 E 或点我传送回 3D 拼豆首页"
-        : `${data.station.icon} 按 E 或点我进入「${data.station.title}」`;
-    proxEl.innerHTML = `<button type="button" class="bw-prox-btn" id="btn-mw-prox">✨ ${escapeHtml(text)}</button>`;
+        ? "🏝️ 走入拱门即可自动传送回 3D 首页"
+        : `${data.station.icon} 走近即可自动打开「${data.station.title}」`;
+    proxEl.innerHTML = `<button type="button" class="bw-prox-btn" id="btn-mw-prox">🌀 ${escapeHtml(text)}</button>`;
     proxEl.querySelector("#btn-mw-prox")?.addEventListener("click", () => worldApi.triggerNearest());
   };
 

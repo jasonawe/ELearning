@@ -204,13 +204,13 @@ export function renderUnit3dWorld(main, scope) {
     }
     let text = "";
     if (data.type === "home") {
-      text = "🏝️ 按 E 或点我传送回 3D 拼豆主岛首页";
+      text = "🏝️ 走入拱门即可自动传送回 3D 首页";
     } else if (data.type === "park") {
-      text = `🌍 按 E 或点我进入 ${unit.number} 3D 阳光公园探索`;
+      text = `🌍 走近晶石即可自动传送至 ${unit.number} 3D 阳光公园`;
     } else if (data.type === "stage") {
-      text = `${data.station.icon} 按 E 或点我进入「${data.station.label}」`;
+      text = `${data.station.icon} 走近光圈即可自动打开「${data.station.label}」`;
     }
-    proxEl.innerHTML = `<button type="button" class="bw-prox-btn" id="btn-u3d-prox">✨ ${escapeHtml(text)}</button>`;
+    proxEl.innerHTML = `<button type="button" class="bw-prox-btn" id="btn-u3d-prox">🌀 ${escapeHtml(text)}</button>`;
     proxEl.querySelector("#btn-u3d-prox")?.addEventListener("click", () => islandApi.triggerNearest());
   };
 

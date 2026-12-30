@@ -505,8 +505,11 @@ export function mountMyWorldScene(container, options = {}) {
   // ========= 5. 渲染循环 =========
   let rafId = 0;
   let disposed = false;
-  let prevTime = performance.now();
+  const mountedAt = performance.now();
+  let prevTime = mountedAt;
   let walkPhase = 0;
+  let lastTouchedId = "";
+  let teleportLocked = false;
   const forwardVec = new THREE.Vector3();
   const rightVec = new THREE.Vector3();
   const moveVec = new THREE.Vector3();
@@ -578,6 +581,7 @@ export function mountMyWorldScene(container, options = {}) {
 
     let nearest = null;
     let nearestDist = 2.8;
+    let touchedData = null;
     portalEntries.forEach((p, idx) => {
       if (p.animObj) {
         if (p.isVortex) {
@@ -588,11 +592,32 @@ export function mountMyWorldScene(container, options = {}) {
         }
       }
       const dist = Math.hypot(player.position.x - p.data.pos.x, player.position.z - p.data.pos.z);
+      if (dist < 1.3 && !touchedData) {
+        touchedData = p.data;
+      }
       if (dist < nearestDist) {
         nearestDist = dist;
         nearest = p.data;
       }
     });
+
+    if (lastTouchedId && (!touchedData || touchedData.id !== lastTouchedId)) {
+      const prevEntry = portalEntries.find((p) => p.data.id === lastTouchedId);
+      if (!prevEntry || Math.hypot(player.position.x - prevEntry.data.pos.x, player.position.z - prevEntry.data.pos.z) > 1.8) {
+        lastTouchedId = "";
+      }
+    }
+
+    const modalOverlay = document.getElementById("modal-overlay");
+    const isModalOpen = modalOverlay && !modalOverlay.classList.contains("hidden");
+    if (!isModalOpen && touchedData && touchedData.id !== lastTouchedId && !teleportLocked && now - mountedAt > 500) {
+      lastTouchedId = touchedData.id;
+      moveTarget = null;
+      pendingData = null;
+      destRing.visible = false;
+      if (touchedData.type === "home") teleportLocked = true;
+      activateData(touchedData);
+    }
 
     const pid = nearest ? nearest.id : "";
     if (pid !== lastProxId) {

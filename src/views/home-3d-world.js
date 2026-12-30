@@ -83,8 +83,8 @@ export function renderHome3dWorld(main, scope, { openUnit }) {
           <button type="button" class="bw-dpad-btn right" data-vkey="d">▶</button>
         </div>
         <div class="bw-hint-text">
-          <div><b>点击任意单元传送门</b> 或 <b>WASD / 点地面</b> 漫步小岛</div>
-          <div>拖拽旋转视角 · 右上角可随时切回 <b>老版本经典首页</b></div>
+          <div><b>走碰或点击任意单元传送门</b> 立即传送进单元 3D 岛！</div>
+          <div>WASD / 点地面漫步 · 拖拽旋转视角 · 右上角可切经典首页</div>
         </div>
       </div>
 
@@ -153,22 +153,21 @@ export function renderHome3dWorld(main, scope, { openUnit }) {
   };
 
   const renderProximity = (portal) => {
-    if (activeCard) return;
     if (!portal) {
       overlayEl.innerHTML = "";
       return;
     }
     let text = "";
     if (portal.type === "unit") {
-      text = `${portal.unit.emoji} 按 E 或点我进入 ${portal.unit.number} · ${portal.unit.zhTitle}`;
+      text = `${portal.unit.emoji} 再走近一点即可自动传送至 ${portal.unit.number} · ${portal.unit.zhTitle}`;
     } else if (portal.type === "world") {
-      text = `🌍 按 E 或点我进入 Unit 1「周末阳光拼豆公园」3D 探索`;
+      text = `🌍 再走近一点即可自动传送至 Unit 1 3D 阳光公园`;
     } else if (portal.type === "studio") {
-      text = `🫧 按 E 或点我打开「3D 拼豆创作工坊」`;
+      text = `🫧 再走近一点即可进入「3D 拼豆创作工坊」`;
     } else if (portal.type === "myworld") {
-      text = `🏡 按 E 或点我传送至「我的拼豆世界 3D」（复习/错题/作品/奖品/盲盒）`;
+      text = `🏡 再走近一点即可自动传送至「我的拼豆世界 3D」`;
     }
-    overlayEl.innerHTML = `<button type="button" class="bw-prox-btn" id="btn-hub-prox">✨ ${escapeHtml(text)}</button>`;
+    overlayEl.innerHTML = `<button type="button" class="bw-prox-btn" id="btn-hub-prox">🌀 ${escapeHtml(text)}</button>`;
     overlayEl.querySelector("#btn-hub-prox")?.addEventListener("click", () => hubApi.triggerNearest());
   };
 
@@ -183,7 +182,11 @@ export function renderHome3dWorld(main, scope, { openUnit }) {
     if (!portal) return;
     playSfx("pop");
     if (portal.type === "unit") {
-      showUnitPortalCard(portal.unit);
+      const u = portal.unit;
+      playTeleportTransition(`${u.emoji} 正在传送至 ${u.number} · ${u.zhTitle} 3D 岛…`, () => {
+        store.setUi({ unit3dStageOpen: false });
+        openUnit(u.id);
+      });
     } else if (portal.type === "world") {
       playTeleportTransition("🌍 正在传送至 Unit 1 3D 阳光拼豆公园…", () => {
         openBeadWorld("sz26_u1");

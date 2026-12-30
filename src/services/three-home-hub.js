@@ -679,8 +679,8 @@ export function mountHomeHubScene(container, hubConfig, options = {}) {
     if (hitObj && hitObj.object.userData.portalData) {
       const pData = hitObj.object.userData.portalData;
       const dist = Math.hypot(player.position.x - pData.pos.x, player.position.z - pData.pos.z);
-      if (dist <= 3.0) {
-        onSelectPortal(pData);
+      if (dist <= 2.4) {
+        triggerPortalOnce(pData);
       } else {
         moveTarget = new THREE.Vector3(pData.pos.x, 0.08, pData.pos.z);
         pendingPortal = pData;
@@ -710,11 +710,22 @@ export function mountHomeHubScene(container, hubConfig, options = {}) {
   // ========= 5. 渲染循环 =========
   let rafId = 0;
   let disposed = false;
-  let prevTime = performance.now();
+  const mountedAt = performance.now();
+  let prevTime = mountedAt;
+  let teleportLocked = false;
   let walkPhase = 0;
   const forwardVec = new THREE.Vector3();
   const rightVec = new THREE.Vector3();
   const moveVec = new THREE.Vector3();
+
+  const triggerPortalOnce = (portalData) => {
+    if (teleportLocked || !portalData) return;
+    teleportLocked = true;
+    moveTarget = null;
+    pendingPortal = null;
+    destRing.visible = false;
+    onSelectPortal(portalData);
+  };
 
   const animate = (now) => {
     if (disposed) return;
@@ -737,14 +748,14 @@ export function mountHomeHubScene(container, hubConfig, options = {}) {
       const dx = moveTarget.x - player.position.x;
       const dz = moveTarget.z - player.position.z;
       const dist = Math.hypot(dx, dz);
-      const stopDist = pendingPortal ? 2.1 : 0.25;
+      const stopDist = pendingPortal ? 1.15 : 0.25;
       if (dist <= stopDist) {
         moveTarget = null;
         destRing.visible = false;
         if (pendingPortal) {
           const p = pendingPortal;
           pendingPortal = null;
-          onSelectPortal(p);
+          triggerPortalOnce(p);
         }
       } else {
         moveVec.set(dx / dist, 0, dz / dist);
@@ -781,9 +792,10 @@ export function mountHomeHubScene(container, hubConfig, options = {}) {
     camera.position.add(controls.target.clone().sub(prevTarget));
     controls.update();
 
-    // 传送门动效 & 最近传送门感应
+    // 传送门动效 & 碰到即自动传送感应
     let nearest = null;
     let nearestDist = 2.85;
+    let touchedPortal = null;
     portals.forEach((p, idx) => {
       if (p.gem) {
         if (p.isBunny) {
@@ -797,11 +809,18 @@ export function mountHomeHubScene(container, hubConfig, options = {}) {
         }
       }
       const dist = Math.hypot(player.position.x - p.data.pos.x, player.position.z - p.data.pos.z);
+      if (dist < 1.25 && !touchedPortal) {
+        touchedPortal = p.data;
+      }
       if (dist < nearestDist) {
         nearestDist = dist;
         nearest = p.data;
       }
     });
+
+    if (touchedPortal && !teleportLocked && now - mountedAt > 500) {
+      triggerPortalOnce(touchedPortal);
+    }
 
     // 动态喷泉水珠抛物线
     fountainDrops.forEach((d) => {

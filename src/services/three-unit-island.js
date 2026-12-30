@@ -495,8 +495,11 @@ export function mountUnitIslandScene(container, unitConfig, options = {}) {
   // ========= 5. 渲染循环 =========
   let rafId = 0;
   let disposed = false;
-  let prevTime = performance.now();
+  const mountedAt = performance.now();
+  let prevTime = mountedAt;
   let walkPhase = 0;
+  let lastTouchedId = "";
+  let teleportLocked = false;
   const forwardVec = new THREE.Vector3();
   const rightVec = new THREE.Vector3();
   const moveVec = new THREE.Vector3();
@@ -564,6 +567,7 @@ export function mountUnitIslandScene(container, unitConfig, options = {}) {
 
       let nearest = null;
       let nearestDist = 2.75;
+      let touchedData = null;
       portalEntries.forEach((p, idx) => {
         if (p.gem) {
           if (p.isVortex) {
@@ -574,11 +578,33 @@ export function mountUnitIslandScene(container, unitConfig, options = {}) {
           }
         }
         const dist = Math.hypot(player.position.x - p.data.pos.x, player.position.z - p.data.pos.z);
+        if (dist < 1.25 && !touchedData) {
+          touchedData = p.data;
+        }
         if (dist < nearestDist) {
           nearestDist = dist;
           nearest = p.data;
         }
       });
+
+      // 离开已触发区域后再重置防连触锁
+      if (lastTouchedId && (!touchedData || touchedData.id !== lastTouchedId)) {
+        const prevEntry = portalEntries.find((p) => p.data.id === lastTouchedId);
+        if (!prevEntry || Math.hypot(player.position.x - prevEntry.data.pos.x, player.position.z - prevEntry.data.pos.z) > 1.75) {
+          lastTouchedId = "";
+        }
+      }
+
+      if (touchedData && touchedData.id !== lastTouchedId && !teleportLocked && now - mountedAt > 500) {
+        lastTouchedId = touchedData.id;
+        moveTarget = null;
+        pendingData = null;
+        destRing.visible = false;
+        if (touchedData.type === "home" || touchedData.type === "park") {
+          teleportLocked = true;
+        }
+        activateData(touchedData);
+      }
 
       const pid = nearest ? nearest.id : "";
       if (pid !== lastProxId) {
