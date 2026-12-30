@@ -130,11 +130,18 @@ function makeLetterBeadTexture(letter, bgHex = "#D995AA") {
   ctx.beginPath();
   ctx.arc(80, 80, 68, 0, Math.PI * 2);
   ctx.stroke();
+
+  // CylinderGeometry 顶盖 UV 在绕 X 轴旋转 +90° 后，画布左侧对应屏幕上方；逆时针旋转 90° 让字母正立朝向屏幕上方
+  ctx.save();
+  ctx.translate(80, 80);
+  ctx.rotate(-Math.PI / 2);
   ctx.fillStyle = "#FFFFFF";
   ctx.font = "900 84px 'Rounded Mplus 1c', system-ui, sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText(letter, 80, 84);
+  ctx.fillText(letter, 0, 4);
+  ctx.restore();
+
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
