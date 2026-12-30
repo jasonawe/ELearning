@@ -1,0 +1,288 @@
+import { BEAD_WORLD_SCENES } from "../data/bead-worlds.js";
+import { BEAD_PATTERNS } from "../data/patterns.js";
+import { store } from "../store/index.js";
+import { getCurrentUnit, getUnitBoard, getUnitStageStatus } from "../store/selectors.js";
+import { playSfx, speak } from "../services/audio.js";
+import { mountUnitIslandScene } from "../services/three-unit-island.js";
+import { escapeHtml, openModal, playTeleportTransition, showToast } from "../utils/dom.js";
+import { getPatternRequiredCells } from "../utils/helpers.js";
+import { createScope } from "../utils/lifecycle.js";
+import { openBeadWorld } from "./bead-world.js";
+import { printUnitSheet } from "./print-sheet.js";
+import { getStageDef, STAGES } from "./stages/index.js";
+import { switchStage } from "./unit.js";
+
+const STAGE_COLORS = {
+  cards: "#D995AA",
+  phrases: "#79B89D",
+  listen: "#769EC4",
+  spell: "#D8A267",
+  theatre: "#9B8EC4",
+  bead: "#E398AD"
+};
+
+function openFocusModal(unit) {
+  const patternsHtml = (unit.focusPatterns || [])
+    .map(
+      (p, idx) => `
+      <div class="pattern-line" data-focus-speak="${idx}" style="cursor:pointer;">
+        🔊 ${escapeHtml(p.pre)} <span class="pattern-slot">${escapeHtml(p.key)}</span> ${escapeHtml(p.post || "")}
+      </div>
+    `
+    )
+    .join("");
+
+  const trapHtml = unit.trap
+    ? `
+      <div class="focus-card focus-trap-card" style="margin-top:12px;">
+        <div class="focus-card-title">🚦 易错红绿灯（别踩坑！）</div>
+        <div class="trap-compare">
+          <div class="trap-wrong">❌ ${escapeHtml(unit.trap.wrong)}</div>
+          <div class="trap-right">✅ ${escapeHtml(unit.trap.right)}</div>
+        </div>
+        <div class="trap-why">💡 ${escapeHtml(unit.trap.why)}</div>
+      </div>
+    `
+    : "";
+
+  const projectHtml = unit.project
+    ? `
+      <div class="focus-card focus-project-card" style="margin-top:12px;">
+        <div class="focus-card-title">🌟 新教材 Project 小任务</div>
+        <div class="focus-project-text">${escapeHtml(unit.project)}</div>
+      </div>
+    `
+    : "";
+
+  openModal(
+    `🔑 ${unit.number} 本单元重点与易错点`,
+    `
+      <div class="focus-card focus-patterns-card">
+        <div class="focus-card-title">🔑 必背核心句型（点击朗读）</div>
+        ${patternsHtml}
+      </div>
+      ${trapHtml}
+      ${projectHtml}
+    `
+  );
+
+  document.getElementById("modal-body")?.querySelectorAll("[data-focus-speak]").forEach((el) => {
+    el.addEventListener("click", () => {
+      const p = unit.focusPatterns[Number(el.dataset.focusSpeak)];
+      if (p) speak(`${p.pre} ${p.key} ${p.post || ""}`.replace(/→/g, " "));
+    });
+  });
+}
+
+export function renderUnit3dWorld(main, scope) {
+  const state = store.getState();
+  const ui = store.getUi();
+  const unit = getCurrentUnit(state, ui);
+  const pat = BEAD_PATTERNS[unit.patternId];
+  const board = getUnitBoard(state, unit.id);
+  const reqCount = getPatternRequiredCells(unit.patternId).length;
+  const placedCount = Object.keys(board.placed || {}).length;
+  const stageStatus = getUnitStageStatus(state, unit);
+  const has3dPark = !!BEAD_WORLD_SCENES[unit.id];
+
+  const stations = STAGES.map((s) => {
+    const isBead = !!s.isBeadTab;
+    const locked = isBead && !stageStatus.allCleared;
+    const done = isBead ? !!board.ironed : !!stageStatus[s.id];
+    const icon = isBead ? (stageStatus.allCleared ? (pat ? pat.emoji : s.icon) : "🔒") : s.icon;
+    let sub = done ? "✅ 已通关" : "点击或走近开始学习";
+    if (isBead) {
+      sub = locked
+        ? `完成前 5 关解锁 (${stageStatus.doneCount}/5)`
+        : board.ironed
+          ? "🔥 已熨烫定型"
+          : `已解锁 · 已拼 ${placedCount}/${reqCount} 豆`;
+    }
+    return {
+      id: s.id,
+      icon,
+      label: s.label,
+      sub,
+      done,
+      locked,
+      color: STAGE_COLORS[s.id] || unit.color || "#CE849B"
+    };
+  });
+
+  const stageOpen = !!ui.unit3dStageOpen;
+  const activeStageDef = getStageDef(ui.stage);
+
+  const stageTabsHtml = stations
+    .map(
+      (st) => `
+      <button type="button" class="u3d-mini-tab ${ui.stage === st.id ? "active" : ""}" data-u3d-tab="${st.id}">
+        <span>${st.icon}</span>
+        <span>${escapeHtml(st.label)}${st.done ? " ✅" : ""}</span>
+      </button>
+    `
+    )
+    .join("");
+
+  main.innerHTML = `
+    <section class="bw-shell bw-unit-island">
+      <div class="bw-canvas-host" id="bw-unit-canvas"></div>
+
+      <!-- 顶部磨砂悬浮栏 -->
+      <div class="bw-hud-top">
+        <div class="bw-hud-left">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-u3d-home">🏝️ 传送回首页</button>
+          <div class="bw-title-pill">
+            <span>${unit.emoji}</span>
+            <b>${unit.number} · ${escapeHtml(unit.zhTitle)}</b>
+            <span class="bw-en-sub">${escapeHtml(unit.title)}</span>
+          </div>
+          <span class="bw-stat-pill">🏆 闯关 <b>${stageStatus.doneCount}/5</b>${stageStatus.allCleared ? " ✅" : ""}</span>
+        </div>
+
+        <div class="bw-hud-right">
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-u3d-focus">🔑 单元重点</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-u3d-print">🖨️ 默写纸</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-u3d-reset-cam">🧭 重置视角</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-u3d-classic" title="切换回老版本经典单元页">📋 经典单元页</button>
+        </div>
+      </div>
+
+      <!-- 左下角触控方向盘 -->
+      <div class="bw-controls-dock">
+        <div class="bw-dpad" aria-label="方向控制">
+          <button type="button" class="bw-dpad-btn up" data-vkey="w">▲</button>
+          <button type="button" class="bw-dpad-btn left" data-vkey="a">◀</button>
+          <button type="button" class="bw-dpad-btn down" data-vkey="s">▼</button>
+          <button type="button" class="bw-dpad-btn right" data-vkey="d">▶</button>
+        </div>
+        <div class="bw-hint-text">
+          <div><b>走近或点击 1–6 关站点</b> 直接打开闯关学习</div>
+          <div>走到南侧 <b>🏝️ 传送门</b> 可一键传送回 3D 首页</div>
+        </div>
+      </div>
+
+      <!-- 底部近距离互动提示 -->
+      <div class="bw-bottom-overlay" id="bw-unit-prox"></div>
+
+      <!-- 关卡学习浮层（在 3D 单元岛上直接完成全部 1–6 关学习！） -->
+      <div class="u3d-stage-backdrop ${stageOpen ? "" : "hidden"}" id="u3d-stage-backdrop">
+        <div class="u3d-stage-sheet">
+          <div class="u3d-stage-topbar">
+            <div class="u3d-mini-tabs">${stageTabsHtml}</div>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-u3d-close-stage">✕ 回到 3D 单元岛</button>
+          </div>
+          <div class="stage-panel u3d-stage-body" id="u3d-stage-panel"></div>
+        </div>
+      </div>
+    </section>
+  `;
+
+  const canvasHost = document.getElementById("bw-unit-canvas");
+  const proxEl = document.getElementById("bw-unit-prox");
+
+  const teleportBackHome = () => {
+    playSfx("pop");
+    playTeleportTransition("🏝️ 正在传送回 3D 拼豆主岛…", () => {
+      store.setUi({ page: "home", unit3dStageOpen: false }, "view");
+    });
+  };
+
+  const openStageOverlay = (stageId) => {
+    playSfx("pop");
+    store.setUi({ unit3dStageOpen: true });
+    switchStage(stageId);
+  };
+
+  const renderProx = (data) => {
+    if (store.getUi().unit3dStageOpen) {
+      proxEl.innerHTML = "";
+      return;
+    }
+    if (!data) {
+      proxEl.innerHTML = "";
+      return;
+    }
+    let text = "";
+    if (data.type === "home") {
+      text = "🏝️ 按 E 或点我传送回 3D 拼豆主岛首页";
+    } else if (data.type === "park") {
+      text = `🌍 按 E 或点我进入 ${unit.number} 3D 阳光公园探索`;
+    } else if (data.type === "stage") {
+      text = `${data.station.icon} 按 E 或点我进入「${data.station.label}」`;
+    }
+    proxEl.innerHTML = `<button type="button" class="bw-prox-btn" id="btn-u3d-prox">✨ ${escapeHtml(text)}</button>`;
+    proxEl.querySelector("#btn-u3d-prox")?.addEventListener("click", () => islandApi.triggerNearest());
+  };
+
+  const islandApi = mountUnitIslandScene(canvasHost, unit, {
+    stations,
+    has3dPark,
+    onProximityChange: renderProx,
+    onSelectStation(st) {
+      openStageOverlay(st.id);
+    },
+    onTeleportHome: teleportBackHome,
+    onEnterPark() {
+      playSfx("pop");
+      playTeleportTransition(`🌍 正在传送至 ${unit.number} 3D 拼豆公园…`, () => {
+        openBeadWorld(unit.id);
+      });
+    }
+  });
+  scope.onCleanup(() => islandApi.dispose());
+
+  // 如果当前处于关卡学习浮层态，渲染对应 Stage 并暂停 3D 角色移动（防止打字拼词时移动）
+  if (stageOpen) {
+    islandApi.setPaused(true);
+    const panel = document.getElementById("u3d-stage-panel");
+    const stageScope = createScope();
+    scope.onCleanup(() => stageScope.dispose());
+    activeStageDef.render(panel, unit, {
+      scope: stageScope,
+      switchStage: (nextStageId) => {
+        store.setUi({ unit3dStageOpen: true });
+        switchStage(nextStageId);
+      }
+    });
+  }
+
+  // 顶部与浮层按钮事件
+  document.getElementById("btn-u3d-home")?.addEventListener("click", teleportBackHome);
+  document.getElementById("btn-u3d-focus")?.addEventListener("click", () => openFocusModal(unit));
+  document.getElementById("btn-u3d-print")?.addEventListener("click", () => printUnitSheet(unit));
+  document.getElementById("btn-u3d-reset-cam")?.addEventListener("click", () => {
+    islandApi.resetCamera();
+    playSfx("pop");
+  });
+  document.getElementById("btn-u3d-classic")?.addEventListener("click", () => {
+    playSfx("pop");
+    store.setUi({ unit3dStageOpen: false });
+    store.actions.setHomeMode("classic");
+    store.setUi({ page: "unit", unitId: unit.id }, "view");
+    showToast("📋 已切换至经典单元页，右上角可随时切回 3D 单元岛！");
+  });
+
+  document.getElementById("btn-u3d-close-stage")?.addEventListener("click", () => {
+    playSfx("pop");
+    store.setUi({ unit3dStageOpen: false }, "view");
+  });
+
+  main.querySelectorAll("[data-u3d-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      openStageOverlay(btn.dataset.u3dTab);
+    });
+  });
+
+  main.querySelectorAll("[data-vkey]").forEach((btn) => {
+    const dir = btn.dataset.vkey;
+    const startMove = (e) => {
+      e.preventDefault();
+      islandApi.setVirtualKey(dir, true);
+    };
+    const endMove = () => islandApi.setVirtualKey(dir, false);
+    btn.addEventListener("pointerdown", startMove);
+    btn.addEventListener("pointerup", endMove);
+    btn.addEventListener("pointerleave", endMove);
+    btn.addEventListener("pointercancel", endMove);
+  });
+}

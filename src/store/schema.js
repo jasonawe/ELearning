@@ -101,7 +101,8 @@ export function defaultUiState() {
     studioNightGlow: true,
     studio3dBg: "aurora",
     studioReturnPage: "home",
-    worldSceneId: "sz26_u1"
+    worldSceneId: "sz26_u1",
+    unit3dStageOpen: false
   };
 }
 

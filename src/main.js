@@ -11,6 +11,7 @@ import { bindTopbarEvents, updateTopbar } from "./views/topbar.js";
 import { renderHome } from "./views/home.js";
 import { renderHome3dWorld } from "./views/home-3d-world.js";
 import { openUnit, renderUnit } from "./views/unit.js";
+import { renderUnit3dWorld } from "./views/unit-3d-world.js";
 import { openBeadStudio, renderBeadStudio } from "./views/bead-studio.js";
 import { openBeadWorld, renderBeadWorld } from "./views/bead-world.js";
 import { getStageDef, STAGES } from "./views/stages/index.js";
@@ -151,7 +152,11 @@ function renderMain() {
   } else if (ui.page === "bead-studio") {
     renderBeadStudio(main, currentViewScope);
   } else {
-    renderUnit(main, currentViewScope);
+    if ((store.getState().homeMode || "3d") === "3d") {
+      renderUnit3dWorld(main, currentViewScope);
+    } else {
+      renderUnit(main, currentViewScope);
+    }
   }
 }
 

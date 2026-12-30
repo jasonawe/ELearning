@@ -46,11 +46,13 @@ export function updateTopbar() {
   const isStudio = ui.page === "bead-studio";
   const isWorld = ui.page === "bead-world";
   const isHome3d = ui.page === "home" && (state.homeMode || "3d") === "3d";
-  const isCollapsed = !isStudio && !isWorld && !isHome3d && ui.topbarCollapsed;
+  const isUnit3d = ui.page === "unit" && (state.homeMode || "3d") === "3d";
+  const isCollapsed = !isStudio && !isWorld && !isHome3d && !isUnit3d && ui.topbarCollapsed;
   document.body.classList.toggle("page-bead-studio", isStudio);
   document.body.classList.toggle("page-bead-world", isWorld);
   document.body.classList.toggle("page-home-3d", isHome3d);
-  document.body.classList.toggle("page-unit", ui.page === "unit");
+  document.body.classList.toggle("page-unit-3d", isUnit3d);
+  document.body.classList.toggle("page-unit", ui.page === "unit" && !isUnit3d);
   document.body.classList.toggle("topbar-collapsed", isCollapsed);
 
   const hmIco = document.getElementById("home-mode-ico");

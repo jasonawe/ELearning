@@ -105,6 +105,7 @@ export function renderUnit(main, scope) {
         <h2>${unit.emoji} ${unit.number} · ${escapeHtml(unit.title)}（${escapeHtml(unit.zhTitle)}）</h2>
       </div>
       <div class="unit-header-actions">
+        <button class="btn btn-secondary btn-sm" id="btn-unit-to-3d">🏝️ 3D 单元岛</button>
         <button class="btn btn-ghost btn-sm" id="btn-print-unit">🖨️ 打印默写纸</button>
       </div>
     </div>
@@ -135,6 +136,11 @@ export function renderUnit(main, scope) {
 
   document.getElementById("btn-toggle-focus").addEventListener("click", () => {
     store.setUi({ focusDrawerOpen: !ui.focusDrawerOpen }, "view");
+  });
+
+  document.getElementById("btn-unit-to-3d")?.addEventListener("click", () => {
+    store.actions.setHomeMode("3d");
+    store.setUi({ page: "unit", unitId: unit.id, unit3dStageOpen: false }, "view");
   });
 
   document.getElementById("btn-print-unit").addEventListener("click", () => printUnitSheet(unit));

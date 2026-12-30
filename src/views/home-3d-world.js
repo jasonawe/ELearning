@@ -11,7 +11,7 @@ import {
 } from "../store/selectors.js";
 import { playSfx } from "../services/audio.js";
 import { mountHomeHubScene } from "../services/three-home-hub.js";
-import { escapeHtml, showToast } from "../utils/dom.js";
+import { escapeHtml, playTeleportTransition, showToast } from "../utils/dom.js";
 import { openBeadStudio } from "./bead-studio.js";
 import { openBeadWorld } from "./bead-world.js";
 
@@ -141,11 +141,16 @@ export function renderHome3dWorld(
 
     overlayEl.querySelector("#btn-portal-enter-unit")?.addEventListener("click", () => {
       playSfx("pop");
-      openUnit(u.id);
+      playTeleportTransition(`${u.emoji} 正在传送至 ${u.number} · ${u.zhTitle} 3D 岛…`, () => {
+        store.setUi({ unit3dStageOpen: false });
+        openUnit(u.id);
+      });
     });
     overlayEl.querySelector("#btn-portal-enter-world")?.addEventListener("click", () => {
       playSfx("pop");
-      openBeadWorld(u.id);
+      playTeleportTransition(`🌍 正在传送至 ${u.number} 3D 拼豆公园…`, () => {
+        openBeadWorld(u.id);
+      });
     });
     overlayEl.querySelector("#btn-hub-close-card")?.addEventListener("click", () => {
       activeCard = null;
@@ -179,7 +184,9 @@ export function renderHome3dWorld(
     if (portal.type === "unit") {
       showUnitPortalCard(portal.unit);
     } else if (portal.type === "world") {
-      openBeadWorld("sz26_u1");
+      playTeleportTransition("🌍 正在传送至 Unit 1 3D 阳光拼豆公园…", () => {
+        openBeadWorld("sz26_u1");
+      });
     } else if (portal.type === "studio") {
       openBeadStudio({ mode: "3d", edit3d: true, returnPage: "home" });
     } else if (portal.type === "blindbox") {

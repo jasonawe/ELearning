@@ -76,3 +76,33 @@ export function bindModalCloseEvents() {
     if (e.target.id === "modal-overlay") closeModal();
   });
 }
+
+// 3D 拼豆传送门柔雾过场动效（首页 ⇄ 单元岛双向传送）
+let teleportTimer = null;
+export function playTeleportTransition(label, onSwitch) {
+  if (teleportTimer) {
+    clearTimeout(teleportTimer);
+    teleportTimer = null;
+  }
+  let el = document.getElementById("bead-teleport-veil");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "bead-teleport-veil";
+    el.className = "bead-teleport-veil";
+    el.innerHTML = `<div class="bead-teleport-ring"><span class="bt-icon">🌀</span><span class="bt-text"></span></div>`;
+    document.body.appendChild(el);
+  }
+  const textEl = el.querySelector(".bt-text");
+  if (textEl) textEl.textContent = label || "正在传送…";
+  el.classList.remove("is-leaving");
+  el.classList.add("is-active");
+
+  teleportTimer = setTimeout(() => {
+    if (typeof onSwitch === "function") onSwitch();
+    el.classList.add("is-leaving");
+    teleportTimer = setTimeout(() => {
+      el.classList.remove("is-active", "is-leaving");
+      teleportTimer = null;
+    }, 260);
+  }, 220);
+}
