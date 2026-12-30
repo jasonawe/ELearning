@@ -155,6 +155,7 @@ if (typeof window !== "undefined" && "speechSynthesis" in window) {
 }
 
 let activeUtterance = null;
+let activeAudioEl = null;
 let speakSeq = 0;
 let pendingSpeakTimer = null;
 
@@ -163,6 +164,17 @@ export function stopSpeaking() {
   if (pendingSpeakTimer) {
     clearTimeout(pendingSpeakTimer);
     pendingSpeakTimer = null;
+  }
+  if (activeAudioEl) {
+    try {
+      activeAudioEl.onended = null;
+      activeAudioEl.onerror = null;
+      activeAudioEl.pause();
+      activeAudioEl.src = "";
+    } catch {
+      // ignore
+    }
+    activeAudioEl = null;
   }
   activeUtterance = null;
   if (typeof window !== "undefined" && "speechSynthesis" in window) {
@@ -175,7 +187,7 @@ export function stopSpeaking() {
 }
 
 /**
- * 将较长英文段落按句子切分为 <= 140 字符的片段，彻底规避 Chrome 超过 ~15 秒自动静音截断 Bug
+ * 将较长英文段落按句子切分为 <= 140 字符的片段，保证每段语音清晰不断音
  */
 function splitIntoSpeechChunks(text) {
   if (text.length <= 140) return [text];
@@ -196,30 +208,21 @@ function splitIntoSpeechChunks(text) {
   return chunks.length ? chunks : [text];
 }
 
-export function speak(text, options = {}) {
-  const cleanText = String(text || "").trim();
-  if (!cleanText) return;
-  if (!("speechSynthesis" in window)) {
-    showToast("当前浏览器不支持语音朗读，建议用 Chrome 或 Safari 打开哦");
-    return;
+function buildOnlineTtsUrls(chunk, isSlow) {
+  const words = chunk.replace(/[.!?,;:'"]/g, "").trim().split(/\s+/).filter(Boolean);
+  const spd = isSlow ? 2 : 3;
+  const baiduUrl = `https://fanyi.baidu.com/gettts?lan=uk&text=${encodeURIComponent(chunk)}&spd=${spd}&source=web`;
+  // 单词或短语优先使用有道真人英式词典发音，长句直接使用百度英式自然语音，互为热备
+  if (words.length <= 3 && chunk.length <= 32 && !/[.!?]/.test(chunk)) {
+    const youdaoUrl = `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(chunk)}&type=1`;
+    return [youdaoUrl, baiduUrl];
   }
+  return [baiduUrl];
+}
 
+function speakWithBrowserSynth(chunks, startIdx, seq, profile, finalRate) {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
   const synth = window.speechSynthesis;
-  const seq = ++speakSeq;
-  if (pendingSpeakTimer) {
-    clearTimeout(pendingSpeakTimer);
-    pendingSpeakTimer = null;
-  }
-
-  const profile = inferVoiceProfile(options);
-  const baseRate =
-    typeof options.rate === "number"
-      ? options.rate
-      : store.getState().slowSpeech
-        ? 0.72
-        : 0.9;
-  const finalRate = Math.max(0.55, Math.min(1.15, baseRate + (typeof options.rate === "number" ? 0 : profile.rateBoost)));
-  const chunks = splitIntoSpeechChunks(cleanText);
 
   const speakChunkAt = (idx, useFallbackDefault = false) => {
     if (seq !== speakSeq || idx >= chunks.length) {
@@ -234,7 +237,25 @@ export function speak(text, options = {}) {
     utter.rate = finalRate;
     utter.pitch = profile.pitch;
     utter.volume = 1;
+
+    let started = false;
+    const watchdog = setTimeout(() => {
+      if (!started && seq === speakSeq && !useFallbackDefault) {
+        try {
+          synth.cancel();
+        } catch {
+          // ignore
+        }
+        speakChunkAt(idx, true);
+      }
+    }, 550);
+
+    utter.onstart = () => {
+      started = true;
+      clearTimeout(watchdog);
+    };
     utter.onend = () => {
+      clearTimeout(watchdog);
       if (seq !== speakSeq) return;
       if (idx + 1 < chunks.length) {
         speakChunkAt(idx + 1, useFallbackDefault);
@@ -243,10 +264,10 @@ export function speak(text, options = {}) {
       }
     };
     utter.onerror = (ev) => {
+      clearTimeout(watchdog);
       if (activeUtterance === utter) activeUtterance = null;
       const err = ev?.error || "";
       if (!useFallbackDefault && err !== "canceled" && err !== "interrupted" && seq === speakSeq) {
-        // 远程音色异常时自动降级到系统默认英文音色重试一次
         speakChunkAt(idx, true);
       }
     };
@@ -256,12 +277,71 @@ export function speak(text, options = {}) {
 
   if (synth.speaking || synth.pending) {
     synth.cancel();
-    // Chrome/macOS 连续 cancel 后立即 speak 容易静默吞音，错开 40ms 即可稳定发声
     pendingSpeakTimer = setTimeout(() => {
       pendingSpeakTimer = null;
-      speakChunkAt(0, false);
+      speakChunkAt(startIdx, false);
     }, 40);
   } else {
-    speakChunkAt(0, false);
+    speakChunkAt(startIdx, false);
   }
+}
+
+export function speak(text, options = {}) {
+  const cleanText = String(text || "").trim();
+  if (!cleanText) return;
+
+  stopSpeaking();
+  const seq = speakSeq;
+
+  const profile = inferVoiceProfile(options);
+  const isSlow = typeof options.rate === "number" ? options.rate <= 0.78 : Boolean(store.getState().slowSpeech);
+  const baseRate = typeof options.rate === "number" ? options.rate : isSlow ? 0.72 : 0.9;
+  const finalRate = Math.max(0.55, Math.min(1.15, baseRate + (typeof options.rate === "number" ? 0 : profile.rateBoost)));
+  const chunks = splitIntoSpeechChunks(cleanText);
+
+  // 离线环境直接使用系统语音合成
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    speakWithBrowserSynth(chunks, 0, seq, profile, finalRate);
+    return;
+  }
+
+  // 在线优先播放真实英式 MP3 音频（彻底规避 macOS/Chrome speechSynthesis 静默卡死问题），失败自动无缝降级到系统语音
+  const playOnlineChunk = (idx, urlIdx = 0) => {
+    if (seq !== speakSeq || idx >= chunks.length) {
+      if (seq === speakSeq) activeAudioEl = null;
+      return;
+    }
+    const urls = buildOnlineTtsUrls(chunks[idx], isSlow);
+    if (urlIdx >= urls.length) {
+      speakWithBrowserSynth(chunks, idx, seq, profile, finalRate);
+      return;
+    }
+
+    const audio = new Audio();
+    audio.preload = "auto";
+    audio.playbackRate = urlIdx === 0 && urls.length > 1 ? (isSlow ? 0.8 : 1.0) : 1.0;
+    audio.src = urls[urlIdx];
+    activeAudioEl = audio;
+
+    let handled = false;
+    const tryNextSource = () => {
+      if (handled || seq !== speakSeq) return;
+      handled = true;
+      playOnlineChunk(idx, urlIdx + 1);
+    };
+
+    audio.onended = () => {
+      if (seq !== speakSeq) return;
+      if (activeAudioEl === audio) activeAudioEl = null;
+      playOnlineChunk(idx + 1, 0);
+    };
+    audio.onerror = tryNextSource;
+
+    const p = audio.play();
+    if (p && typeof p.catch === "function") {
+      p.catch(tryNextSource);
+    }
+  };
+
+  playOnlineChunk(0, 0);
 }
