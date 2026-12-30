@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 
 function createHollowBeadGeo(outerR = 0.36, innerR = 0.14, height = 0.32) {
   const shape = new THREE.Shape();
@@ -172,8 +173,8 @@ export function mountStage3dScene(container, config) {
   scene.background = new THREE.Color("#F6F2F8");
 
   const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 80);
-  camera.position.set(0, 3.1, 8.6);
-  camera.lookAt(0, 0.65, 0);
+  camera.position.set(0, 3.2, 8.8);
+  camera.lookAt(0, 0.75, 0);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   renderer.setSize(width, height);
@@ -182,6 +183,16 @@ export function mountStage3dScene(container, config) {
   renderer.toneMappingExposure = 1.06;
   container.innerHTML = "";
   container.appendChild(renderer.domElement);
+
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.enablePan = false;
+  controls.target.set(0, 0.8, 0);
+  controls.minDistance = 5.5;
+  controls.maxDistance = 14;
+  controls.maxPolarAngle = Math.PI * 0.48;
+  controls.minPolarAngle = 0.25;
 
   scene.add(new THREE.HemisphereLight("#FFFFFF", "#DDD4E6", 1.25));
   const dirLight = new THREE.DirectionalLight("#FFF8EE", 1.25);
@@ -437,10 +448,19 @@ export function mountStage3dScene(container, config) {
     };
   }
 
-  // 点击交互射线检测
+  // 点击交互射线检测（区分拖拽旋转视角与点击）
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
+  let downPos = null;
+  const onPointerDown = (e) => {
+    downPos = { x: e.clientX, y: e.clientY };
+  };
   const onPointerUp = (e) => {
+    if (downPos && Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 7) {
+      downPos = null;
+      return;
+    }
+    downPos = null;
     const rect = renderer.domElement.getBoundingClientRect();
     pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
     pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
@@ -454,6 +474,7 @@ export function mountStage3dScene(container, config) {
       }
     }
   };
+  renderer.domElement.addEventListener("pointerdown", onPointerDown);
   renderer.domElement.addEventListener("pointerup", onPointerUp);
 
   let rafId = 0;
@@ -471,6 +492,7 @@ export function mountStage3dScene(container, config) {
       ob.mesh.position.set(Math.cos(a) * 4.35, -0.36 + Math.sin(t * 2 + ob.idx) * 0.04, Math.sin(a) * 4.35);
     });
     updateDynamic(t, dt);
+    controls.update();
     renderer.render(scene, camera);
   };
   rafId = requestAnimationFrame(animate);
@@ -493,7 +515,9 @@ export function mountStage3dScene(container, config) {
       disposed = true;
       cancelAnimationFrame(rafId);
       window.removeEventListener("resize", onResize);
+      renderer.domElement.removeEventListener("pointerdown", onPointerDown);
       renderer.domElement.removeEventListener("pointerup", onPointerUp);
+      controls.dispose();
       renderer.dispose();
     }
   };

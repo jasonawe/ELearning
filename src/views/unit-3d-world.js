@@ -125,6 +125,67 @@ export function renderUnit3dWorld(main, scope) {
     )
     .join("");
 
+  if (stageOpen) {
+    // 直接全屏沉浸式进入关卡（彻底去掉弹窗感！顶部极简悬浮栏，点「回到 3D 单元岛」即可返回）
+    main.innerHTML = `
+      <section class="u3d-fullscreen-stage ${isStage3d ? "is-3d-stage" : "is-classic-stage"}">
+        <div class="u3d-fs-topbar">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-u3d-close-stage">🏝️ 回到 ${unit.number} 3D 岛</button>
+            <div class="u3d-mini-tabs">${stageTabsHtml}</div>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center; flex-shrink:0;">
+            ${
+              activeStageDef.id !== "bead"
+                ? `<button type="button" class="btn btn-secondary btn-sm" id="btn-u3d-stage-mode" title="在全屏 3D 舞台与老版本经典界面间切换">
+                     ${isStage3d ? "📋 切经典模式" : "🧊 切全屏 3D"}
+                   </button>`
+                : ""
+            }
+          </div>
+        </div>
+        <div class="u3d-fs-body ${isStage3d ? "is-3d-body" : "stage-panel"}" id="u3d-stage-panel"></div>
+      </section>
+    `;
+
+    const panel = document.getElementById("u3d-stage-panel");
+    const stageScope = createScope();
+    scope.onCleanup(() => stageScope.dispose());
+
+    const renderCtx = {
+      scope: stageScope,
+      switchStage: (nextStageId) => {
+        store.setUi({ unit3dStageOpen: true });
+        switchStage(nextStageId);
+      }
+    };
+    if (isStage3d) {
+      renderStage3dMode(activeStageDef.id, panel, unit, renderCtx);
+    } else {
+      activeStageDef.render(panel, unit, renderCtx);
+    }
+
+    document.getElementById("btn-u3d-stage-mode")?.addEventListener("click", () => {
+      const next = store.actions.toggleStageMode();
+      playSfx("pop");
+      showToast(next === "3d" ? "🧊 已切换为全屏 3D 拼豆互动模式！" : "📋 已切换为老版本经典学习模式！");
+    });
+
+    document.getElementById("btn-u3d-close-stage")?.addEventListener("click", () => {
+      playSfx("pop");
+      store.setUi({ unit3dStageOpen: false }, "view");
+    });
+
+    main.querySelectorAll("[data-u3d-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        playSfx("pop");
+        store.setUi({ unit3dStageOpen: true });
+        switchStage(btn.dataset.u3dTab);
+      });
+    });
+    return;
+  }
+
   main.innerHTML = `
     <section class="bw-shell bw-unit-island">
       <div class="bw-canvas-host" id="bw-unit-canvas"></div>
@@ -158,33 +219,13 @@ export function renderUnit3dWorld(main, scope) {
           <button type="button" class="bw-dpad-btn right" data-vkey="d">▶</button>
         </div>
         <div class="bw-hint-text">
-          <div><b>走近或点击 1–6 关站点</b> 直接打开闯关学习</div>
-          <div>走到南侧 <b>🏝️ 传送门</b> 可一键传送回 3D 首页</div>
+          <div><b>走碰或点击 1–6 关站点</b> 直接全屏进入闯关</div>
+          <div>走入南侧 <b>🏝️ 拱门</b> 自动传送回 3D 首页</div>
         </div>
       </div>
 
       <!-- 底部近距离互动提示 -->
       <div class="bw-bottom-overlay" id="bw-unit-prox"></div>
-
-      <!-- 关卡学习浮层（在 3D 单元岛上直接完成全部 1–6 关学习！） -->
-      <div class="u3d-stage-backdrop ${stageOpen ? "" : "hidden"}" id="u3d-stage-backdrop">
-        <div class="u3d-stage-sheet">
-          <div class="u3d-stage-topbar">
-            <div class="u3d-mini-tabs">${stageTabsHtml}</div>
-            <div style="display:flex; gap:8px; align-items:center; flex-shrink:0;">
-              ${
-                activeStageDef.id !== "bead"
-                  ? `<button type="button" class="btn btn-secondary btn-sm" id="btn-u3d-stage-mode" title="在 3D 互动舞台与老版本经典界面间一键切换">
-                       ${isStage3d ? "📋 切经典模式" : "🧊 切 3D 模式"}
-                     </button>`
-                  : ""
-              }
-              <button type="button" class="btn btn-ghost btn-sm" id="btn-u3d-close-stage">✕ 回到 3D 单元岛</button>
-            </div>
-          </div>
-          <div class="stage-panel u3d-stage-body" id="u3d-stage-panel"></div>
-        </div>
-      </div>
     </section>
   `;
 
@@ -247,27 +288,7 @@ export function renderUnit3dWorld(main, scope) {
   });
   scope.onCleanup(() => islandApi.dispose());
 
-  // 如果当前处于关卡学习浮层态，渲染对应 Stage 并暂停 3D 角色移动（防止打字拼词时移动）
-  if (stageOpen) {
-    islandApi.setPaused(true);
-    const panel = document.getElementById("u3d-stage-panel");
-    const stageScope = createScope();
-    scope.onCleanup(() => stageScope.dispose());
-    const renderCtx = {
-      scope: stageScope,
-      switchStage: (nextStageId) => {
-        store.setUi({ unit3dStageOpen: true });
-        switchStage(nextStageId);
-      }
-    };
-    if (isStage3d) {
-      renderStage3dMode(activeStageDef.id, panel, unit, renderCtx);
-    } else {
-      activeStageDef.render(panel, unit, renderCtx);
-    }
-  }
-
-  // 顶部与浮层按钮事件
+  // 顶部与岛屿按钮事件
   document.getElementById("btn-u3d-home")?.addEventListener("click", teleportBackHome);
   document.getElementById("btn-u3d-focus")?.addEventListener("click", () => openFocusModal(unit));
   document.getElementById("btn-u3d-print")?.addEventListener("click", () => printUnitSheet(unit));
@@ -281,23 +302,6 @@ export function renderUnit3dWorld(main, scope) {
     store.actions.setHomeMode("classic");
     store.setUi({ page: "unit", unitId: unit.id }, "view");
     showToast("📋 已切换至经典单元页，右上角可随时切回 3D 单元岛！");
-  });
-
-  document.getElementById("btn-u3d-stage-mode")?.addEventListener("click", () => {
-    const next = store.actions.toggleStageMode();
-    playSfx("pop");
-    showToast(next === "3d" ? "🧊 已切换为 3D 拼豆互动模式！" : "📋 已切换为老版本经典学习模式！");
-  });
-
-  document.getElementById("btn-u3d-close-stage")?.addEventListener("click", () => {
-    playSfx("pop");
-    store.setUi({ unit3dStageOpen: false }, "view");
-  });
-
-  main.querySelectorAll("[data-u3d-tab]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      openStageOverlay(btn.dataset.u3dTab);
-    });
   });
 
   main.querySelectorAll("[data-vkey]").forEach((btn) => {
