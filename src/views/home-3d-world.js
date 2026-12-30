@@ -21,7 +21,6 @@ export function renderHome3dWorld(main, scope, { openUnit }) {
   const book = getCurrentBook(state);
   const { cur: lvl } = getCurrentLevelInfo(state);
   const bbCount = state.blindBoxes || 0;
-  const todoBadge = bbCount + state.mistakes.length + getDueReviewWords(state).length;
   const curBeadShape = BEAD_SHAPES.find((s) => s.id === (state.beadShape || "round")) || BEAD_SHAPES[0];
   const curWorldBg = STAGE_3D_BACKGROUNDS.find((b) => b.id === (state.worldBg || "cream")) || STAGE_3D_BACKGROUNDS[0];
 
@@ -74,9 +73,6 @@ export function renderHome3dWorld(main, scope, { openUnit }) {
           </button>
           <button type="button" class="btn btn-ghost btn-sm" id="btn-hub-bead-shape" title="切换拼豆形状：经典圆豆 / 复古方豆 / 梦幻星豆 / 甜心爱豆">
             ${curBeadShape.icon} ${escapeHtml(curBeadShape.name)}
-          </button>
-          <button type="button" class="btn btn-primary btn-sm" id="btn-hub-myworld" title="传送至我的拼豆世界 3D（复习、错题罐、作品墙、奖品屋、盲盒）">
-            🏡 我的世界 3D${todoBadge > 0 ? ` (${todoBadge})` : ""}
           </button>
           <button type="button" class="btn btn-secondary btn-sm" id="btn-hub-classic" title="切换回老版本经典卡片首页">📋 经典首页</button>
         </div>
@@ -235,7 +231,6 @@ export function renderHome3dWorld(main, scope, { openUnit }) {
     const next = store.actions.cycleBeadShape();
     showToast(`${next.icon} 已切换拼豆造型：${next.name}！`);
   });
-  document.getElementById("btn-hub-myworld")?.addEventListener("click", teleportToMyWorld);
   document.getElementById("btn-hub-classic")?.addEventListener("click", () => {
     playSfx("pop");
     store.actions.setHomeMode("classic");
