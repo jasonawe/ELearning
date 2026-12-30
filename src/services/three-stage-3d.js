@@ -173,8 +173,12 @@ export function mountStage3dScene(container, config) {
   scene.background = new THREE.Color("#F6F2F8");
 
   const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 80);
-  camera.position.set(0, 3.2, 8.8);
-  camera.lookAt(0, 0.75, 0);
+  if (mode === "spell") {
+    // 字母拼豆板正面朝向屏幕，方便直视每个 3D 字母拼豆
+    camera.position.set(0, 0.9, 7.4);
+  } else {
+    camera.position.set(0, 3.2, 8.8);
+  }
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   renderer.setSize(width, height);
@@ -188,39 +192,42 @@ export function mountStage3dScene(container, config) {
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
   controls.enablePan = false;
-  controls.target.set(0, 0.8, 0);
-  controls.minDistance = 5.5;
+  controls.target.set(0, mode === "spell" ? 0.9 : 0.8, 0);
+  controls.minDistance = 5.2;
   controls.maxDistance = 14;
-  controls.maxPolarAngle = Math.PI * 0.48;
+  controls.maxPolarAngle = mode === "spell" ? Math.PI * 0.62 : Math.PI * 0.48;
   controls.minPolarAngle = 0.25;
+  controls.update();
 
   scene.add(new THREE.HemisphereLight("#FFFFFF", "#DDD4E6", 1.25));
   const dirLight = new THREE.DirectionalLight("#FFF8EE", 1.25);
   dirLight.position.set(6, 11, 8);
   scene.add(dirLight);
 
-  // 柔和莫兰迪拼豆圆形展示底座
-  const stageBase = new THREE.Mesh(
-    new THREE.CylinderGeometry(4.6, 5.0, 0.36, 40),
-    new THREE.MeshPhysicalMaterial({ color: "#F8F3EE", roughness: 0.4, clearcoat: 0.3 })
-  );
-  stageBase.position.y = -0.58;
-  scene.add(stageBase);
-
-  const ringBeadGeo = createHollowBeadGeo(0.24, 0.09, 0.22);
+  // 字母拼豆板不需要底部旋转圆盘，其他关卡保留莫兰迪拼豆圆形展示底座
   const ringColors = ["#E39EB2", "#8BB0D2", "#82C2A8", "#E6B87A", "#B2A4D4"];
   const orbitBeads = [];
-  for (let i = 0; i < 12; i++) {
-    const a = (i / 12) * Math.PI * 2;
-    const mat = new THREE.MeshPhysicalMaterial({
-      color: ringColors[i % ringColors.length],
-      roughness: 0.28,
-      clearcoat: 0.65
-    });
-    const b = new THREE.Mesh(ringBeadGeo, mat);
-    b.position.set(Math.cos(a) * 4.35, -0.36, Math.sin(a) * 4.35);
-    scene.add(b);
-    orbitBeads.push({ mesh: b, angle: a, idx: i });
+  if (mode !== "spell") {
+    const stageBase = new THREE.Mesh(
+      new THREE.CylinderGeometry(4.6, 5.0, 0.36, 40),
+      new THREE.MeshPhysicalMaterial({ color: "#F8F3EE", roughness: 0.4, clearcoat: 0.3 })
+    );
+    stageBase.position.y = -0.58;
+    scene.add(stageBase);
+
+    const ringBeadGeo = createHollowBeadGeo(0.24, 0.09, 0.22);
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      const mat = new THREE.MeshPhysicalMaterial({
+        color: ringColors[i % ringColors.length],
+        roughness: 0.28,
+        clearcoat: 0.65
+      });
+      const b = new THREE.Mesh(ringBeadGeo, mat);
+      b.position.set(Math.cos(a) * 4.35, -0.36, Math.sin(a) * 4.35);
+      scene.add(b);
+      orbitBeads.push({ mesh: b, angle: a, idx: i });
+    }
   }
 
   const clickables = [];
@@ -343,19 +350,18 @@ export function mountStage3dScene(container, config) {
       });
     };
   } else if (mode === "spell") {
-    // ===== 4. 字母拼豆板：真实 3D 倾斜钉板 + 彩色立体字母拼豆 =====
-    const { slots = [], tiles = [], solved = false } = config;
+    // ===== 4. 字母拼豆板：正面朝向屏幕的 3D 立体钉板 + 静止彩色立体字母拼豆 =====
+    const { slots = [], tiles = [] } = config;
+    const boardW = Math.max(5.6, slots.length * 0.92 + 1.0);
     const pegboard = new THREE.Mesh(
-      new THREE.BoxGeometry(Math.max(4.8, slots.length * 0.82 + 0.8), 0.18, 1.45),
-      new THREE.MeshPhysicalMaterial({ color: "#FAF6F0", roughness: 0.35, clearcoat: 0.4 })
+      new THREE.BoxGeometry(boardW, 1.55, 0.22),
+      new THREE.MeshPhysicalMaterial({ color: "#FAF6F0", roughness: 0.34, clearcoat: 0.45 })
     );
-    pegboard.position.set(0, 1.42, -0.5);
-    pegboard.rotation.x = 0.32;
+    pegboard.position.set(0, 1.72, -0.15);
     scene.add(pegboard);
 
-    const slotSpacing = Math.min(0.84, 6.2 / Math.max(1, slots.length));
+    const slotSpacing = Math.min(0.92, 7.0 / Math.max(1, slots.length));
     const slotStartX = -((slots.length - 1) * slotSpacing) / 2;
-    const placedMeshes = [];
 
     slots.forEach((s, idx) => {
       const sx = slotStartX + idx * slotSpacing;
@@ -363,52 +369,49 @@ export function mountStage3dScene(container, config) {
       if (s && s.char) {
         const tex = makeLetterBeadTexture(s.char, s.color || "#D995AA");
         const bm = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.32, 0.34, 0.26, 18),
+          new THREE.CylinderGeometry(0.36, 0.38, 0.28, 20),
           [
             new THREE.MeshPhysicalMaterial({ color: s.color || "#D995AA", roughness: 0.3 }),
             new THREE.MeshBasicMaterial({ map: tex }),
             new THREE.MeshPhysicalMaterial({ color: s.color || "#D995AA", roughness: 0.3 })
           ]
         );
-        bm.position.set(sx, 1.65, -0.42);
-        bm.rotation.x = 0.32;
+        bm.position.set(sx, 1.72, 0.12);
+        bm.rotation.x = Math.PI / 2;
         bm.userData = { clickId: "remove", value: idx };
         scene.add(bm);
         clickables.push(bm);
-        placedMeshes.push({ mesh: bm, idx });
       } else {
         const pin = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.12, 0.14, 0.16, 12),
+          new THREE.CylinderGeometry(0.13, 0.15, 0.18, 14),
           new THREE.MeshStandardMaterial({ color: "#D6CEE0", roughness: 0.5 })
         );
-        pin.position.set(sx, 1.56, -0.45);
-        pin.rotation.x = 0.32;
+        pin.position.set(sx, 1.72, 0.04);
+        pin.rotation.x = Math.PI / 2;
         scene.add(pin);
       }
     });
 
-    // 前排可选 3D 字母拼豆托盘
+    // 下排正面朝向屏幕的可选 3D 字母拼豆（完全静止、整齐排开）
     const avail = tiles.filter((t) => !t.used);
-    const traySpacing = Math.min(0.86, 6.6 / Math.max(1, avail.length));
+    const traySpacing = Math.min(0.94, 7.4 / Math.max(1, avail.length));
     const trayStartX = -((avail.length - 1) * traySpacing) / 2;
-    const trayMeshes = [];
     avail.forEach((tile, i) => {
       const tx = trayStartX + i * traySpacing;
       const tex = makeLetterBeadTexture(tile.char, tile.color || "#8BB0D2");
       const bm = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.34, 0.36, 0.3, 18),
+        new THREE.CylinderGeometry(0.38, 0.4, 0.3, 20),
         [
           new THREE.MeshPhysicalMaterial({ color: tile.color || "#8BB0D2", roughness: 0.28, clearcoat: 0.5 }),
           new THREE.MeshBasicMaterial({ map: tex }),
           new THREE.MeshPhysicalMaterial({ color: tile.color || "#8BB0D2", roughness: 0.28 })
         ]
       );
-      bm.position.set(tx, 0.22, 1.45);
-      bm.rotation.x = 0.52;
+      bm.position.set(tx, 0.05, 0.35);
+      bm.rotation.x = Math.PI / 2;
       bm.userData = { clickId: "pick", value: tile.id };
       scene.add(bm);
       clickables.push(bm);
-      trayMeshes.push({ mesh: bm, idx: i });
     });
 
     // 字母拼豆保持完全静止，方便孩子清晰看清字母并精准点击拼词
