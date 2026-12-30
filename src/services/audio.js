@@ -9,7 +9,7 @@ export function getAudioCtx() {
     if (Ctx) audioCtx = new Ctx();
   }
   if (audioCtx && audioCtx.state === "suspended") {
-    audioCtx.resume();
+    audioCtx.resume().catch(() => {});
   }
   return audioCtx;
 }
@@ -34,6 +34,8 @@ export function playSfx(type) {
   if (type === "pop") {
     playTone(540, now, 0.08, "triangle", 0.16);
     playTone(760, now + 0.04, 0.08, "sine", 0.12);
+  } else if (type === "click") {
+    playTone(680, now, 0.055, "sine", 0.11);
   } else if (type === "correct") {
     playTone(523.25, now, 0.11, "triangle", 0.15);
     playTone(659.25, now + 0.09, 0.11, "triangle", 0.15);
@@ -156,6 +158,44 @@ let activeUtterance = null;
 let speakSeq = 0;
 let pendingSpeakTimer = null;
 
+export function stopSpeaking() {
+  speakSeq++;
+  if (pendingSpeakTimer) {
+    clearTimeout(pendingSpeakTimer);
+    pendingSpeakTimer = null;
+  }
+  activeUtterance = null;
+  if (typeof window !== "undefined" && "speechSynthesis" in window) {
+    try {
+      window.speechSynthesis.cancel();
+    } catch {
+      // ignore
+    }
+  }
+}
+
+/**
+ * 将较长英文段落按句子切分为 <= 140 字符的片段，彻底规避 Chrome 超过 ~15 秒自动静音截断 Bug
+ */
+function splitIntoSpeechChunks(text) {
+  if (text.length <= 140) return [text];
+  const sentences = text.match(/[^.!?。！？]+[.!?。！？]*/g) || [text];
+  const chunks = [];
+  let buf = "";
+  for (const s of sentences) {
+    const trimmed = s.trim();
+    if (!trimmed) continue;
+    if (buf && (buf + " " + trimmed).length > 140) {
+      chunks.push(buf);
+      buf = trimmed;
+    } else {
+      buf = buf ? `${buf} ${trimmed}` : trimmed;
+    }
+  }
+  if (buf) chunks.push(buf);
+  return chunks.length ? chunks : [text];
+}
+
 export function speak(text, options = {}) {
   const cleanText = String(text || "").trim();
   if (!cleanText) return;
@@ -179,9 +219,15 @@ export function speak(text, options = {}) {
         ? 0.72
         : 0.9;
   const finalRate = Math.max(0.55, Math.min(1.15, baseRate + (typeof options.rate === "number" ? 0 : profile.rateBoost)));
+  const chunks = splitIntoSpeechChunks(cleanText);
 
-  const buildUtterance = (useFallbackDefault = false) => {
-    const utter = new SpeechSynthesisUtterance(cleanText);
+  const speakChunkAt = (idx, useFallbackDefault = false) => {
+    if (seq !== speakSeq || idx >= chunks.length) {
+      if (seq === speakSeq) activeUtterance = null;
+      return;
+    }
+    if (synth.paused) synth.resume();
+    const utter = new SpeechSynthesisUtterance(chunks[idx]);
     const enVoice = useFallbackDefault ? null : pickVoiceForRole(profile.role);
     if (enVoice) utter.voice = enVoice;
     utter.lang = enVoice ? enVoice.lang : "en-US";
@@ -189,25 +235,21 @@ export function speak(text, options = {}) {
     utter.pitch = profile.pitch;
     utter.volume = 1;
     utter.onend = () => {
-      if (activeUtterance === utter) activeUtterance = null;
+      if (seq !== speakSeq) return;
+      if (idx + 1 < chunks.length) {
+        speakChunkAt(idx + 1, useFallbackDefault);
+      } else if (activeUtterance === utter) {
+        activeUtterance = null;
+      }
     };
     utter.onerror = (ev) => {
       if (activeUtterance === utter) activeUtterance = null;
       const err = ev?.error || "";
       if (!useFallbackDefault && err !== "canceled" && err !== "interrupted" && seq === speakSeq) {
         // 远程音色异常时自动降级到系统默认英文音色重试一次
-        const retryUtter = buildUtterance(true);
-        activeUtterance = retryUtter;
-        synth.speak(retryUtter);
+        speakChunkAt(idx, true);
       }
     };
-    return utter;
-  };
-
-  const launch = () => {
-    if (seq !== speakSeq) return;
-    if (synth.paused) synth.resume();
-    const utter = buildUtterance(false);
     activeUtterance = utter;
     synth.speak(utter);
   };
@@ -217,9 +259,9 @@ export function speak(text, options = {}) {
     // Chrome/macOS 连续 cancel 后立即 speak 容易静默吞音，错开 40ms 即可稳定发声
     pendingSpeakTimer = setTimeout(() => {
       pendingSpeakTimer = null;
-      launch();
+      speakChunkAt(0, false);
     }, 40);
   } else {
-    launch();
+    speakChunkAt(0, false);
   }
 }

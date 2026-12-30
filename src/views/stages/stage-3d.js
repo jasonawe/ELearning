@@ -1,5 +1,5 @@
 import { store } from "../../store/index.js";
-import { playSfx, speak } from "../../services/audio.js";
+import { playSfx, speak, stopSpeaking } from "../../services/audio.js";
 import { renderSpeechScoreHtml, startSpeakCheck, stopActiveSpeech } from "../../services/speech-recorder.js";
 import { mountStage3dScene } from "../../services/three-stage-3d.js";
 import { escapeHtml, showToast } from "../../utils/dom.js";
@@ -126,7 +126,10 @@ function renderCards3d(panel, unit, { scope }) {
   document.getElementById("btn-score-compare-listen")?.addEventListener("click", () => speak(w.word));
   document.getElementById("btn-score-play-mine")?.addEventListener("click", () => {
     const url = store.getUi().lastSpeechResult?.audioUrl;
-    if (url) new Audio(url).play();
+    if (url) {
+      stopSpeaking();
+      new Audio(url).play().catch(() => showToast("录音播放失败，请重试～"));
+    }
   });
   document.getElementById("btn-score-retry")?.addEventListener("click", () => {
     document.getElementById("s3d-card-mic")?.click();
@@ -231,7 +234,10 @@ function renderPhrases3d(panel, unit, { scope }) {
   document.getElementById("btn-score-compare-listen")?.addEventListener("click", () => speak(cur.en));
   document.getElementById("btn-score-play-mine")?.addEventListener("click", () => {
     const url = store.getUi().lastSpeechResult?.audioUrl;
-    if (url) new Audio(url).play();
+    if (url) {
+      stopSpeaking();
+      new Audio(url).play().catch(() => showToast("录音播放失败，请重试～"));
+    }
   });
   document.getElementById("btn-score-retry")?.addEventListener("click", () => {
     document.getElementById("s3d-ph-mic")?.click();

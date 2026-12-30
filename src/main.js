@@ -3,6 +3,7 @@ import "./styles/index.css";
 import { BEAD_PATTERNS } from "./data/patterns.js";
 import { store } from "./store/index.js";
 import { getCurrentBook, getCurrentUnit } from "./store/selectors.js";
+import { stopSpeaking } from "./services/audio.js";
 import { initFxCanvas } from "./services/fx-canvas.js";
 import { bindModalCloseEvents, closeModal } from "./utils/dom.js";
 import { createScope } from "./utils/lifecycle.js";
@@ -27,6 +28,7 @@ import {
 
 let currentViewScope = null;
 let lastSyncedHash = "";
+let lastAudioRouteKey = "";
 let isApplyingHash = false;
 
 function getRouteValidationOptions() {
@@ -126,6 +128,12 @@ function applyHashRoute(hash, { silent = false } = {}) {
 }
 
 function renderMain() {
+  const uiNow = store.getUi();
+  const routeKey = `${uiNow.page}:${uiNow.unitId || ""}:${uiNow.stage || ""}:${uiNow.unit3dStageOpen ? 1 : 0}`;
+  if (lastAudioRouteKey && lastAudioRouteKey !== routeKey) {
+    stopSpeaking();
+  }
+  lastAudioRouteKey = routeKey;
   if (currentViewScope) {
     currentViewScope.dispose();
   }
