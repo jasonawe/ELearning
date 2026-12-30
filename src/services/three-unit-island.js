@@ -207,6 +207,8 @@ export function mountUnitIslandScene(container, unitConfig, options = {}) {
     container,
     bgId: store.getState().worldBg || "cream",
     clearRadius: 26,
+    undersideRadius: 18.2,
+    undersideTopY: -0.05,
     disposables: worldBgDisposables
   });
 
@@ -216,7 +218,7 @@ export function mountUnitIslandScene(container, unitConfig, options = {}) {
   controls.enablePan = false;
   controls.minDistance = 7.5;
   controls.maxDistance = 36;
-  controls.maxPolarAngle = Math.PI * 0.44;
+  controls.maxPolarAngle = worldBgCtrl.preset.id === "skycastle" ? Math.PI * 0.76 : Math.PI * 0.44;
   controls.minPolarAngle = 0.28;
 
   scene.add(new THREE.HemisphereLight("#FFFDF9", "#D7D2E2", 1.18));

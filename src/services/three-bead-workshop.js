@@ -7,7 +7,11 @@ import { createBeadGeometryByShape } from "../utils/bead-geometry.js";
 import { makeBeadKey, MAX_VOXEL_LAYERS, parseBeadKey } from "../utils/bead-voxel.js";
 import { getBeadInfo } from "../utils/image-to-bead.js";
 import { createGalaxyBackdrop } from "../utils/three-galaxy-bg.js";
-import { createElementsWorldBackdrop, createForestRiverBackdrop } from "../utils/three-world-backdrops.js";
+import {
+  createElementsWorldBackdrop,
+  createForestRiverBackdrop,
+  createSkyCastleBackdrop
+} from "../utils/three-world-backdrops.js";
 
 const BEAD_HEIGHT = 0.62;
 const BEVEL_THICKNESS = 0.055;
@@ -49,6 +53,18 @@ const WORKSHOP_THEMES = {
     fill: 0x38bdf8,
     signAccent: "#C084FC",
     particles: 0xfde047
+  },
+  skycastle: {
+    desk: 0xd5cec2,
+    rim: 0xe9c46a,
+    board: 0xfffdf8,
+    pin: 0xc9beaa,
+    hemiSky: 0xdcf2ff,
+    hemiGround: 0x8ea88f,
+    key: 0xfff9e6,
+    fill: 0x7dd3fc,
+    signAccent: "#5BA8E8",
+    particles: 0xffffff
   },
   sakura: {
     desk: 0xdfc4cf,
@@ -157,7 +173,7 @@ export function mountBeadWorkshop3d(container, options = {}) {
   controls.dampingFactor = 0.08;
   controls.minDistance = 6;
   controls.maxDistance = Math.max(size * 3.6, 48);
-  controls.maxPolarAngle = Math.PI * 0.485;
+  controls.maxPolarAngle = bgPreset.id === "skycastle" ? Math.PI * 0.78 : Math.PI * 0.485;
   controls.target.set(0, 1.2, 0);
   controls.update();
 
@@ -209,7 +225,7 @@ export function mountBeadWorkshop3d(container, options = {}) {
   const dustPoints = new THREE.Points(pGeo, pMat);
   scene.add(dustPoints);
 
-  // 0b. 主题专属 3D 远景世界（银河太阳系 / 森林河流 / 元素世界）
+  // 0b. 主题专属 3D 远景世界（银河太阳系 / 森林河流 / 元素世界 / 天空之城拉普达底座）
   let worldBackdrop = null;
   if (bgPreset.id === "galaxy") {
     worldBackdrop = createGalaxyBackdrop(size * 0.9 + 7);
@@ -217,6 +233,9 @@ export function mountBeadWorkshop3d(container, options = {}) {
     worldBackdrop = createForestRiverBackdrop(size * 0.9 + 6);
   } else if (bgPreset.id === "elements") {
     worldBackdrop = createElementsWorldBackdrop(size * 0.9 + 6);
+  } else if (bgPreset.id === "skycastle") {
+    const deskR = size * 0.88 + 4.5;
+    worldBackdrop = createSkyCastleBackdrop(deskR + 6, deskR + 0.3, -1.25);
   }
   if (worldBackdrop) {
     scene.add(worldBackdrop.group);

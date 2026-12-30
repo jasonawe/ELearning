@@ -764,7 +764,7 @@ export function renderBeadStudio(main, scope) {
     const curBgId = ui.studio3dBg || "galaxy";
     const bgPickerHtml = `
       <div class="studio-card">
-        <h4>🖼️ 3D 展台背景（5款精选）</h4>
+        <h4>🖼️ 3D 展台背景（6款精选）</h4>
         <div class="bg-3d-grid">
           ${STAGE_3D_BACKGROUNDS.map(
             (bg) => `

@@ -129,6 +129,8 @@ export function mountHomeHubScene(container, hubConfig, options = {}) {
     container,
     bgId: store.getState().worldBg || "cream",
     clearRadius: 27,
+    undersideRadius: 19.2,
+    undersideTopY: -0.05,
     disposables: worldBgDisposables
   });
 
@@ -138,7 +140,7 @@ export function mountHomeHubScene(container, hubConfig, options = {}) {
   controls.enablePan = false;
   controls.minDistance = 8.0;
   controls.maxDistance = 36;
-  controls.maxPolarAngle = Math.PI * 0.44;
+  controls.maxPolarAngle = worldBgCtrl.preset.id === "skycastle" ? Math.PI * 0.76 : Math.PI * 0.44;
   controls.minPolarAngle = 0.28;
 
   scene.add(new THREE.HemisphereLight("#FFFDF9", "#D7D2E2", 1.18));

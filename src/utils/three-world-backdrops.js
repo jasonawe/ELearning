@@ -378,9 +378,256 @@ export function createElementsWorldBackdrop(innerClearRadius = 18) {
 
 
 /**
- * 为任意 3D 小岛/世界场景统一应用 5 套全局背景主题（🪐 银河太阳系 / 🌲 森林河流 / ✨ 元素世界 / 🌸 莫兰迪玫 / 🍦 奶油画室）
+ * 🏰 天空之城（拉普达）主题：
+ * - 拼豆盘/小岛正下方挂载标志性的「拉普达浮空石穹顶 + 发光飞行石核心 + 旋转古文明光环 + 垂坠古树藤蔓」
+ * - 周围环绕翻涌的白云海、带瀑布的浮空小岛与巡航飞艇
  */
-export function applyWorldBgTheme({ scene, renderer, container, bgId = "cream", clearRadius = 24, disposables = [] }) {
+export function createSkyCastleBackdrop(innerClearRadius = 18, undersideRadius = 11, undersideTopY = -0.35) {
+  const group = new THREE.Group();
+  const disposables = [];
+  const track = (d) => {
+    if (d) disposables.push(d);
+    return d;
+  };
+
+  // ===== 1. 拼豆盘 / 浮空岛正下方的「天空之城拉普达穹顶底部」 =====
+  const laputaBase = new THREE.Group();
+  laputaBase.position.y = undersideTopY;
+  group.add(laputaBase);
+
+  const r = Math.max(5.5, undersideRadius);
+  const stoneMainMat = track(
+    new THREE.MeshStandardMaterial({ color: 0xb9b1a5, roughness: 0.78, metalness: 0.08 })
+  );
+  const stoneDarkMat = track(
+    new THREE.MeshStandardMaterial({ color: 0x8d857b, roughness: 0.82, metalness: 0.1 })
+  );
+  const goldTrimMat = track(
+    new THREE.MeshStandardMaterial({
+      color: 0xe9c46a,
+      emissive: 0xc9963b,
+      emissiveIntensity: 0.25,
+      metalness: 0.6,
+      roughness: 0.3
+    })
+  );
+  const crystalMat = track(
+    new THREE.MeshPhysicalMaterial({
+      color: 0x5eead4,
+      emissive: 0x06b6d4,
+      emissiveIntensity: 0.85,
+      roughness: 0.12,
+      clearcoat: 1.0
+    })
+  );
+
+  // 三层阶梯式浮空石环基座（托住拼豆盘底部）
+  const tier1H = r * 0.14;
+  const tier1 = new THREE.Mesh(track(new THREE.CylinderGeometry(r * 1.02, r * 0.94, tier1H, 40)), stoneMainMat);
+  tier1.position.y = -tier1H * 0.5;
+  laputaBase.add(tier1);
+
+  const tier2H = r * 0.16;
+  const tier2 = new THREE.Mesh(track(new THREE.CylinderGeometry(r * 0.9, r * 0.76, tier2H, 36)), stoneDarkMat);
+  tier2.position.y = -tier1H - tier2H * 0.5;
+  laputaBase.add(tier2);
+
+  // 经典拉普达倒扣半球形石穹顶
+  const domeGeo = track(new THREE.SphereGeometry(r * 0.76, 36, 18, 0, Math.PI * 2, Math.PI * 0.5, Math.PI * 0.5));
+  const domeMesh = new THREE.Mesh(domeGeo, stoneMainMat);
+  domeMesh.scale.set(1, 0.72, 1);
+  domeMesh.position.y = -tier1H - tier2H;
+  laputaBase.add(domeMesh);
+
+  // 穹顶外壁环绕的古文明金色能量纹路环
+  const ring1Geo = track(new THREE.TorusGeometry(r * 0.86, Math.max(0.08, r * 0.014), 10, 48));
+  ring1Geo.rotateX(Math.PI / 2);
+  const ring1 = new THREE.Mesh(ring1Geo, goldTrimMat);
+  ring1.position.y = -tier1H - tier2H * 0.5;
+  laputaBase.add(ring1);
+
+  const ring2Geo = track(new THREE.TorusGeometry(r * 0.56, Math.max(0.09, r * 0.015), 10, 48));
+  ring2Geo.rotateX(Math.PI / 2);
+  const ring2 = new THREE.Mesh(
+    ring2Geo,
+    track(
+      new THREE.MeshBasicMaterial({
+        color: 0x67e8f9,
+        transparent: true,
+        opacity: 0.72
+      })
+    )
+  );
+  ring2.position.y = -tier1H - tier2H - r * 0.4;
+  laputaBase.add(ring2);
+
+  // 最底部的「飞行石」发光八面体晶核 + 反向旋转能量光环
+  const coreY = -tier1H - tier2H - r * 0.62;
+  const crystalCore = new THREE.Mesh(track(new THREE.OctahedronGeometry(Math.max(0.9, r * 0.16), 0)), crystalMat);
+  crystalCore.scale.set(0.85, 1.45, 0.85);
+  crystalCore.position.y = coreY;
+  laputaBase.add(crystalCore);
+
+  const coreHaloGeo = track(new THREE.TorusGeometry(Math.max(1.4, r * 0.28), Math.max(0.07, r * 0.012), 10, 40));
+  const coreHalo = new THREE.Mesh(coreHaloGeo, goldTrimMat);
+  coreHalo.position.y = coreY;
+  coreHalo.rotation.x = Math.PI / 2.2;
+  laputaBase.add(coreHalo);
+
+  // 垂坠在穹顶外缘的青翠古树藤蔓与苔藓枝条
+  const vineMat = track(new THREE.MeshStandardMaterial({ color: 0x4f9468, roughness: 0.75 }));
+  const mossMat = track(new THREE.MeshStandardMaterial({ color: 0x74b786, roughness: 0.8 }));
+  const vineGroups = [];
+  const vineCount = 18;
+  for (let i = 0; i < vineCount; i++) {
+    const a = (i / vineCount) * Math.PI * 2;
+    const vLen = r * (0.34 + (i % 4) * 0.11);
+    const vGrp = new THREE.Group();
+    const vr = r * (0.86 + (i % 2) * 0.1);
+    vGrp.position.set(Math.cos(a) * vr, -tier1H * 0.6, Math.sin(a) * vr);
+
+    const stem = new THREE.Mesh(
+      track(new THREE.CylinderGeometry(0.11, 0.04, vLen, 6)),
+      vineMat
+    );
+    stem.position.y = -vLen * 0.5;
+    vGrp.add(stem);
+
+    // 藤蔓上的小绿叶球
+    const leafCount = 3;
+    for (let k = 0; k < leafCount; k++) {
+      const leaf = new THREE.Mesh(track(new THREE.SphereGeometry(0.22 - k * 0.04, 8, 8)), mossMat);
+      leaf.position.set((k % 2 === 0 ? 1 : -1) * 0.18, -vLen * (0.25 + k * 0.28), 0.1);
+      vGrp.add(leaf);
+    }
+    laputaBase.add(vGrp);
+    vineGroups.push({ grp: vGrp, phase: i * 0.65 });
+  }
+
+  // ===== 2. 翻涌的吉卜力风层叠白云海 =====
+  const clouds = [];
+  const cloudMat = track(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.92 }));
+  const puffGeo = track(new THREE.SphereGeometry(2.6, 14, 12));
+  for (let i = 0; i < 20; i++) {
+    const cGrp = new THREE.Group();
+    const p1 = new THREE.Mesh(puffGeo, cloudMat);
+    const p2 = new THREE.Mesh(puffGeo, cloudMat);
+    p2.position.set(2.4, -0.35, 0.5);
+    p2.scale.setScalar(0.82);
+    const p3 = new THREE.Mesh(puffGeo, cloudMat);
+    p3.position.set(-2.3, -0.45, -0.3);
+    p3.scale.setScalar(0.76);
+    cGrp.add(p1, p2, p3);
+
+    const a = (i / 20) * Math.PI * 2 + (i % 3) * 0.12;
+    const dist = innerClearRadius + 10 + (i % 4) * 9;
+    const isHigh = i >= 12;
+    const baseY = isHigh ? 10 + (i % 3) * 3.5 : -r * 0.55 - (i % 3) * 3.0;
+    cGrp.position.set(Math.cos(a) * dist, baseY, Math.sin(a) * dist);
+    cGrp.scale.setScalar(isHigh ? 0.9 : 1.35);
+    group.add(cGrp);
+    clouds.push({ grp: cGrp, angle: a, dist, baseY, speed: (isHigh ? 0.016 : 0.01) + (i % 3) * 0.004 });
+  }
+
+  // ===== 3. 远处带瀑布的浮空小石岛（4 座） =====
+  const islets = [];
+  const isletRockGeo = track(new THREE.ConeGeometry(3.2, 4.4, 7));
+  isletRockGeo.rotateX(Math.PI);
+  const isletGrassGeo = track(new THREE.CylinderGeometry(3.25, 3.0, 0.65, 14));
+  const grassMat = track(new THREE.MeshStandardMaterial({ color: 0x73b986, roughness: 0.78 }));
+  const waterfallMat = track(
+    new THREE.MeshBasicMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.68, side: THREE.DoubleSide })
+  );
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2 + 0.55;
+    const dist = innerClearRadius + 17 + (i % 2) * 6;
+    const baseY = 3.2 + (i % 2) * 3.6;
+    const iso = new THREE.Group();
+    const rock = new THREE.Mesh(isletRockGeo, stoneDarkMat);
+    rock.position.y = -2.2;
+    const grass = new THREE.Mesh(isletGrassGeo, grassMat);
+    grass.position.y = 0.25;
+    // 迷你拱门遗迹
+    const arch = new THREE.Mesh(track(new THREE.TorusGeometry(1.1, 0.24, 8, 16, Math.PI)), stoneMainMat);
+    arch.position.set(0, 0.55, 0);
+    // 倾泻而下的空中瀑布丝带
+    const wf = new THREE.Mesh(track(new THREE.PlaneGeometry(0.95, 7.5)), waterfallMat);
+    wf.position.set(2.4, -3.5, 0);
+    wf.rotation.y = Math.PI / 2;
+
+    iso.add(rock, grass, arch, wf);
+    iso.position.set(Math.cos(a) * dist, baseY, Math.sin(a) * dist);
+    group.add(iso);
+    islets.push({ grp: iso, baseY, phase: i * 1.4 });
+  }
+
+  // ===== 4. 巡航的吉卜力风奶油粉飞艇 =====
+  const airshipOrbit = new THREE.Group();
+  airshipOrbit.position.y = 10.5;
+  group.add(airshipOrbit);
+  const ship = new THREE.Group();
+  ship.position.set(innerClearRadius + 11, 0, 0);
+  const hull = new THREE.Mesh(
+    track(new THREE.SphereGeometry(1.3, 18, 14)),
+    track(new THREE.MeshPhysicalMaterial({ color: 0xfef3e2, roughness: 0.38, clearcoat: 0.4 }))
+  );
+  hull.scale.set(0.9, 0.85, 2.15);
+  const stripe = new THREE.Mesh(
+    track(new THREE.TorusGeometry(1.12, 0.14, 10, 24)),
+    track(new THREE.MeshStandardMaterial({ color: 0xd98fa6, roughness: 0.4 }))
+  );
+  const cabin = new THREE.Mesh(
+    track(new THREE.BoxGeometry(0.75, 0.55, 1.5)),
+    track(new THREE.MeshStandardMaterial({ color: 0x9c7258, roughness: 0.7 }))
+  );
+  cabin.position.y = -1.3;
+  ship.add(hull, stripe, cabin);
+  airshipOrbit.add(ship);
+
+  return {
+    group,
+    update(dt, elapsed) {
+      crystalCore.rotation.y += dt * 0.9;
+      crystalCore.position.y = coreY + Math.sin(elapsed * 2.2) * 0.22;
+      coreHalo.rotation.z += dt * 0.55;
+      ring2.rotation.z -= dt * 0.3;
+      airshipOrbit.rotation.y += dt * 0.085;
+      ship.position.y = Math.sin(elapsed * 1.4) * 0.45;
+
+      for (const v of vineGroups) {
+        v.grp.rotation.z = Math.sin(elapsed * 1.4 + v.phase) * 0.07;
+      }
+      for (const c of clouds) {
+        c.angle += dt * c.speed;
+        c.grp.position.x = Math.cos(c.angle) * c.dist;
+        c.grp.position.z = Math.sin(c.angle) * c.dist;
+      }
+      for (const iso of islets) {
+        iso.grp.position.y = iso.baseY + Math.sin(elapsed * 0.9 + iso.phase) * 0.45;
+      }
+    },
+    dispose() {
+      disposables.forEach((d) => {
+        if (typeof d.dispose === "function") d.dispose();
+      });
+    }
+  };
+}
+
+/**
+ * 为任意 3D 小岛/世界场景统一应用 6 套全局背景主题（🪐 银河太阳系 / 🌲 森林河流 / ✨ 元素世界 / 🏰 天空之城 / 🌸 莫兰迪玫 / 🍦 奶油画室）
+ */
+export function applyWorldBgTheme({
+  scene,
+  renderer,
+  container,
+  controls = null,
+  bgId = "cream",
+  clearRadius = 24,
+  undersideRadius = 15,
+  undersideTopY = -0.35,
+  disposables = []
+}) {
   const preset = STAGE_3D_BACKGROUNDS.find((b) => b.id === bgId) || STAGE_3D_BACKGROUNDS[0];
   if (container) {
     container.style.background = preset.cssBg;
@@ -400,6 +647,12 @@ export function applyWorldBgTheme({ scene, renderer, container, bgId = "cream", 
     backdrop = createForestRiverBackdrop(clearRadius);
   } else if (preset.id === "elements") {
     backdrop = createElementsWorldBackdrop(clearRadius);
+  } else if (preset.id === "skycastle") {
+    backdrop = createSkyCastleBackdrop(clearRadius, undersideRadius, undersideTopY);
+    // 天空之城允许镜头往下翻转仰望拼豆盘底部的拉普达浮空石穹顶与飞行石！
+    if (controls) {
+      controls.maxPolarAngle = Math.PI * 0.78;
+    }
   }
 
   if (backdrop && scene) {

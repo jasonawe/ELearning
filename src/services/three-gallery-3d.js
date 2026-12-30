@@ -7,7 +7,11 @@ import { createBeadGeometryByShape } from "../utils/bead-geometry.js";
 import { getVoxelGridStats, parseBeadKey } from "../utils/bead-voxel.js";
 import { getBeadInfo } from "../utils/image-to-bead.js";
 import { createGalaxyBackdrop } from "../utils/three-galaxy-bg.js";
-import { createElementsWorldBackdrop, createForestRiverBackdrop } from "../utils/three-world-backdrops.js";
+import {
+  createElementsWorldBackdrop,
+  createForestRiverBackdrop,
+  createSkyCastleBackdrop
+} from "../utils/three-world-backdrops.js";
 
 const GALLERY_THEMES = {
   galaxy: {
@@ -42,6 +46,17 @@ const GALLERY_THEMES = {
     fill: 0x38bdf8,
     accent: "#C084FC",
     particles: 0xfde047
+  },
+  skycastle: {
+    floor: 0xd5cec2,
+    pedestal: 0xfffaf2,
+    ring: 0xe9c46a,
+    hemiSky: 0xdcf2ff,
+    hemiGround: 0x8ea88f,
+    key: 0xfff9e6,
+    fill: 0x7dd3fc,
+    accent: "#5BA8E8",
+    particles: 0xffffff
   },
   sakura: {
     floor: 0xdfcad4,
@@ -231,7 +246,7 @@ export function mountGallery3dScene(container, items = [], options = {}) {
   controls.dampingFactor = 0.08;
   controls.minDistance = 4.2;
   controls.maxDistance = 38;
-  controls.maxPolarAngle = Math.PI * 0.49;
+  controls.maxPolarAngle = bgPreset.id === "skycastle" ? Math.PI * 0.78 : Math.PI * 0.49;
 
   const disposables = [];
   const track = (d) => {
@@ -299,7 +314,7 @@ export function mountGallery3dScene(container, items = [], options = {}) {
   );
   scene.add(dustPoints);
 
-  // 主题专属 3D 远景世界（银河太阳系 / 森林河流 / 元素世界）
+  // 主题专属 3D 远景世界（银河太阳系 / 森林河流 / 元素世界 / 天空之城拉普达底座）
   let worldBackdrop = null;
   if (bgPreset.id === "galaxy") {
     worldBackdrop = createGalaxyBackdrop(hallRadius + 3);
@@ -307,6 +322,8 @@ export function mountGallery3dScene(container, items = [], options = {}) {
     worldBackdrop = createForestRiverBackdrop(hallRadius + 1);
   } else if (bgPreset.id === "elements") {
     worldBackdrop = createElementsWorldBackdrop(hallRadius + 1);
+  } else if (bgPreset.id === "skycastle") {
+    worldBackdrop = createSkyCastleBackdrop(hallRadius + 3, hallRadius + 0.4, -0.68);
   }
   if (worldBackdrop) {
     scene.add(worldBackdrop.group);

@@ -99,6 +99,8 @@ export function mountBeadWorldScene(container, sceneConfig, options = {}) {
     container,
     bgId: store.getState().worldBg || "cream",
     clearRadius: 20,
+    undersideRadius: 12.2,
+    undersideTopY: -0.05,
     disposables: worldBgDisposables
   });
 
@@ -108,7 +110,7 @@ export function mountBeadWorldScene(container, sceneConfig, options = {}) {
   controls.enablePan = false;
   controls.minDistance = 5.5;
   controls.maxDistance = 18;
-  controls.maxPolarAngle = Math.PI * 0.44;
+  controls.maxPolarAngle = worldBgCtrl.preset.id === "skycastle" ? Math.PI * 0.76 : Math.PI * 0.44;
   controls.minPolarAngle = 0.28;
 
   // 柔和阳光 + 半球柔光

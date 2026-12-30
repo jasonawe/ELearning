@@ -122,6 +122,15 @@ export const STAGE_3D_BACKGROUNDS = [
     isDark: true
   },
   {
+    id: "skycastle",
+    icon: "🏰",
+    name: "天空之城",
+    swatch: "linear-gradient(135deg, #5BA8E8, #BCE3FA 60%, #FFF6E5)",
+    cssBg:
+      "radial-gradient(circle at 78% 18%, rgba(255, 246, 204, 0.65) 0%, transparent 42%), linear-gradient(180deg, #4E9AE0 0%, #8CC8F4 44%, #DDF1FC 78%, #FFF7E8 100%)",
+    isDark: false
+  },
+  {
     id: "sakura",
     icon: "🌸",
     name: "莫兰迪玫",

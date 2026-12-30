@@ -129,6 +129,8 @@ export function mountMyWorldScene(container, options = {}) {
     container,
     bgId: store.getState().worldBg || "cream",
     clearRadius: 19,
+    undersideRadius: 11.8,
+    undersideTopY: -0.05,
     disposables: worldBgDisposables
   });
 
@@ -138,7 +140,7 @@ export function mountMyWorldScene(container, options = {}) {
   controls.enablePan = false;
   controls.minDistance = 6;
   controls.maxDistance = 22;
-  controls.maxPolarAngle = Math.PI * 0.44;
+  controls.maxPolarAngle = worldBgCtrl.preset.id === "skycastle" ? Math.PI * 0.76 : Math.PI * 0.44;
   controls.minPolarAngle = 0.28;
 
   scene.add(new THREE.HemisphereLight("#FFFDF9", "#DDD4E8", 1.18));
