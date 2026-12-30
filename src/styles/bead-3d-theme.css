@@ -446,3 +446,177 @@
   background: linear-gradient(180deg, #DCAC78 0%, #CC8C98 100%);
   box-shadow: 0 2.5px 0 #A86D7A;
 }
+
+/* ========================================================
+   全局整体背景：低饱和莫兰迪拼豆钉板底纹 + 边缘悬浮 3D 中空拼豆 + 像素印花
+   ======================================================== */
+body {
+  position: relative;
+}
+
+.app-shell {
+  position: relative;
+  z-index: 1;
+}
+
+/* 1. 全屏透明拼豆钉板微点阵（像真实可拼接的透明拼豆大底板） */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(
+      circle at center,
+      rgba(255, 255, 255, 0.88) 0 1.4px,
+      rgba(155, 142, 168, 0.16) 1.6px 3.1px,
+      transparent 3.4px
+    ),
+    linear-gradient(to right, rgba(162, 150, 178, 0.065) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(162, 150, 178, 0.065) 1px, transparent 1px);
+  background-size: 28px 28px, 140px 140px, 140px 140px;
+  background-position: 0 0, 0 0, 0 0;
+  opacity: 0.92;
+}
+
+/* 2. 边缘悬浮 3D 中空拼豆 & 角落像素拼豆印花层 */
+.bead-bg-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.bg-bead {
+  position: absolute;
+  width: var(--bs, 26px);
+  height: var(--bs, 26px);
+  border-radius: 50%;
+  opacity: var(--bo, 0.44);
+  background: radial-gradient(
+    circle at 38% 35%,
+    transparent 0 26%,
+    rgba(255, 255, 255, 0.55) 28% 38%,
+    var(--bc, #DFB4C2) 40% 76%,
+    color-mix(in srgb, var(--bc, #DFB4C2) 72%, #5D5368) 100%
+  );
+  box-shadow:
+    inset 0 2px 3px rgba(255, 255, 255, 0.62),
+    inset 0 -2px 3px rgba(72, 60, 86, 0.18),
+    0 5px 10px rgba(85, 72, 98, 0.1);
+  animation: beadAmbientFloat var(--bd, 18s) ease-in-out infinite;
+  animation-delay: var(--bdelay, 0s);
+  will-change: transform;
+}
+
+/* 中空豆孔微暗内圈，增强真实拼豆圆柱质感 */
+.bg-bead::after {
+  content: "";
+  position: absolute;
+  inset: 28%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.32);
+  box-shadow: inset 0 1.5px 3px rgba(95, 82, 110, 0.24);
+}
+
+/* 分布在画布外围与角落，不遮挡中间阅读区 */
+.bg-bead.b1 { top: 6%; left: 16%; --bs: 28px; --bc: #DFB0BE; --bo: 0.48; --bd: 17s; --bdelay: -2s; }
+.bg-bead.b2 { top: 14%; right: 6%; --bs: 34px; --bc: #B2CBE0; --bo: 0.45; --bd: 21s; --bdelay: -6s; }
+.bg-bead.b3 { top: 38%; right: 2.5%; --bs: 22px; --bc: #E6CCA3; --bo: 0.48; --bd: 16s; --bdelay: -9s; }
+.bg-bead.b4 { bottom: 26%; right: 5%; --bs: 30px; --bc: #B4D7C5; --bo: 0.44; --bd: 20s; --bdelay: -4s; }
+.bg-bead.b5 { bottom: 9%; right: 16%; --bs: 24px; --bc: #C8BFE0; --bo: 0.46; --bd: 19s; --bdelay: -11s; }
+.bg-bead.b6 { bottom: 12%; left: 14%; --bs: 32px; --bc: #E3C2B0; --bo: 0.44; --bd: 22s; --bdelay: -7s; }
+.bg-bead.b7 { top: 56%; left: 19%; --bs: 20px; --bc: #B6D4DC; --bo: 0.36; --bd: 18s; --bdelay: -13s; }
+.bg-bead.b8 { top: 24%; left: 52%; --bs: 18px; --bc: #DFB8CB; --bo: 0.28; --bd: 24s; --bdelay: -5s; }
+
+/* 角落低饱和迷你像素拼豆印花（纯 CSS box-shadow 点阵，每颗带圆角） */
+.bg-pixel-cluster {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: transparent;
+  opacity: 0.24;
+  animation: beadClusterDrift 24s ease-in-out infinite;
+}
+
+/* 右上角：5x5 迷你粉藕拼豆爱心 */
+.bg-pixel-cluster.pc-heart {
+  top: 44px;
+  right: 124px;
+  color: #D495A9;
+  box-shadow:
+    12px 0 0 0 currentColor, 36px 0 0 0 currentColor,
+    0 12px 0 0 currentColor, 12px 12px 0 0 currentColor, 24px 12px 0 0 currentColor, 36px 12px 0 0 currentColor, 48px 12px 0 0 currentColor,
+    0 24px 0 0 currentColor, 12px 24px 0 0 currentColor, 24px 24px 0 0 currentColor, 36px 24px 0 0 currentColor, 48px 24px 0 0 currentColor,
+    12px 36px 0 0 currentColor, 24px 36px 0 0 currentColor, 36px 36px 0 0 currentColor,
+    24px 48px 0 0 currentColor;
+}
+
+/* 右下角：5x5 迷你奶油星拼豆 */
+.bg-pixel-cluster.pc-star {
+  bottom: 92px;
+  right: 108px;
+  color: #D8B47E;
+  animation-delay: -8s;
+  box-shadow:
+    24px 0 0 0 currentColor,
+    24px 12px 0 0 currentColor,
+    0 24px 0 0 currentColor, 12px 24px 0 0 currentColor, 24px 24px 0 0 currentColor, 36px 24px 0 0 currentColor, 48px 24px 0 0 currentColor,
+    12px 36px 0 0 currentColor, 36px 36px 0 0 currentColor,
+    0 48px 0 0 currentColor, 48px 48px 0 0 currentColor;
+}
+
+/* 左下角：5x5 迷你薄荷小花拼豆 */
+.bg-pixel-cluster.pc-flower {
+  bottom: 84px;
+  left: 268px;
+  color: #8FBFA9;
+  animation-delay: -14s;
+  box-shadow:
+    24px 0 0 0 currentColor,
+    12px 12px 0 0 currentColor, 36px 12px 0 0 currentColor,
+    0 24px 0 0 currentColor, 24px 24px 0 0 #E0BD86, 48px 24px 0 0 currentColor,
+    12px 36px 0 0 currentColor, 36px 36px 0 0 currentColor,
+    24px 48px 0 0 currentColor;
+}
+
+@keyframes beadAmbientFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  33% {
+    transform: translate3d(5px, -10px, 0) rotate(12deg);
+  }
+  66% {
+    transform: translate3d(-4px, -5px, 0) rotate(-10deg);
+  }
+}
+
+@keyframes beadClusterDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(-4deg);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0) rotate(4deg);
+  }
+}
+
+@media (max-width: 960px) {
+  .bg-pixel-cluster {
+    opacity: 0.14;
+    transform: scale(0.8);
+  }
+  .bg-bead {
+    opacity: 0.28;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-bead,
+  .bg-pixel-cluster {
+    animation: none;
+  }
+}
