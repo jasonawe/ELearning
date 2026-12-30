@@ -95,6 +95,15 @@ export const BEAD_SHAPES = [
 
 export const STAGE_3D_BACKGROUNDS = [
   {
+    id: "galaxy",
+    icon: "🪐",
+    name: "银河太阳系",
+    swatch: "linear-gradient(135deg, #0B1026, #3B1D5A 55%, #0EA5E9)",
+    cssBg:
+      "radial-gradient(ellipse at 24% 20%, rgba(251, 191, 36, 0.22) 0%, transparent 42%), radial-gradient(ellipse at 76% 32%, rgba(168, 85, 247, 0.28) 0%, transparent 52%), radial-gradient(ellipse at 50% 80%, rgba(56, 189, 248, 0.22) 0%, transparent 50%), radial-gradient(circle at 50% 45%, #121738 0%, #060818 100%)",
+    isDark: true
+  },
+  {
     id: "aurora",
     icon: "🌌",
     name: "极光梦境",

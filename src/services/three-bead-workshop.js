@@ -6,12 +6,25 @@ import { store } from "../store/index.js";
 import { createBeadGeometryByShape } from "../utils/bead-geometry.js";
 import { makeBeadKey, MAX_VOXEL_LAYERS, parseBeadKey } from "../utils/bead-voxel.js";
 import { getBeadInfo } from "../utils/image-to-bead.js";
+import { createGalaxyBackdrop } from "../utils/three-galaxy-bg.js";
 
 const BEAD_HEIGHT = 0.62;
 const BEVEL_THICKNESS = 0.055;
 export const LAYER_STEP = BEAD_HEIGHT + BEVEL_THICKNESS * 2; // 0.73 单位每层
 
 const WORKSHOP_THEMES = {
+  galaxy: {
+    desk: 0x141833,
+    rim: 0xfde68a,
+    board: 0xe6eeff,
+    pin: 0x99add9,
+    hemiSky: 0xc4b5fd,
+    hemiGround: 0x171130,
+    key: 0xfff3d6,
+    fill: 0x38bdf8,
+    signAccent: "#FDE68A",
+    particles: 0xfef3c7
+  },
   aurora: {
     desk: 0x262d52,
     rim: 0x67e8f9,
@@ -218,6 +231,14 @@ export function mountBeadWorkshop3d(container, options = {}) {
   );
   const dustPoints = new THREE.Points(pGeo, pMat);
   scene.add(dustPoints);
+
+  // 0b. 银河太阳系主题专属 3D 螺旋星河 + 公转太阳系行星
+  let galaxyBg = null;
+  if (bgPreset.id === "galaxy") {
+    galaxyBg = createGalaxyBackdrop(size * 0.9 + 7);
+    scene.add(galaxyBg.group);
+    disposables.push(galaxyBg);
+  }
 
   // 1. 温馨 3D 拼豆手作桌面与小道具（围绕在钉板外侧，不遮挡操作）
   const deskGroup = new THREE.Group();
@@ -647,6 +668,7 @@ export function mountBeadWorkshop3d(container, options = {}) {
       ghostMat.opacity = 0.44 + Math.sin(t * 5) * 0.14;
     }
     dustPoints.rotation.y = t * 0.025;
+    if (galaxyBg) galaxyBg.update(dt, t);
     controls.update();
     renderer.render(scene, camera);
   };

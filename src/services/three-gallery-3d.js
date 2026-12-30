@@ -6,8 +6,20 @@ import { store } from "../store/index.js";
 import { createBeadGeometryByShape } from "../utils/bead-geometry.js";
 import { getVoxelGridStats, parseBeadKey } from "../utils/bead-voxel.js";
 import { getBeadInfo } from "../utils/image-to-bead.js";
+import { createGalaxyBackdrop } from "../utils/three-galaxy-bg.js";
 
 const GALLERY_THEMES = {
+  galaxy: {
+    floor: 0x11152e,
+    pedestal: 0x1e254d,
+    ring: 0xfde68a,
+    hemiSky: 0xc4b5fd,
+    hemiGround: 0x140f2b,
+    key: 0xfff5db,
+    fill: 0x38bdf8,
+    accent: "#FDE68A",
+    particles: 0xfef3c7
+  },
   aurora: {
     floor: 0x1b2142,
     pedestal: 0x2a3360,
@@ -308,6 +320,14 @@ export function mountGallery3dScene(container, items = [], options = {}) {
   );
   scene.add(dustPoints);
 
+  // 银河太阳系主题专属 3D 螺旋星河 + 公转行星
+  let galaxyBg = null;
+  if (bgPreset.id === "galaxy") {
+    galaxyBg = createGalaxyBackdrop(hallRadius + 3);
+    scene.add(galaxyBg.group);
+    disposables.push(galaxyBg);
+  }
+
   // 摆放半圆形 3D 展台走廊
   const exhibits = [];
   const clickableMeshes = [];
@@ -478,6 +498,7 @@ export function mountGallery3dScene(container, items = [], options = {}) {
       ex.artHolder.position.y = 1.48 + Math.sin(t * 2.1 + i * 0.9) * 0.08;
     });
     dustPoints.rotation.y = t * 0.02;
+    if (galaxyBg) galaxyBg.update(dt, t);
 
     if (camGoalPos && camGoalTarget) {
       const lerp = 1 - Math.exp(-dt * 6.5);
