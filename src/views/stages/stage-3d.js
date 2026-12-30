@@ -485,15 +485,21 @@ function renderTheatre3d(panel, unit, { scope }) {
       </div>
 
       ${
-        readingQs.length > 0
-          ? `<div class="s3d-mini-quiz">
-               <div style="font-weight:900; font-size:0.88rem; margin-bottom:6px;">📖 剧场阅读小挑战（答对 +4 豆）</div>
+        unit.reading
+          ? `<div class="s3d-mini-quiz" style="max-height:52vh; overflow-y:auto;">
+               <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+                 <span style="font-weight:900; font-size:0.88rem;">📖 ${escapeHtml(unit.reading.title.replace(/^📖\s*/, ""))}</span>
+                 <button type="button" class="btn btn-secondary btn-sm" id="s3d-read-story" style="padding:3px 9px; font-size:0.74rem;">🔊 听全文</button>
+               </div>
+               <div style="font-size:0.82rem; line-height:1.55; color:#3F384D; background:#fff; padding:8px 10px; border-radius:12px; border:1px solid #EEE6F2; margin-bottom:8px;">
+                 ${escapeHtml(unit.reading.text)}
+               </div>
                ${readingQs
                  .map((q, qIdx) => {
                    const solved = !!readingSolved[String(qIdx)];
                    return `
                      <div style="margin-bottom:8px;">
-                       <div style="font-size:0.84rem; font-weight:800; margin-bottom:4px;">Q${qIdx + 1}. ${escapeHtml(q.q)} ${solved ? `<span style="color:#2F7558;">✅</span>` : ""}</div>
+                       <div style="font-size:0.82rem; font-weight:800; margin-bottom:4px;">Q${qIdx + 1}. ${escapeHtml(q.q)} ${solved ? `<span style="color:#2F7558;">✅</span>` : ""}</div>
                        <div style="display:flex; flex-wrap:wrap; gap:6px;">
                          ${q.options
                            .map(
@@ -547,6 +553,10 @@ function renderTheatre3d(panel, unit, { scope }) {
         showToast("🎧 已录下原声，点「听这句台词」对比自查哦～");
       }
     });
+  });
+
+  document.getElementById("s3d-read-story")?.addEventListener("click", () => {
+    if (unit.reading?.text) speak(unit.reading.text);
   });
 
   panel.querySelectorAll("[data-s3d-rq]").forEach((btn) => {

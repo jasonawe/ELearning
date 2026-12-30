@@ -84,6 +84,81 @@ function makeCardTexture({ badge = "", emoji = "", title = "", sub = "", footer 
   return tex;
 }
 
+function wrapLines(ctx, text, maxWidth) {
+  const str = String(text || "").trim();
+  if (!str) return [];
+  const hasSpace = /\s/.test(str);
+  const tokens = hasSpace ? str.split(/\s+/) : Array.from(str);
+  const lines = [];
+  let cur = "";
+  for (const tk of tokens) {
+    const next = cur ? (hasSpace ? `${cur} ${tk}` : `${cur}${tk}`) : tk;
+    if (ctx.measureText(next).width <= maxWidth) {
+      cur = next;
+    } else {
+      if (cur) lines.push(cur);
+      cur = tk;
+    }
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+
+function makeWrappedDialogueSprite(speaker, lineEn, lineZh, accent = "#9B8EC4", scaleW = 6.2) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 920;
+  const ctx = canvas.getContext("2d");
+
+  const padX = 48;
+  const maxW = canvas.width - padX * 2;
+  ctx.font = "900 34px 'Rounded Mplus 1c', 'PingFang SC', system-ui, sans-serif";
+  const enLines = wrapLines(ctx, `${speaker}: ${lineEn}`, maxW);
+  ctx.font = "700 26px 'PingFang SC', system-ui, sans-serif";
+  const zhLines = wrapLines(ctx, lineZh, maxW);
+
+  const enLineH = 44;
+  const zhLineH = 36;
+  const totalH = Math.max(170, 56 + enLines.length * enLineH + (zhLines.length ? 16 + zhLines.length * zhLineH : 0) + 34);
+  canvas.height = totalH;
+
+  // 重新设置 canvas.height 会清空 context 状态
+  ctx.fillStyle = "rgba(255, 255, 255, 0.96)";
+  ctx.beginPath();
+  ctx.roundRect(12, 12, canvas.width - 24, totalH - 24, 38);
+  ctx.fill();
+
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 7;
+  ctx.stroke();
+
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  let y = 52;
+  ctx.fillStyle = "#34323D";
+  ctx.font = "900 34px 'Rounded Mplus 1c', 'PingFang SC', system-ui, sans-serif";
+  enLines.forEach((ln) => {
+    ctx.fillText(ln, canvas.width / 2, y);
+    y += enLineH;
+  });
+
+  if (zhLines.length) {
+    y += 10;
+    ctx.fillStyle = "#766B85";
+    ctx.font = "700 26px 'PingFang SC', system-ui, sans-serif";
+    zhLines.forEach((ln) => {
+      ctx.fillText(ln, canvas.width / 2, y);
+      y += zhLineH;
+    });
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+  const sprite = new THREE.Sprite(mat);
+  sprite.scale.set(scaleW, scaleW * (totalH / canvas.width), 1);
+  return sprite;
+}
+
 function makeMiniSprite(text, sub = "", accent = "#CE849B", scaleW = 2.6) {
   const canvas = document.createElement("canvas");
   canvas.width = 480;
@@ -417,8 +492,8 @@ export function mountStage3dScene(container, config) {
     scene.add(charR);
     clickables.push(charR);
 
-    const bubble = makeMiniSprite(`${speaker}: ${lineEn.slice(0, 44)}`, lineZh.slice(0, 32), accent, 5.2);
-    bubble.position.set(0, 2.25, -0.4);
+    const bubble = makeWrappedDialogueSprite(speaker, lineEn, lineZh, accent, 6.2);
+    bubble.position.set(0, 2.75, -0.35);
     scene.add(bubble);
 
     updateDynamic = (t) => {
