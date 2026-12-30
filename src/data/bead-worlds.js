@@ -61,7 +61,7 @@ export const BEAD_WORLD_SCENES = {
         ipa: "/ɡəʊ ˈfɪʃɪŋ/",
         example: "Dad and I are going to go fishing this weekend.",
         color: "#7BA5CC",
-        pos: { x: 6.2, z: 1.8 }
+        pos: { x: 7.4, z: -0.2 }
       },
       {
         id: "do chores",
@@ -71,7 +71,7 @@ export const BEAD_WORLD_SCENES = {
         ipa: "/duː tʃɔːz/",
         example: "Today is a busy day! We're all going to do chores.",
         color: "#79B89D",
-        pos: { x: -4.8, z: -6.2 }
+        pos: { x: -2.4, z: -6.8 }
       },
       {
         id: "robot",
