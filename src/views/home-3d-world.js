@@ -9,7 +9,7 @@ import {
   getUnitStageStatus,
   countIronedTotal
 } from "../store/selectors.js";
-import { playSfx } from "../services/audio.js";
+import { playSfx, speak } from "../services/audio.js";
 import { mountHomeHubScene } from "../services/three-home-hub.js";
 import { escapeHtml, playTeleportTransition, showToast } from "../utils/dom.js";
 import { openBeadStudio } from "./bead-studio.js";
@@ -202,7 +202,12 @@ export function renderHome3dWorld(main, scope, { openUnit }) {
     units: hubUnits,
     blindBoxCount: bbCount,
     onProximityChange: renderProximity,
-    onSelectPortal: handleSelectPortal
+    onSelectPortal: handleSelectPortal,
+    onSpeakText(text, label) {
+      playSfx("pop");
+      speak(text);
+      if (label) showToast(`🔊 ${label}`);
+    }
   });
   scope.onCleanup(() => hubApi.dispose());
 
