@@ -411,16 +411,8 @@ export function mountStage3dScene(container, config) {
       trayMeshes.push({ mesh: bm, idx: i });
     });
 
-    updateDynamic = (t) => {
-      trayMeshes.forEach((tm) => {
-        tm.mesh.position.y = 0.22 + Math.sin(t * 2.8 + tm.idx) * 0.06;
-      });
-      if (solved) {
-        placedMeshes.forEach((pm) => {
-          pm.mesh.position.y = 1.68 + Math.sin(t * 6 + pm.idx * 0.6) * 0.14;
-        });
-      }
-    };
+    // 字母拼豆保持完全静止，方便孩子清晰看清字母并精准点击拼词
+    updateDynamic = () => {};
   } else if (mode === "theatre") {
     // ===== 5. 对话与阅读：3D 拼豆双人小剧场舞台 =====
     const { activeSide = 0, speaker = "", lineEn = "", lineZh = "" } = config;
