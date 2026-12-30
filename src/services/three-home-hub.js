@@ -371,10 +371,10 @@ export function mountHomeHubScene(container, hubConfig, options = {}) {
       isBunny: false
     },
     {
-      type: "blindbox",
-      id: "landmark_blindbox",
-      title: `🎁 拼豆盲盒机${blindBoxCount > 0 ? ` (${blindBoxCount})` : ""}`,
-      sub: blindBoxCount > 0 ? "有待拆盲盒！快点我" : "连击/通关赢盲盒",
+      type: "myworld",
+      id: "landmark_myworld",
+      title: `🏡 我的拼豆世界${blindBoxCount > 0 ? ` (${blindBoxCount}🎁)` : ""}`,
+      sub: "复习 · 错题 · 作品墙 · 奖品 · 盲盒",
       pos: { x: 3.2, z: 1.5 },
       color: "#D995AA",
       isBunny: false

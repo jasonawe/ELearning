@@ -14,18 +14,14 @@ import { mountHomeHubScene } from "../services/three-home-hub.js";
 import { escapeHtml, playTeleportTransition, showToast } from "../utils/dom.js";
 import { openBeadStudio } from "./bead-studio.js";
 import { openBeadWorld } from "./bead-world.js";
+import { openMyWorld3d } from "./my-world-3d.js";
 
-export function renderHome3dWorld(
-  main,
-  scope,
-  { openUnit, openReviewModal, openPrizesModal, openMistakesModal, openGalleryModal, openBlindBoxModal }
-) {
+export function renderHome3dWorld(main, scope, { openUnit }) {
   const state = store.getState();
   const book = getCurrentBook(state);
   const { cur: lvl } = getCurrentLevelInfo(state);
-  const dueCount = getDueReviewWords(state).length;
-  const ironedCount = countIronedTotal(state);
   const bbCount = state.blindBoxes || 0;
+  const todoBadge = bbCount + state.mistakes.length + getDueReviewWords(state).length;
 
   const hubUnits = book.units.map((u) => {
     const doneWords = u.words.filter((w) => state.mastered[`${u.id}:${w.word}`]).length;
@@ -71,11 +67,9 @@ export function renderHome3dWorld(
         </div>
 
         <div class="bw-hud-right">
-          <button type="button" class="btn btn-ghost btn-sm" id="btn-hub-review">⏰ 复习(${dueCount})</button>
-          <button type="button" class="btn btn-ghost btn-sm" id="btn-hub-mistakes">🎯 悬赏(${state.mistakes.length})</button>
-          <button type="button" class="btn btn-ghost btn-sm" id="btn-hub-gallery">🎨 作品(${ironedCount})</button>
-          <button type="button" class="btn btn-ghost btn-sm" id="btn-hub-prizes">🎟️ 奖品屋</button>
-          <button type="button" class="btn btn-primary btn-sm" id="btn-hub-blindbox">🎁 盲盒(${bbCount})</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-hub-myworld" title="传送至我的拼豆世界 3D（复习、错题罐、作品墙、奖品屋、盲盒）">
+            🏡 我的世界 3D${todoBadge > 0 ? ` (${todoBadge})` : ""}
+          </button>
           <button type="button" class="btn btn-secondary btn-sm" id="btn-hub-classic" title="切换回老版本经典卡片首页">📋 经典首页</button>
         </div>
       </div>
@@ -171,11 +165,18 @@ export function renderHome3dWorld(
       text = `🌍 按 E 或点我进入 Unit 1「周末阳光拼豆公园」3D 探索`;
     } else if (portal.type === "studio") {
       text = `🫧 按 E 或点我打开「3D 拼豆创作工坊」`;
-    } else if (portal.type === "blindbox") {
-      text = `🎁 按 E 或点我拆开「拼豆幸运盲盒」`;
+    } else if (portal.type === "myworld") {
+      text = `🏡 按 E 或点我传送至「我的拼豆世界 3D」（复习/错题/作品/奖品/盲盒）`;
     }
     overlayEl.innerHTML = `<button type="button" class="bw-prox-btn" id="btn-hub-prox">✨ ${escapeHtml(text)}</button>`;
     overlayEl.querySelector("#btn-hub-prox")?.addEventListener("click", () => hubApi.triggerNearest());
+  };
+
+  const teleportToMyWorld = () => {
+    playSfx("pop");
+    playTeleportTransition("🏡 正在传送至「我的拼豆世界 3D」…", () => {
+      openMyWorld3d();
+    });
   };
 
   const handleSelectPortal = (portal) => {
@@ -189,8 +190,8 @@ export function renderHome3dWorld(
       });
     } else if (portal.type === "studio") {
       openBeadStudio({ mode: "3d", edit3d: true, returnPage: "home" });
-    } else if (portal.type === "blindbox") {
-      openBlindBoxModal();
+    } else if (portal.type === "myworld") {
+      teleportToMyWorld();
     }
   };
 
@@ -208,11 +209,7 @@ export function renderHome3dWorld(
       showToast(`已切换教材：${getCurrentBook(store.getState()).name}`);
     }
   });
-  document.getElementById("btn-hub-review")?.addEventListener("click", openReviewModal);
-  document.getElementById("btn-hub-mistakes")?.addEventListener("click", openMistakesModal);
-  document.getElementById("btn-hub-gallery")?.addEventListener("click", openGalleryModal);
-  document.getElementById("btn-hub-prizes")?.addEventListener("click", openPrizesModal);
-  document.getElementById("btn-hub-blindbox")?.addEventListener("click", () => openBlindBoxModal());
+  document.getElementById("btn-hub-myworld")?.addEventListener("click", teleportToMyWorld);
   document.getElementById("btn-hub-classic")?.addEventListener("click", () => {
     playSfx("pop");
     store.actions.setHomeMode("classic");

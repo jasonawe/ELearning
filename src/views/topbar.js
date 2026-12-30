@@ -45,11 +45,13 @@ export function updateTopbar() {
 
   const isStudio = ui.page === "bead-studio";
   const isWorld = ui.page === "bead-world";
+  const isMyWorld = ui.page === "my-world";
   const isHome3d = ui.page === "home" && (state.homeMode || "3d") === "3d";
   const isUnit3d = ui.page === "unit" && (state.homeMode || "3d") === "3d";
-  const isCollapsed = !isStudio && !isWorld && !isHome3d && !isUnit3d && ui.topbarCollapsed;
+  const isCollapsed = !isStudio && !isWorld && !isMyWorld && !isHome3d && !isUnit3d && ui.topbarCollapsed;
   document.body.classList.toggle("page-bead-studio", isStudio);
   document.body.classList.toggle("page-bead-world", isWorld);
+  document.body.classList.toggle("page-my-world", isMyWorld);
   document.body.classList.toggle("page-home-3d", isHome3d);
   document.body.classList.toggle("page-unit-3d", isUnit3d);
   document.body.classList.toggle("page-unit", ui.page === "unit" && !isUnit3d);

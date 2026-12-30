@@ -6,6 +6,9 @@ export function buildHashFromUi(ui) {
   if (!ui || ui.page === "home") {
     return "#/";
   }
+  if (ui.page === "my-world") {
+    return "#/my-world";
+  }
   if (ui.page === "bead-world") {
     const sid = ui.worldSceneId || "sz26_u1";
     return `#/world/${encodeURIComponent(sid)}`;
@@ -54,6 +57,10 @@ export function parseHashToRoute(hash, options = {}) {
       unitId,
       stage
     };
+  }
+
+  if (head === "my-world") {
+    return { page: "my-world" };
   }
 
   if (head === "world") {
