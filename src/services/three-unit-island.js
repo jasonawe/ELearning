@@ -279,10 +279,10 @@ export function mountUnitIslandScene(container, unitConfig, options = {}) {
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(skyPalette[themeTag] || "#EDF3FA");
-  scene.fog = new THREE.FogExp2(skyPalette[themeTag] || "#F3EFEA", 0.019);
+  scene.fog = new THREE.FogExp2(skyPalette[themeTag] || "#F3EFEA", 0.013);
 
-  const camera = new THREE.PerspectiveCamera(46, width / height, 0.1, 140);
-  camera.position.set(0, 9.2, 17.2);
+  const camera = new THREE.PerspectiveCamera(46, width / height, 0.1, 180);
+  camera.position.set(0, 12.2, 24.5);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
   renderer.setSize(width, height);
@@ -298,25 +298,25 @@ export function mountUnitIslandScene(container, unitConfig, options = {}) {
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
   controls.enablePan = false;
-  controls.minDistance = 6;
-  controls.maxDistance = 24;
+  controls.minDistance = 7.5;
+  controls.maxDistance = 36;
   controls.maxPolarAngle = Math.PI * 0.44;
   controls.minPolarAngle = 0.28;
 
   scene.add(new THREE.HemisphereLight("#FFFDF9", "#D7D2E2", 1.18));
   const sunLight = new THREE.DirectionalLight("#FFF6E8", 1.32);
-  sunLight.position.set(15, 25, 13);
+  sunLight.position.set(22, 32, 18);
   sunLight.castShadow = true;
   sunLight.shadow.mapSize.set(1024, 1024);
-  const sd = 17;
+  const sd = 24;
   sunLight.shadow.camera.left = -sd;
   sunLight.shadow.camera.right = sd;
   sunLight.shadow.camera.top = sd;
   sunLight.shadow.camera.bottom = -sd;
   scene.add(sunLight);
 
-  // ========= 1. 22×22 单元主题特色拼豆地形 =========
-  const half = 11;
+  // ========= 1. 34×34 超大单元主题特色拼豆地形（面积扩大一倍以上！） =========
+  const half = 17;
   const beads = [];
   const pushBead = (x, y, z, color, scaleY = 1) => beads.push({ x, y, z, color, scaleY });
   const accentColor = new THREE.Color(unitConfig.color || "#CE849B");
@@ -326,53 +326,57 @@ export function mountUnitIslandScene(container, unitConfig, options = {}) {
   for (let gx = -half; gx <= half; gx++) {
     for (let gz = -half; gz <= half; gz++) {
       const dist = Math.hypot(gx, gz);
-      if (dist > half + 0.5) continue;
+      if (dist > half + 0.6) continue;
 
       let col = (gx + gz) % 2 === 0 ? softThemeA : softThemeB;
       let sy = 0.46;
 
-      if (dist <= 3.3) {
+      if (dist <= 5.0) {
         col = (gx + gz) % 2 === 0 ? "#F6EEE4" : "#EFE4D8";
         sy = 0.54;
-      } else if (Math.abs(dist - 6.8) < 1.1 || Math.abs(gx) <= 0.9 || Math.abs(gz) <= 0.9) {
+      } else if (Math.abs(dist - 12.0) < 1.3) {
+        col = (gx + gz) % 2 === 0 ? "#F2E7DC" : "#EAE0D3";
+        sy = 0.51;
+      } else if (Math.abs(dist - 8.2) < 0.8) {
+        const ringCols = ["#F2D3DE", "#EFE1C4", "#D2E3F0", "#D2E8DC"];
+        col = ringCols[Math.abs(gx + gz) % ringCols.length];
+        sy = 0.5;
+      } else if (Math.abs(gx) <= 1.1 || Math.abs(gz) <= 1.1) {
         col = (gx + gz) % 2 === 0 ? "#F2E7DC" : "#EAE0D3";
         sy = 0.5;
       }
 
-      // 一岛一特色地面纹理
+      // 一岛一特色地面纹理（大岛版更壮观！）
       if (themeTag === "u1") {
-        if (gx >= -2 && gx <= 2 && gz >= -4 && gz <= -2) {
+        if (gx >= -3 && gx <= 3 && gz >= -6 && gz <= -3) {
           col = (gx + gz) % 2 === 0 ? "#F2C6D4" : "#FFF8FA";
           sy = 0.56;
-        } else if (gx >= 4 && gx <= 8 && gz >= 2 && gz <= 5) {
+        } else if (gx >= 5 && gx <= 11 && gz >= 2 && gz <= 7) {
           col = (gx + gz) % 2 === 0 ? "#8EBAD6" : "#A2CBE2";
           sy = 0.32;
         }
-      } else if (themeTag === "u2" && Math.abs(dist - 6.8) < 1.1) {
-        // 健康活力珊瑚粉跑道
+      } else if (themeTag === "u2" && Math.abs(dist - 12.0) < 1.3) {
         col = (gx + gz) % 2 === 0 ? "#EED0C8" : "#F5DFD8";
         sy = 0.54;
-      } else if (themeTag === "u3" && (Math.abs(gx) === 0 || Math.abs(gz) === 0) && dist <= 7.8) {
+      } else if (themeTag === "u3" && (Math.abs(gx) <= 0.5 || Math.abs(gz) <= 0.5) && dist <= 12.5) {
         col = gx === 0 && gz < 0 ? "#D98FA6" : "#8BB0D2";
         sy = 0.56;
-      } else if (themeTag === "u4" && gx >= -2 && gx <= 2 && gz <= -5 && gz >= -9) {
+      } else if (themeTag === "u4" && gx >= -3 && gx <= 3 && gz <= -6 && gz >= -11) {
         col = (gx + gz) % 2 === 0 ? "#8EBAD6" : "#A3CBE3";
         sy = 0.34;
-      } else if (themeTag === "u7" && Math.abs(gx) <= 1 && gz >= -7 && gz <= 6) {
-        // 节日喜庆红毯大道
+      } else if (themeTag === "u7" && Math.abs(gx) <= 1.2 && gz >= -11 && gz <= 10) {
         col = (gx + gz) % 2 === 0 ? "#E5A6B4" : "#EDBBC6";
         sy = 0.55;
-      } else if (themeTag === "u8" && Math.abs(gz) <= 1 && Math.abs(gx) <= 5) {
-        // 钢琴黑白琴键步道
+      } else if (themeTag === "u8" && Math.abs(gz) <= 1.2 && Math.abs(gx) <= 7) {
         col = Math.abs(gx) % 2 === 0 ? "#FFFDFB" : "#5B5468";
         sy = 0.56;
-      } else if (themeTag === "bonus" && Math.abs(dist - 4.4) < 0.85) {
+      } else if (themeTag === "bonus" && Math.abs(dist - 6.8) < 1.0) {
         const rb = ["#E8B0C2", "#ECC99A", "#EFE2AC", "#A8D4BE", "#A4C7E0", "#C8BFE0"];
         col = rb[Math.abs(gx + gz) % rb.length];
         sy = 0.54;
       }
 
-      if (dist > half - 0.9) {
+      if (dist > half - 1.1) {
         col = (gx + gz) % 2 === 0 ? "#96BFD9" : "#A6CBE2";
         sy = 0.3;
       }
@@ -380,37 +384,47 @@ export function mountUnitIslandScene(container, unitConfig, options = {}) {
     }
   }
 
-  // 通用森林树、花丛与四盏暖光路灯
+  // 8 棵环岛拼豆大树 + 花丛 + 4 盏暖光路灯
   const addTree = (tx, tz, c1, c2) => {
-    pushBead(tx, 0.08, tz, "#B58D6E", 1.1);
-    pushBead(tx, 0.85, tz, "#A87F60", 1.1);
+    pushBead(tx, 0.08, tz, "#B58D6E", 1.15);
+    pushBead(tx, 0.88, tz, "#A87F60", 1.15);
     for (let dx = -1; dx <= 1; dx++) {
       for (let dz = -1; dz <= 1; dz++) {
         if (Math.abs(dx) === 1 && Math.abs(dz) === 1) continue;
-        pushBead(tx + dx * 0.85, 1.6, tz + dz * 0.85, (dx + dz) % 2 === 0 ? c1 : c2, 1.0);
+        pushBead(tx + dx * 0.88, 1.68, tz + dz * 0.88, (dx + dz) % 2 === 0 ? c1 : c2, 1.0);
       }
     }
-    pushBead(tx, 2.35, tz, c1, 1.0);
+    pushBead(tx, 2.46, tz, c1, 1.0);
   };
-  addTree(-9.0, -3.8, "#E8B4C4", "#F4CFD9");
-  addTree(9.0, -3.8, "#9CC7B1", "#B6DBC6");
-  addTree(-8.4, 5.4, "#C5B8DF", "#D8CEEC");
-  addTree(8.4, 5.4, "#E8B4C4", "#F4CFD9");
-  addTree(-5.8, -8.5, "#9CC7B1", "#B6DBC6");
-  addTree(5.8, -8.5, "#E8B4C4", "#F4CFD9");
+  addTree(-14.2, -5.2, "#E8B4C4", "#F4CFD9");
+  addTree(14.2, -5.2, "#9CC7B1", "#B6DBC6");
+  addTree(-13.5, 6.8, "#C5B8DF", "#D8CEEC");
+  addTree(13.5, 6.8, "#E8B4C4", "#F4CFD9");
+  addTree(-9.5, 11.2, "#9CC7B1", "#B6DBC6");
+  addTree(9.5, 11.2, "#C5B8DF", "#D8CEEC");
+  addTree(-9.8, -11.5, "#E8B4C4", "#F4CFD9");
+  addTree(9.8, -11.5, "#9CC7B1", "#B6DBC6");
 
   [
-    [-4.2, 5.2, "#E8A6BC"], [-3.4, 5.8, "#F0D59C"], [4.2, 5.2, "#C4B7DF"],
-    [3.4, 5.8, "#A6D0BC"], [-7.8, 0.5, "#E8A6BC"], [7.8, 0.5, "#F0D59C"]
+    [-6.2, 7.6, "#E8A6BC"], [-5.4, 8.2, "#F0D59C"], [6.2, 7.6, "#C4B7DF"],
+    [5.4, 8.2, "#A6D0BC"], [-10.8, 0.5, "#E8A6BC"], [10.8, 0.5, "#F0D59C"],
+    [-7.5, -7.8, "#A6D0BC"], [7.5, -7.8, "#E8A6BC"]
   ].forEach(([fx, fz, fc]) => pushBead(fx, 0.08, fz, fc, 0.42));
 
-  // 北侧巨型英文主题牌楼（双柱 + 拱梁）
-  for (let py = 0; py < 4; py++) {
-    pushBead(-3.6, 0.08 + py * 0.78, -9.0, py % 2 === 0 ? "#F5E9DC" : unitConfig.color || "#D995AA", 1.0);
-    pushBead(3.6, 0.08 + py * 0.78, -9.0, py % 2 === 0 ? "#F5E9DC" : unitConfig.color || "#D995AA", 1.0);
+  const lampCoords = [[-5.0, 5.2], [5.0, 5.2], [-5.0, -5.2], [5.0, -5.2]];
+  lampCoords.forEach(([lx, lz]) => {
+    pushBead(lx, 0.08, lz, "#C9BDAF", 0.5);
+    pushBead(lx, 0.65, lz, "#9C8F88", 1.15);
+    pushBead(lx, 1.48, lz, "#9C8F88", 0.95);
+  });
+
+  // 北侧宏伟英文主题大牌楼（宽跨度双柱 + 彩虹/主题拱梁）
+  for (let py = 0; py < 5; py++) {
+    pushBead(-5.2, 0.08 + py * 0.82, -13.8, py % 2 === 0 ? "#F5E9DC" : unitConfig.color || "#D995AA", 1.05);
+    pushBead(5.2, 0.08 + py * 0.82, -13.8, py % 2 === 0 ? "#F5E9DC" : unitConfig.color || "#D995AA", 1.05);
   }
-  for (let px = -3; px <= 3; px++) {
-    pushBead(px, 3.22, -9.0, unitConfig.color || "#D995AA", 0.75);
+  for (let px = -5; px <= 5; px++) {
+    pushBead(px, 4.18, -13.8, unitConfig.color || "#D995AA", 0.82);
   }
 
   // ========= 2. 9 大单元专属 3D 拼豆立体雕塑群 =========
@@ -538,13 +552,22 @@ export function mountUnitIslandScene(container, unitConfig, options = {}) {
   if (worldMesh.instanceColor) worldMesh.instanceColor.needsUpdate = true;
   scene.add(worldMesh);
 
-  // ========= 3. 通用动态氛围：棉花糖云朵 + 环岛海面涟漪 =========
+  // ========= 3. 通用动态氛围：路灯暖珠 + 棉花糖云朵 + 单元主题热气球 + 环岛海面涟漪 =========
+  const bulbGeo = new THREE.SphereGeometry(0.24, 12, 12);
+  const bulbMat = new THREE.MeshBasicMaterial({ color: "#FFF3CE" });
+  lampCoords.forEach(([lx, lz]) => {
+    const b = new THREE.Mesh(bulbGeo, bulbMat);
+    b.position.set(lx, 2.28, lz);
+    scene.add(b);
+  });
+
   const cloudGroups = [];
   const cloudMat = new THREE.MeshPhysicalMaterial({ color: "#FFFFFF", roughness: 0.6, clearcoat: 0.18 });
   [
-    { x: -10, y: 7.6, z: -10.5, s: 1.0, speed: 0.24 },
-    { x: 10, y: 8.1, z: -11, s: 1.15, speed: 0.18 },
-    { x: -12, y: 6.8, z: 2.5, s: 0.85, speed: 0.21 }
+    { x: -15, y: 9.2, z: -14.5, s: 1.2, speed: 0.24 },
+    { x: 15, y: 9.6, z: -15.0, s: 1.3, speed: 0.18 },
+    { x: -17, y: 8.0, z: 3.0, s: 1.0, speed: 0.21 },
+    { x: 17, y: 8.2, z: 2.5, s: 1.05, speed: 0.19 }
   ].forEach((cfg) => {
     const cg = new THREE.Group();
     [[0, 0, 0, 0.9], [-0.8, -0.1, 0.1, 0.65], [0.8, -0.1, -0.05, 0.68], [0.15, 0.32, 0, 0.58]].forEach(
@@ -559,6 +582,27 @@ export function mountUnitIslandScene(container, unitConfig, options = {}) {
     scene.add(cg);
     cloudGroups.push({ grp: cg, baseX: cfg.x, baseY: cfg.y, speed: cfg.speed });
   });
+
+  // 🎈 单元主题色漂浮热气球
+  const unitBalloon = new THREE.Group();
+  const ubBody = new THREE.Mesh(
+    new THREE.SphereGeometry(1.1, 18, 16),
+    new THREE.MeshPhysicalMaterial({ color: unitConfig.color || "#E7A5BC", roughness: 0.35, clearcoat: 0.45 })
+  );
+  ubBody.scale.set(1, 1.18, 1);
+  const ubBand = new THREE.Mesh(
+    new THREE.TorusGeometry(1.07, 0.13, 10, 24),
+    new THREE.MeshPhysicalMaterial({ color: "#FFF6EA", roughness: 0.35 })
+  );
+  ubBand.rotation.x = Math.PI / 2;
+  const ubBasket = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.3, 0.26, 0.34, 12),
+    new THREE.MeshPhysicalMaterial({ color: "#C9A179", roughness: 0.5 })
+  );
+  ubBasket.position.y = -1.68;
+  unitBalloon.add(ubBody, ubBand, ubBasket);
+  unitBalloon.position.set(-12.5, 7.6, -10.5);
+  scene.add(unitBalloon);
 
   const seaRipple = new THREE.Mesh(
     new THREE.RingGeometry(half + 0.4, half + 0.8, 48),
@@ -587,73 +631,102 @@ export function mountUnitIslandScene(container, unitConfig, options = {}) {
 
   // ========= 4. 主角拼豆小人 =========
   const player = buildBeadAvatar("#D995AA", "#8BB0D2");
-  player.position.set(0, 0.08, 2.2);
+  player.position.set(0, 0.08, 4.4);
   scene.add(player);
 
-  // ========= 5. 丰富的 3D 英文元素（巨型英文横幅 + 3 块区域英文立牌 + 6 颗空中漂浮可点读英文词泡） =========
+  // ========= 5. 丰富的 3D 英文元素（巨型英文横幅 + 3 块区域英文立牌 + 2 块核心句型牌 + 8 颗空中可点读英文词泡） =========
   const portalEntries = [];
   const interactables = [];
   const skyWordBubbles = [];
 
-  // 5.1 北侧巨型英文主题牌楼横幅
+  // 5.1 北侧巨型英文主题牌楼横幅（置于拱梁正上方清晰居中）
   const firstPat = (unitConfig.focusPatterns || [])[0];
   const bannerSubEn = firstPat
-    ? `${firstPat.pre} ${firstPat.key}`.slice(0, 52)
+    ? `${firstPat.pre} ${firstPat.key}`.slice(0, 56)
     : `Welcome to ${unitConfig.title}!`;
   const banner = createEnglishBannerSprite(
     `${unitConfig.emoji} ${unitConfig.number.toUpperCase()} · ${unitConfig.title}`,
     `🔊 ${bannerSubEn}`,
     unitConfig.color || "#CE849B",
-    6.8
+    8.6
   );
-  banner.sprite.position.set(0, 4.75, -9.0);
+  banner.sprite.position.set(0, 5.9, -13.8);
   scene.add(banner.sprite);
 
   const bannerHit = new THREE.Mesh(
-    new THREE.BoxGeometry(6.2, 1.6, 1.2),
+    new THREE.BoxGeometry(7.8, 1.8, 1.2),
     new THREE.MeshBasicMaterial({ visible: false })
   );
-  bannerHit.position.set(0, 4.75, -9.0);
+  bannerHit.position.set(0, 5.9, -13.8);
   bannerHit.userData = {
     data: {
       type: "speak",
       id: "unit_banner",
       text: `${unitConfig.title}. ${bannerSubEn}`,
       label: `${unitConfig.title}`,
-      pos: { x: 0, z: -9.0 }
+      pos: { x: 0, z: -13.8 }
     }
   };
   scene.add(bannerHit);
   interactables.push(bannerHit);
 
-  // 5.2 单元主题区英文立牌（带木桩 + 明确分区英文 + 点击朗读整句！）
+  // 5.2 单元主题区英文立牌（大岛版坐标更舒展，点击朗读整句！）
   const postMat = new THREE.MeshPhysicalMaterial({ color: "#C7A27E", roughness: 0.48 });
   const zonePlaques = UNIT_ZONE_PLAQUES[themeTag] || UNIT_ZONE_PLAQUES.u1;
   zonePlaques.forEach((zp, idx) => {
+    const px = zp.pos.x * 1.45;
+    const pz = zp.pos.z * 1.45;
     const zGrp = new THREE.Group();
-    zGrp.position.set(zp.pos.x, 0.08, zp.pos.z);
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 1.25, 8), postMat);
-    post.position.y = 0.62;
+    zGrp.position.set(px, 0.08, pz);
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 1.35, 8), postMat);
+    post.position.y = 0.68;
     zGrp.add(post);
 
-    const zLabel = createStationLabel(zp.en, "🔊 点击听主题英文", zp.color, 2.55);
-    zLabel.sprite.position.set(0, 1.68, 0);
+    const zLabel = createStationLabel(zp.en, "🔊 点击听主题英文", zp.color, 2.8);
+    zLabel.sprite.position.set(0, 1.78, 0);
     zGrp.add(zLabel.sprite);
 
     const zHit = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.85, 0.85, 2.0, 10),
+      new THREE.CylinderGeometry(0.9, 0.9, 2.1, 10),
       new THREE.MeshBasicMaterial({ visible: false })
     );
-    zHit.position.y = 1.1;
+    zHit.position.y = 1.15;
     zHit.userData = {
-      data: { type: "speak", id: `zone_${idx}`, text: zp.say, label: zp.say, pos: zp.pos }
+      data: { type: "speak", id: `zone_${idx}`, text: zp.say, label: zp.say, pos: { x: px, z: pz } }
     };
     zGrp.add(zHit);
     interactables.push(zHit);
     scene.add(zGrp);
   });
 
-  // 5.3 6 颗空中漂浮 3D 英文词汇云泡（悬浮在高空不遮挡地面标签，点击直接朗读单词！）
+  // 5.25 广场前侧 2 块课本核心句型英文路牌（点一下听整句核心句型！）
+  const keySents = (unitConfig.keySentences || []).slice(0, 2);
+  keySents.forEach((ks, idx) => {
+    const sx = idx === 0 ? -3.8 : 3.8;
+    const sz = 7.4;
+    const kGrp = new THREE.Group();
+    kGrp.position.set(sx, 0.08, sz);
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 1.35, 8), postMat);
+    post.position.y = 0.68;
+    kGrp.add(post);
+    const shortEn = ks.en.length > 32 ? ks.en.slice(0, 31) + "…" : ks.en;
+    const kLabel = createStationLabel(`🔊 ${shortEn}`, ks.zh || "必背核心句型", unitConfig.color || "#CE849B", 3.1);
+    kLabel.sprite.position.set(0, 1.78, 0);
+    kGrp.add(kLabel.sprite);
+    const kHit = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.9, 0.9, 2.1, 10),
+      new THREE.MeshBasicMaterial({ visible: false })
+    );
+    kHit.position.y = 1.15;
+    kHit.userData = {
+      data: { type: "speak", id: `keysent_${idx}`, text: ks.en, label: `${ks.en}`, pos: { x: sx, z: sz } }
+    };
+    kGrp.add(kHit);
+    interactables.push(kHit);
+    scene.add(kGrp);
+  });
+
+  // 5.3 8 颗空中漂浮 3D 英文词汇云泡（覆盖本单元前 8 个核心单词，沿宽阔高空舒展排布！）
   const bubblePalette = [
     ["#FFF5F8", "#D98FA6"],
     ["#F2F8FC", "#769EC4"],
@@ -662,14 +735,16 @@ export function mountUnitIslandScene(container, unitConfig, options = {}) {
     ["#FFF9EE", "#D8A267"],
     ["#FDF4F7", "#C98A9E"]
   ];
-  const bubbleWords = (unitConfig.words || []).slice(0, 6);
+  const bubbleWords = (unitConfig.words || []).slice(0, 8);
   const bubbleSpots = [
-    { x: -7.6, y: 4.4, z: -4.2 },
-    { x: -5.5, y: 6.1, z: -7.2 },
-    { x: 5.5, y: 6.1, z: -7.2 },
-    { x: 7.6, y: 4.4, z: -4.2 },
-    { x: -7.6, y: 3.8, z: 1.2 },
-    { x: 7.6, y: 3.8, z: 1.2 }
+    { x: -11.8, y: 5.4, z: -7.5 },
+    { x: -7.8, y: 7.4, z: -12.2 },
+    { x: 7.8, y: 7.4, z: -12.2 },
+    { x: 11.8, y: 5.4, z: -7.5 },
+    { x: -12.6, y: 4.8, z: -0.5 },
+    { x: 12.6, y: 4.8, z: -0.5 },
+    { x: -10.8, y: 4.6, z: 5.2 },
+    { x: 10.8, y: 4.6, z: 5.2 }
   ];
   bubbleWords.forEach((wObj, idx) => {
     const sp = bubbleSpots[idx];
@@ -860,14 +935,14 @@ export function mountUnitIslandScene(container, unitConfig, options = {}) {
     });
   }
 
-  // ========= 7. 6 座关卡站点 + 南侧返回 3D 首页传送门 =========
+  // ========= 7. 6 座关卡站点（沿超大外环舒展排布） + 南侧返回 3D 首页传送门 =========
   const stationCoords = [
-    { x: -6.4, z: 1.8 },  // 1. 单词豆豆卡
-    { x: -5.8, z: -3.6 }, // 2. 短语与句型
-    { x: -2.0, z: -6.4 }, // 3. 听音抓豆豆
-    { x: 2.0, z: -6.4 },  // 4. 字母拼豆板
-    { x: 5.8, z: -3.6 },  // 5. 对话与阅读
-    { x: 6.4, z: 1.8 }    // 6. 3D拼豆台
+    { x: -10.8, z: 2.6 },  // 1. 单词豆豆卡
+    { x: -9.6, z: -5.4 },  // 2. 短语与句型
+    { x: -3.6, z: -10.2 }, // 3. 听音抓豆豆
+    { x: 3.6, z: -10.2 },  // 4. 字母拼豆板
+    { x: 9.6, z: -5.4 },   // 5. 对话与阅读
+    { x: 10.8, z: 2.6 }    // 6. 3D拼豆台
   ];
 
   stations.forEach((st, idx) => {
@@ -924,7 +999,7 @@ export function mountUnitIslandScene(container, unitConfig, options = {}) {
 
   // 南侧正中央：🏝️ 返回 3D 首页蓝色拱门
   {
-    const homePos = { x: 0, z: 6.8 };
+    const homePos = { x: 0, z: 11.4 };
     const grp = new THREE.Group();
     grp.position.set(homePos.x, 0.08, homePos.z);
 
@@ -1143,7 +1218,7 @@ export function mountUnitIslandScene(container, unitConfig, options = {}) {
 
       if (moveVec.lengthSq() > 0.001) {
         moveVec.normalize();
-        const speed = 5.6 * dt;
+        const speed = 7.6 * dt;
         const nx = player.position.x + moveVec.x * speed;
         const nz = player.position.z + moveVec.z * speed;
         if (Math.hypot(nx, nz) <= half - 1.0) {
@@ -1221,11 +1296,13 @@ export function mountUnitIslandScene(container, unitConfig, options = {}) {
       b.hit.position.y = ny;
     });
 
-    // 通用云朵与海面涟漪
+    // 通用云朵、热气球与海面涟漪
     cloudGroups.forEach((c, idx) => {
       c.grp.position.x = c.baseX + Math.sin(t * c.speed + idx) * 1.3;
       c.grp.position.y = c.baseY + Math.cos(t * 0.5 + idx) * 0.2;
     });
+    unitBalloon.position.y = 7.6 + Math.sin(t * 0.7) * 0.42;
+    unitBalloon.rotation.y = t * 0.22;
     const rScale = 1 + Math.sin(t * 1.4) * 0.025;
     seaRipple.scale.set(rScale, rScale, 1);
 
@@ -1312,7 +1389,7 @@ export function mountUnitIslandScene(container, unitConfig, options = {}) {
     },
     resetCamera() {
       controls.target.set(player.position.x, 1.0, player.position.z);
-      camera.position.set(player.position.x, 9.2, player.position.z + 15.0);
+      camera.position.set(player.position.x, 12.2, player.position.z + 20.1);
       controls.update();
     },
     triggerNearest() {
