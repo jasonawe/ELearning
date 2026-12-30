@@ -55,35 +55,50 @@ const NOVELTY_EXCLUDE =
 
 const ROLE_VOICE_PATTERNS = {
   female: [
-    /Google UK English Female/i,
     /Serena|Martha|Kate|Sonia|Libby/i,
     /Karen/i,
-    /Samantha|Aria|Jenny|Moira|Tessa|Fiona|Victoria|Zira/i
+    /Samantha|Moira|Tessa|Fiona|Victoria|Aria|Jenny|Zira/i,
+    /Google UK English Female/i
   ],
   girl: [
     /Karen/i,
     /Moira/i,
-    /Google UK English Female/i,
     /Serena|Martha|Kate|Libby/i,
-    /Samantha|Tessa|Fiona|Aria|Ana/i
+    /Samantha|Tessa|Fiona|Aria|Ana/i,
+    /Google UK English Female/i
   ],
   male: [
-    /Google UK English Male/i,
     /Daniel/i,
-    /Arthur|Oliver|Ryan|Guy|George|Alex|Aaron|David/i
+    /Arthur|Oliver|Ryan|Guy|George|Alex|Aaron|David/i,
+    /Google UK English Male/i
   ],
   boy: [
     /Daniel/i,
-    /Google UK English Male/i,
-    /Alex|Aaron|Oliver|Ryan/i
+    /Alex|Aaron|Oliver|Ryan/i,
+    /Google UK English Male/i
   ]
 };
 
 const MALE_EXCLUDE = /Daniel|Alex|Aaron|Arthur|Oliver|Gordon|Guy|Ryan|George|David|Mark|Rishi|Male/i;
 
-function pickVoiceForRole(role = "female") {
+function pickVoiceFromPool(pool, role) {
+  const patterns = ROLE_VOICE_PATTERNS[role] || ROLE_VOICE_PATTERNS.female;
+  const isFemaleRole = role === "female" || role === "girl";
+  for (const pattern of patterns) {
+    const match = pool.find(
+      (v) => pattern.test(v.name) && (!isFemaleRole || !MALE_EXCLUDE.test(v.name))
+    );
+    if (match) return match;
+  }
+  return isFemaleRole
+    ? pool.find((v) => !MALE_EXCLUDE.test(v.name)) || pool[0]
+    : pool[0];
+}
+
+function pickVoiceForRole(role = "female", { localOnly = false } = {}) {
   if (!("speechSynthesis" in window)) return null;
-  if (voiceCache[role]) return voiceCache[role];
+  const cacheKey = localOnly ? `${role}:local` : role;
+  if (voiceCache[cacheKey]) return voiceCache[cacheKey];
 
   const voices = window.speechSynthesis.getVoices() || [];
   if (!voices.length) return null;
@@ -93,23 +108,19 @@ function pickVoiceForRole(role = "female") {
   );
   if (!cleanEnVoices.length) return null;
 
-  const patterns = ROLE_VOICE_PATTERNS[role] || ROLE_VOICE_PATTERNS.female;
-  const isFemaleRole = role === "female" || role === "girl";
-
-  for (const pattern of patterns) {
-    const match = cleanEnVoices.find(
-      (v) => pattern.test(v.name) && (!isFemaleRole || !MALE_EXCLUDE.test(v.name))
-    );
-    if (match) {
-      voiceCache[role] = match;
-      return match;
+  // 优先选择系统本地离线音色（localService），避免 Chrome 远程 Google TTS 断流导致静默无声
+  const localEnVoices = cleanEnVoices.filter((v) => v.localService);
+  if (localEnVoices.length > 0) {
+    const picked = pickVoiceFromPool(localEnVoices, role);
+    if (picked) {
+      voiceCache[cacheKey] = picked;
+      return picked;
     }
   }
+  if (localOnly) return null;
 
-  const fallback = isFemaleRole
-    ? cleanEnVoices.find((v) => !MALE_EXCLUDE.test(v.name)) || cleanEnVoices[0]
-    : cleanEnVoices[0];
-  voiceCache[role] = fallback;
+  const fallback = pickVoiceFromPool(cleanEnVoices, role);
+  voiceCache[cacheKey] = fallback;
   return fallback;
 }
 
@@ -141,19 +152,74 @@ if (typeof window !== "undefined" && "speechSynthesis" in window) {
   };
 }
 
+let activeUtterance = null;
+let speakSeq = 0;
+let pendingSpeakTimer = null;
+
 export function speak(text, options = {}) {
+  const cleanText = String(text || "").trim();
+  if (!cleanText) return;
   if (!("speechSynthesis" in window)) {
     showToast("当前浏览器不支持语音朗读，建议用 Chrome 或 Safari 打开哦");
     return;
   }
-  window.speechSynthesis.cancel();
-  const utter = new SpeechSynthesisUtterance(text);
+
+  const synth = window.speechSynthesis;
+  const seq = ++speakSeq;
+  if (pendingSpeakTimer) {
+    clearTimeout(pendingSpeakTimer);
+    pendingSpeakTimer = null;
+  }
+
   const profile = inferVoiceProfile(options);
-  const enVoice = pickVoiceForRole(profile.role);
-  if (enVoice) utter.voice = enVoice;
-  utter.lang = enVoice ? enVoice.lang : "en-GB";
-  const baseRate = store.getState().slowSpeech ? 0.72 : 0.9;
-  utter.rate = Math.max(0.65, Math.min(1.02, baseRate + profile.rateBoost));
-  utter.pitch = profile.pitch;
-  window.speechSynthesis.speak(utter);
+  const baseRate =
+    typeof options.rate === "number"
+      ? options.rate
+      : store.getState().slowSpeech
+        ? 0.72
+        : 0.9;
+  const finalRate = Math.max(0.55, Math.min(1.15, baseRate + (typeof options.rate === "number" ? 0 : profile.rateBoost)));
+
+  const buildUtterance = (useFallbackDefault = false) => {
+    const utter = new SpeechSynthesisUtterance(cleanText);
+    const enVoice = useFallbackDefault ? null : pickVoiceForRole(profile.role);
+    if (enVoice) utter.voice = enVoice;
+    utter.lang = enVoice ? enVoice.lang : "en-US";
+    utter.rate = finalRate;
+    utter.pitch = profile.pitch;
+    utter.volume = 1;
+    utter.onend = () => {
+      if (activeUtterance === utter) activeUtterance = null;
+    };
+    utter.onerror = (ev) => {
+      if (activeUtterance === utter) activeUtterance = null;
+      const err = ev?.error || "";
+      if (!useFallbackDefault && err !== "canceled" && err !== "interrupted" && seq === speakSeq) {
+        // 远程音色异常时自动降级到系统默认英文音色重试一次
+        const retryUtter = buildUtterance(true);
+        activeUtterance = retryUtter;
+        synth.speak(retryUtter);
+      }
+    };
+    return utter;
+  };
+
+  const launch = () => {
+    if (seq !== speakSeq) return;
+    if (synth.paused) synth.resume();
+    const utter = buildUtterance(false);
+    activeUtterance = utter;
+    synth.speak(utter);
+  };
+
+  if (synth.speaking || synth.pending) {
+    synth.cancel();
+    // Chrome/macOS 连续 cancel 后立即 speak 容易静默吞音，错开 40ms 即可稳定发声
+    pendingSpeakTimer = setTimeout(() => {
+      pendingSpeakTimer = null;
+      launch();
+    }, 40);
+  } else {
+    launch();
+  }
 }

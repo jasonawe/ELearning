@@ -22,14 +22,14 @@ export function openReviewModal() {
     .map(
       (item, idx) => `
       <div class="mistake-item" style="background:#F5F3FF; border-color:#DDD6FE;">
-        <div>
+        <div style="flex:1; cursor:pointer;" data-rev-speak="${idx}" title="点击朗读单词">
           <div style="font-weight:900; font-size:1.1rem;">${item.wordObj.emoji} ${renderHighlightedWord(item.wordObj.word, item.wordObj.highlight)} <span style="font-size:0.78rem; color:#6D28D9;">${item.unitNum}</span></div>
           <div style="color:#D9486B; font-weight:800; font-size:0.9rem;">${escapeHtml(item.wordObj.zh)} <span style="color:var(--muted); font-weight:600;">${escapeHtml(item.wordObj.ipa)}</span></div>
           ${item.wordObj.formula ? `<div style="font-size:0.8rem; color:#4338CA;">${escapeHtml(item.wordObj.formula)}</div>` : ""}
         </div>
         <div style="display:flex; gap:6px; flex-shrink:0;">
-          <button class="btn btn-secondary btn-sm" data-rev-speak="${idx}">🔊</button>
-          <button class="btn btn-success btn-sm" data-rev-pass="${idx}">✅ 记牢了 +3豆</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-rev-speak="${idx}" title="朗读单词">🔊</button>
+          <button type="button" class="btn btn-success btn-sm" data-rev-pass="${idx}">✅ 记牢了 +3豆</button>
         </div>
       </div>
     `
@@ -42,9 +42,10 @@ export function openReviewModal() {
   );
 
   const body = document.getElementById("modal-body");
-  body.querySelectorAll("[data-rev-speak]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const item = dueList[Number(btn.dataset.revSpeak)];
+  body.querySelectorAll("[data-rev-speak]").forEach((el) => {
+    el.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const item = dueList[Number(el.dataset.revSpeak)];
       if (item) speak(item.wordObj.word);
     });
   });
