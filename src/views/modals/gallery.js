@@ -83,10 +83,23 @@ function openGallery3dPreview(item) {
     });
   });
 
-  document.getElementById("btn-back-gallery")?.addEventListener("click", openGalleryModal);
+  document.getElementById("btn-back-gallery")?.addEventListener("click", openClassicGalleryModal);
 }
 
 export function openGalleryModal() {
+  const ui = store.getUi();
+  const nextReturn = ui.page === "gallery" ? ui.galleryReturnPage || "home" : ui.page || "home";
+  closeModal();
+  store.setUi(
+    {
+      page: "gallery",
+      galleryReturnPage: nextReturn
+    },
+    "view"
+  );
+}
+
+export function openClassicGalleryModal() {
   const state = store.getState();
   const items = [];
 

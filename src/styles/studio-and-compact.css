@@ -1620,3 +1620,59 @@ body.page-bead-studio .main-view {
   opacity: 0;
   pointer-events: none;
 }
+
+
+/* ===== 全屏 3D 拼豆作品展馆 ===== */
+.gal3d-bottom-wrap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 16px;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.gal3d-info-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: rgba(30, 26, 46, 0.76);
+  backdrop-filter: blur(10px);
+  color: #FFFDFB;
+  font-size: 0.84rem;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.18);
+  pointer-events: auto;
+}
+
+.gal3d-info-pill span {
+  opacity: 0.85;
+  font-size: 0.78rem;
+}
+
+.gal3d-counter {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  font-weight: 800;
+}
+
+.gal3d-dock {
+  position: static;
+  transform: none;
+  pointer-events: auto;
+}
+
+.gal3d-pills-row {
+  max-width: 44vw;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.gal3d-pills-row::-webkit-scrollbar {
+  display: none;
+}
