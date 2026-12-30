@@ -7,6 +7,7 @@ import { escapeHtml } from "../utils/dom.js";
 import { getPatternRequiredCells } from "../utils/helpers.js";
 import { printUnitSheet } from "./print-sheet.js";
 import { getStageDef, STAGES } from "./stages/index.js";
+import { renderStage3dMode } from "./stages/stage-3d.js";
 
 export function openUnit(unitId, stage = "cards") {
   store.resetStageUi();
@@ -105,6 +106,13 @@ export function renderUnit(main, scope) {
         <h2>${unit.emoji} ${unit.number} · ${escapeHtml(unit.title)}（${escapeHtml(unit.zhTitle)}）</h2>
       </div>
       <div class="unit-header-actions">
+        ${
+          ui.stage !== "bead"
+            ? `<button class="btn btn-primary btn-sm" id="btn-classic-stage-mode">
+                 ${(state.stageMode || "3d") === "3d" ? "📋 关卡经典模式" : "🧊 关卡 3D 模式"}
+               </button>`
+            : ""
+        }
         <button class="btn btn-secondary btn-sm" id="btn-unit-to-3d">🏝️ 3D 单元岛</button>
         <button class="btn btn-ghost btn-sm" id="btn-print-unit">🖨️ 打印默写纸</button>
       </div>
@@ -138,6 +146,10 @@ export function renderUnit(main, scope) {
     store.setUi({ focusDrawerOpen: !ui.focusDrawerOpen }, "view");
   });
 
+  document.getElementById("btn-classic-stage-mode")?.addEventListener("click", () => {
+    store.actions.toggleStageMode();
+  });
+
   document.getElementById("btn-unit-to-3d")?.addEventListener("click", () => {
     store.actions.setHomeMode("3d");
     store.setUi({ page: "unit", unitId: unit.id, unit3dStageOpen: false }, "view");
@@ -158,7 +170,11 @@ export function renderUnit(main, scope) {
 
   const panel = document.getElementById("stage-panel");
   const currentStage = getStageDef(ui.stage);
-  currentStage.render(panel, unit, { scope, switchStage });
+  if ((state.stageMode || "3d") === "3d" && currentStage.id !== "bead") {
+    renderStage3dMode(currentStage.id, panel, unit, { scope, switchStage });
+  } else {
+    currentStage.render(panel, unit, { scope, switchStage });
+  }
 
   // 去掉眩晕倾斜，改为稳健的拼豆元素悬停飘豆特效（节流不打扰阅读）
   let lastCardSparkAt = 0;

@@ -1,0 +1,500 @@
+import * as THREE from "three";
+
+function createHollowBeadGeo(outerR = 0.36, innerR = 0.14, height = 0.32) {
+  const shape = new THREE.Shape();
+  shape.absarc(0, 0, outerR, 0, Math.PI * 2, false);
+  const hole = new THREE.Path();
+  hole.absarc(0, 0, innerR, 0, Math.PI * 2, true);
+  shape.holes.push(hole);
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: height,
+    bevelEnabled: true,
+    bevelThickness: 0.04,
+    bevelSize: 0.03,
+    bevelSegments: 2,
+    curveSegments: 16
+  });
+  geo.rotateX(-Math.PI / 2);
+  return geo;
+}
+
+function makeCardTexture({ badge = "", emoji = "", title = "", sub = "", footer = "", accent = "#CE849B", bg = "#FFFDFC" }) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 768;
+  canvas.height = 460;
+  const ctx = canvas.getContext("2d");
+
+  ctx.fillStyle = bg;
+  ctx.beginPath();
+  ctx.roundRect(14, 14, 740, 432, 42);
+  ctx.fill();
+
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 10;
+  ctx.stroke();
+
+  // 顶部装饰拼豆点阵
+  for (let i = 0; i < 9; i++) {
+    ctx.fillStyle = i % 2 === 0 ? accent : "#E7DCE6";
+    ctx.beginPath();
+    ctx.arc(164 + i * 55, 48, 8, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  if (badge) {
+    ctx.fillStyle = accent;
+    ctx.beginPath();
+    ctx.roundRect(244, 68, 280, 42, 21);
+    ctx.fill();
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "800 22px 'PingFang SC', system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(badge, 384, 89, 250);
+  }
+
+  if (emoji) {
+    ctx.font = "76px 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(emoji, 384, 168);
+  }
+
+  ctx.fillStyle = "#34323D";
+  ctx.font = "900 54px 'Rounded Mplus 1c', 'PingFang SC', system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(title, 384, emoji ? 258 : 206, 660);
+
+  if (sub) {
+    ctx.fillStyle = "#6F647E";
+    ctx.font = "700 30px 'PingFang SC', system-ui, sans-serif";
+    ctx.fillText(sub, 384, emoji ? 322 : 284, 660);
+  }
+
+  if (footer) {
+    ctx.fillStyle = "#9A5B74";
+    ctx.font = "700 24px 'PingFang SC', system-ui, sans-serif";
+    ctx.fillText(footer, 384, 388, 660);
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function makeMiniSprite(text, sub = "", accent = "#CE849B", scaleW = 2.6) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 480;
+  canvas.height = sub ? 148 : 110;
+  const ctx = canvas.getContext("2d");
+
+  ctx.fillStyle = "rgba(255,255,255,0.96)";
+  ctx.beginPath();
+  ctx.roundRect(10, 10, 460, canvas.height - 20, 32);
+  ctx.fill();
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 6;
+  ctx.stroke();
+
+  ctx.fillStyle = "#34323D";
+  ctx.font = "900 34px 'PingFang SC', system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(text, 240, sub ? 54 : canvas.height / 2, 412);
+
+  if (sub) {
+    ctx.fillStyle = "#766B85";
+    ctx.font = "700 24px 'PingFang SC', system-ui, sans-serif";
+    ctx.fillText(sub, 240, 102, 412);
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+  const sprite = new THREE.Sprite(mat);
+  sprite.scale.set(scaleW, scaleW * (canvas.height / canvas.width), 1);
+  return sprite;
+}
+
+function makeLetterBeadTexture(letter, bgHex = "#D995AA") {
+  const canvas = document.createElement("canvas");
+  canvas.width = 160;
+  canvas.height = 160;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = bgHex;
+  ctx.fillRect(0, 0, 160, 160);
+  ctx.strokeStyle = "rgba(255,255,255,0.72)";
+  ctx.lineWidth = 10;
+  ctx.beginPath();
+  ctx.arc(80, 80, 68, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.fillStyle = "#FFFFFF";
+  ctx.font = "900 84px 'Rounded Mplus 1c', system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(letter, 80, 84);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function buildMiniCharacter(bodyHex, accentHex) {
+  const grp = new THREE.Group();
+  const bodyMat = new THREE.MeshPhysicalMaterial({ color: bodyHex, roughness: 0.34, clearcoat: 0.45 });
+  const accentMat = new THREE.MeshPhysicalMaterial({ color: accentHex, roughness: 0.3, clearcoat: 0.5 });
+  const skinMat = new THREE.MeshPhysicalMaterial({ color: "#FBE5D8", roughness: 0.42 });
+  const eyeMat = new THREE.MeshStandardMaterial({ color: "#342E3D" });
+
+  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.48, 0.85, 16), bodyMat);
+  torso.position.y = 0.55;
+  const head = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.62, 18), skinMat);
+  head.position.y = 1.28;
+  const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 10), eyeMat);
+  eyeL.position.set(-0.14, 1.32, 0.39);
+  const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 10), eyeMat);
+  eyeR.position.set(0.14, 1.32, 0.39);
+  const bow = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.06, 8, 14), accentMat);
+  bow.position.set(0, 1.65, 0.05);
+  grp.add(torso, head, eyeL, eyeR, bow);
+  return grp;
+}
+
+/**
+ * 通用 Three.js 3D 拼豆关卡舞台渲染器（支持 1~5 关全部互动 3D 模式！）
+ */
+export function mountStage3dScene(container, config) {
+  const { mode, accent = "#CE849B", onClickItem = () => {} } = config;
+  const width = Math.max(320, container.clientWidth || 760);
+  const height = Math.max(260, container.clientHeight || 340);
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color("#F6F2F8");
+
+  const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 80);
+  camera.position.set(0, 3.1, 8.6);
+  camera.lookAt(0, 0.65, 0);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+  renderer.setSize(width, height);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.06;
+  container.innerHTML = "";
+  container.appendChild(renderer.domElement);
+
+  scene.add(new THREE.HemisphereLight("#FFFFFF", "#DDD4E6", 1.25));
+  const dirLight = new THREE.DirectionalLight("#FFF8EE", 1.25);
+  dirLight.position.set(6, 11, 8);
+  scene.add(dirLight);
+
+  // 柔和莫兰迪拼豆圆形展示底座
+  const stageBase = new THREE.Mesh(
+    new THREE.CylinderGeometry(4.6, 5.0, 0.36, 40),
+    new THREE.MeshPhysicalMaterial({ color: "#F8F3EE", roughness: 0.4, clearcoat: 0.3 })
+  );
+  stageBase.position.y = -0.58;
+  scene.add(stageBase);
+
+  const ringBeadGeo = createHollowBeadGeo(0.24, 0.09, 0.22);
+  const ringColors = ["#E39EB2", "#8BB0D2", "#82C2A8", "#E6B87A", "#B2A4D4"];
+  const orbitBeads = [];
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    const mat = new THREE.MeshPhysicalMaterial({
+      color: ringColors[i % ringColors.length],
+      roughness: 0.28,
+      clearcoat: 0.65
+    });
+    const b = new THREE.Mesh(ringBeadGeo, mat);
+    b.position.set(Math.cos(a) * 4.35, -0.36, Math.sin(a) * 4.35);
+    scene.add(b);
+    orbitBeads.push({ mesh: b, angle: a, idx: i });
+  }
+
+  const clickables = [];
+  let updateDynamic = () => {};
+
+  if (mode === "cards") {
+    // ===== 1. 单词豆豆卡：真实 3D 翻转拼豆大卡片 =====
+    const { front, back, flipped = false } = config;
+    const frontTex = makeCardTexture({ ...front, accent });
+    const backTex = makeCardTexture({ ...back, accent, bg: "#FFF9FB" });
+
+    const sideMat = new THREE.MeshPhysicalMaterial({ color: accent, roughness: 0.3, clearcoat: 0.5 });
+    const cardMesh = new THREE.Mesh(new THREE.BoxGeometry(5.2, 3.15, 0.16), [
+      sideMat,
+      sideMat,
+      sideMat,
+      sideMat,
+      new THREE.MeshBasicMaterial({ map: frontTex }),
+      new THREE.MeshBasicMaterial({ map: backTex })
+    ]);
+    cardMesh.position.set(0, 1.05, 0);
+    cardMesh.rotation.y = flipped ? Math.PI : 0;
+    cardMesh.userData = { clickId: "flip" };
+    scene.add(cardMesh);
+    clickables.push(cardMesh);
+
+    let targetRotY = flipped ? Math.PI : 0;
+    updateDynamic = (t, dt) => {
+      cardMesh.rotation.y += (targetRotY - cardMesh.rotation.y) * Math.min(1, dt * 8);
+      cardMesh.position.y = 1.05 + Math.sin(t * 2.2) * 0.08;
+    };
+    config._setFlipped = (f) => {
+      targetRotY = f ? Math.PI : 0;
+    };
+  } else if (mode === "phrases") {
+    // ===== 2. 短语与句型：3D 拼豆展台主卡片 + 左右装饰彩豆柱 =====
+    const { card } = config;
+    const tex = makeCardTexture({ ...card, accent });
+    const sideMat = new THREE.MeshPhysicalMaterial({ color: accent, roughness: 0.3, clearcoat: 0.5 });
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(5.6, 3.1, 0.16), [
+      sideMat,
+      sideMat,
+      sideMat,
+      sideMat,
+      new THREE.MeshBasicMaterial({ map: tex }),
+      sideMat
+    ]);
+    mesh.position.set(0, 1.08, 0);
+    mesh.userData = { clickId: "speak" };
+    scene.add(mesh);
+    clickables.push(mesh);
+
+    updateDynamic = (t) => {
+      mesh.position.y = 1.08 + Math.sin(t * 2.1) * 0.08;
+      mesh.rotation.y = Math.sin(t * 0.9) * 0.08;
+    };
+  } else if (mode === "listen") {
+    // ===== 3. 听音抓豆豆：中央金色大喇叭 + 4 颗可点击 3D 拼豆选项柱 =====
+    const { options: opts = [], pickedWord = null, correctWord = null } = config;
+
+    // 中央 3D 发光音箱球
+    const spk = new THREE.Mesh(
+      new THREE.SphereGeometry(0.68, 20, 20),
+      new THREE.MeshPhysicalMaterial({
+        color: "#E8B978",
+        emissive: "#E0A458",
+        emissiveIntensity: 0.25,
+        roughness: 0.22,
+        clearcoat: 0.8
+      })
+    );
+    spk.position.set(0, 2.05, -1.6);
+    spk.userData = { clickId: "replay" };
+    scene.add(spk);
+    clickables.push(spk);
+    const spkLbl = makeMiniSprite("🔊 点我听英文发音", "", "#D8A267", 2.4);
+    spkLbl.position.set(0, 2.95, -1.6);
+    scene.add(spkLbl);
+
+    const optBeads = [];
+    const xs = [-3.1, -1.05, 1.05, 3.1];
+    opts.forEach((opt, i) => {
+      const col =
+        pickedWord && opt.word === correctWord
+          ? "#6FB397"
+          : pickedWord === opt.word && opt.word !== correctWord
+            ? "#D97586"
+            : ringColors[i % ringColors.length];
+      const grp = new THREE.Group();
+      grp.position.set(xs[i] || 0, 0.2, 0.85);
+
+      const bead = new THREE.Mesh(
+        createHollowBeadGeo(0.64, 0.22, 0.56),
+        new THREE.MeshPhysicalMaterial({
+          color: col,
+          emissive: col,
+          emissiveIntensity: pickedWord && opt.word === correctWord ? 0.35 : 0.14,
+          roughness: 0.25,
+          clearcoat: 0.72
+        })
+      );
+      bead.userData = { clickId: "option", value: opt.word };
+      grp.add(bead);
+      clickables.push(bead);
+
+      const lbl = makeMiniSprite(`${opt.emoji} ${opt.zh}`, "", col, 2.1);
+      lbl.position.set(0, 1.18, 0);
+      grp.add(lbl);
+
+      scene.add(grp);
+      optBeads.push({ grp, bead, idx: i });
+    });
+
+    updateDynamic = (t) => {
+      const pulse = 1 + Math.sin(t * 4) * 0.06;
+      spk.scale.setScalar(pulse);
+      optBeads.forEach((o) => {
+        o.bead.rotation.y = t * 1.1 + o.idx;
+        o.grp.position.y = 0.2 + Math.sin(t * 2.4 + o.idx) * 0.1;
+      });
+    };
+  } else if (mode === "spell") {
+    // ===== 4. 字母拼豆板：真实 3D 倾斜钉板 + 彩色立体字母拼豆 =====
+    const { slots = [], tiles = [], solved = false } = config;
+    const pegboard = new THREE.Mesh(
+      new THREE.BoxGeometry(Math.max(4.8, slots.length * 0.82 + 0.8), 0.18, 1.45),
+      new THREE.MeshPhysicalMaterial({ color: "#FAF6F0", roughness: 0.35, clearcoat: 0.4 })
+    );
+    pegboard.position.set(0, 1.42, -0.5);
+    pegboard.rotation.x = 0.32;
+    scene.add(pegboard);
+
+    const slotSpacing = Math.min(0.84, 6.2 / Math.max(1, slots.length));
+    const slotStartX = -((slots.length - 1) * slotSpacing) / 2;
+    const placedMeshes = [];
+
+    slots.forEach((s, idx) => {
+      const sx = slotStartX + idx * slotSpacing;
+      if (s && s.fixed) return;
+      if (s && s.char) {
+        const tex = makeLetterBeadTexture(s.char, s.color || "#D995AA");
+        const bm = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.32, 0.34, 0.26, 18),
+          [
+            new THREE.MeshPhysicalMaterial({ color: s.color || "#D995AA", roughness: 0.3 }),
+            new THREE.MeshBasicMaterial({ map: tex }),
+            new THREE.MeshPhysicalMaterial({ color: s.color || "#D995AA", roughness: 0.3 })
+          ]
+        );
+        bm.position.set(sx, 1.65, -0.42);
+        bm.rotation.x = 0.32;
+        bm.userData = { clickId: "remove", value: idx };
+        scene.add(bm);
+        clickables.push(bm);
+        placedMeshes.push({ mesh: bm, idx });
+      } else {
+        const pin = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.12, 0.14, 0.16, 12),
+          new THREE.MeshStandardMaterial({ color: "#D6CEE0", roughness: 0.5 })
+        );
+        pin.position.set(sx, 1.56, -0.45);
+        pin.rotation.x = 0.32;
+        scene.add(pin);
+      }
+    });
+
+    // 前排可选 3D 字母拼豆托盘
+    const avail = tiles.filter((t) => !t.used);
+    const traySpacing = Math.min(0.86, 6.6 / Math.max(1, avail.length));
+    const trayStartX = -((avail.length - 1) * traySpacing) / 2;
+    const trayMeshes = [];
+    avail.forEach((tile, i) => {
+      const tx = trayStartX + i * traySpacing;
+      const tex = makeLetterBeadTexture(tile.char, tile.color || "#8BB0D2");
+      const bm = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.34, 0.36, 0.3, 18),
+        [
+          new THREE.MeshPhysicalMaterial({ color: tile.color || "#8BB0D2", roughness: 0.28, clearcoat: 0.5 }),
+          new THREE.MeshBasicMaterial({ map: tex }),
+          new THREE.MeshPhysicalMaterial({ color: tile.color || "#8BB0D2", roughness: 0.28 })
+        ]
+      );
+      bm.position.set(tx, 0.22, 1.45);
+      bm.rotation.x = 0.52;
+      bm.userData = { clickId: "pick", value: tile.id };
+      scene.add(bm);
+      clickables.push(bm);
+      trayMeshes.push({ mesh: bm, idx: i });
+    });
+
+    updateDynamic = (t) => {
+      trayMeshes.forEach((tm) => {
+        tm.mesh.position.y = 0.22 + Math.sin(t * 2.8 + tm.idx) * 0.06;
+      });
+      if (solved) {
+        placedMeshes.forEach((pm) => {
+          pm.mesh.position.y = 1.68 + Math.sin(t * 6 + pm.idx * 0.6) * 0.14;
+        });
+      }
+    };
+  } else if (mode === "theatre") {
+    // ===== 5. 对话与阅读：3D 拼豆双人小剧场舞台 =====
+    const { activeSide = 0, speaker = "", lineEn = "", lineZh = "" } = config;
+    const charL = buildMiniCharacter("#D995AA", "#8BB0D2");
+    charL.position.set(-2.1, -0.38, 0.4);
+    charL.rotation.y = 0.45;
+    charL.userData = { clickId: "speak" };
+    scene.add(charL);
+    clickables.push(charL);
+
+    const charR = buildMiniCharacter("#8BB0D2", "#E6B87A");
+    charR.position.set(2.1, -0.38, 0.4);
+    charR.rotation.y = -0.45;
+    charR.userData = { clickId: "speak" };
+    scene.add(charR);
+    clickables.push(charR);
+
+    const bubble = makeMiniSprite(`${speaker}: ${lineEn.slice(0, 44)}`, lineZh.slice(0, 32), accent, 5.2);
+    bubble.position.set(0, 2.25, -0.4);
+    scene.add(bubble);
+
+    updateDynamic = (t) => {
+      charL.position.y = -0.38 + (activeSide === 0 ? Math.abs(Math.sin(t * 5)) * 0.22 : Math.sin(t * 2) * 0.03);
+      charR.position.y = -0.38 + (activeSide === 1 ? Math.abs(Math.sin(t * 5)) * 0.22 : Math.sin(t * 2) * 0.03);
+    };
+  }
+
+  // 点击交互射线检测
+  const raycaster = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+  const onPointerUp = (e) => {
+    const rect = renderer.domElement.getBoundingClientRect();
+    pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(pointer, camera);
+    const hits = raycaster.intersectObjects(clickables, true);
+    if (hits.length > 0) {
+      let obj = hits[0].object;
+      while (obj && !obj.userData?.clickId && obj.parent) obj = obj.parent;
+      if (obj && obj.userData?.clickId) {
+        onClickItem(obj.userData.clickId, obj.userData.value);
+      }
+    }
+  };
+  renderer.domElement.addEventListener("pointerup", onPointerUp);
+
+  let rafId = 0;
+  let disposed = false;
+  let prev = performance.now();
+  const animate = (now) => {
+    if (disposed) return;
+    rafId = requestAnimationFrame(animate);
+    const dt = Math.min(0.05, (now - prev) / 1000);
+    prev = now;
+    const t = now * 0.001;
+
+    orbitBeads.forEach((ob) => {
+      const a = ob.angle + t * 0.25;
+      ob.mesh.position.set(Math.cos(a) * 4.35, -0.36 + Math.sin(t * 2 + ob.idx) * 0.04, Math.sin(a) * 4.35);
+    });
+    updateDynamic(t, dt);
+    renderer.render(scene, camera);
+  };
+  rafId = requestAnimationFrame(animate);
+
+  const onResize = () => {
+    if (disposed) return;
+    const w = Math.max(320, container.clientWidth || 760);
+    const h = Math.max(260, container.clientHeight || 340);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h);
+  };
+  window.addEventListener("resize", onResize);
+
+  return {
+    setFlipped(f) {
+      if (config._setFlipped) config._setFlipped(f);
+    },
+    dispose() {
+      disposed = true;
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("resize", onResize);
+      renderer.domElement.removeEventListener("pointerup", onPointerUp);
+      renderer.dispose();
+    }
+  };
+}

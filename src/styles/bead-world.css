@@ -511,3 +511,54 @@ body.page-my-world .topbar {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
 }
+
+/* ========== 🧊 1–5 关 3D 拼豆互动舞台 ========== */
+.stage-3d-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.stage-3d-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.stage-3d-canvas {
+  width: 100%;
+  height: 360px;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, 0.96);
+  box-shadow: 0 8px 24px rgba(85, 68, 102, 0.12), inset 0 2px 10px rgba(255, 255, 255, 0.6);
+  background: #F6F2F8;
+  cursor: pointer;
+}
+
+.stage-3d-canvas canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.stage-3d-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+
+.s3d-mini-quiz {
+  margin-top: 4px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: #FAF8FC;
+  border: 1px solid #EAE2F0;
+}

@@ -371,6 +371,18 @@ export function createActions({ state, ui, persist, notify, now, today }) {
       return this.setHomeMode(state.homeMode === "3d" ? "classic" : "3d");
     },
 
+    setStageMode(mode) {
+      const next = mode === "classic" ? "classic" : "3d";
+      state.stageMode = next;
+      persist();
+      notify("view");
+      return next;
+    },
+
+    toggleStageMode() {
+      return this.setStageMode(state.stageMode === "3d" ? "classic" : "3d");
+    },
+
     cycleTheme() {
       const idx = THEMES.findIndex((t) => t.id === state.theme);
       const next = THEMES[(idx + 1) % THEMES.length];

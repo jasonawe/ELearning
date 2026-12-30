@@ -10,6 +10,7 @@ import { createScope } from "../utils/lifecycle.js";
 import { openBeadWorld } from "./bead-world.js";
 import { printUnitSheet } from "./print-sheet.js";
 import { getStageDef, STAGES } from "./stages/index.js";
+import { renderStage3dMode } from "./stages/stage-3d.js";
 import { switchStage } from "./unit.js";
 
 const STAGE_COLORS = {
@@ -111,6 +112,7 @@ export function renderUnit3dWorld(main, scope) {
 
   const stageOpen = !!ui.unit3dStageOpen;
   const activeStageDef = getStageDef(ui.stage);
+  const isStage3d = (state.stageMode || "3d") === "3d" && activeStageDef.id !== "bead";
 
   const stageTabsHtml = stations
     .map(
@@ -169,7 +171,16 @@ export function renderUnit3dWorld(main, scope) {
         <div class="u3d-stage-sheet">
           <div class="u3d-stage-topbar">
             <div class="u3d-mini-tabs">${stageTabsHtml}</div>
-            <button type="button" class="btn btn-ghost btn-sm" id="btn-u3d-close-stage">✕ 回到 3D 单元岛</button>
+            <div style="display:flex; gap:8px; align-items:center; flex-shrink:0;">
+              ${
+                activeStageDef.id !== "bead"
+                  ? `<button type="button" class="btn btn-secondary btn-sm" id="btn-u3d-stage-mode" title="在 3D 互动舞台与老版本经典界面间一键切换">
+                       ${isStage3d ? "📋 切经典模式" : "🧊 切 3D 模式"}
+                     </button>`
+                  : ""
+              }
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-u3d-close-stage">✕ 回到 3D 单元岛</button>
+            </div>
           </div>
           <div class="stage-panel u3d-stage-body" id="u3d-stage-panel"></div>
         </div>
@@ -242,13 +253,18 @@ export function renderUnit3dWorld(main, scope) {
     const panel = document.getElementById("u3d-stage-panel");
     const stageScope = createScope();
     scope.onCleanup(() => stageScope.dispose());
-    activeStageDef.render(panel, unit, {
+    const renderCtx = {
       scope: stageScope,
       switchStage: (nextStageId) => {
         store.setUi({ unit3dStageOpen: true });
         switchStage(nextStageId);
       }
-    });
+    };
+    if (isStage3d) {
+      renderStage3dMode(activeStageDef.id, panel, unit, renderCtx);
+    } else {
+      activeStageDef.render(panel, unit, renderCtx);
+    }
   }
 
   // 顶部与浮层按钮事件
@@ -265,6 +281,12 @@ export function renderUnit3dWorld(main, scope) {
     store.actions.setHomeMode("classic");
     store.setUi({ page: "unit", unitId: unit.id }, "view");
     showToast("📋 已切换至经典单元页，右上角可随时切回 3D 单元岛！");
+  });
+
+  document.getElementById("btn-u3d-stage-mode")?.addEventListener("click", () => {
+    const next = store.actions.toggleStageMode();
+    playSfx("pop");
+    showToast(next === "3d" ? "🧊 已切换为 3D 拼豆互动模式！" : "📋 已切换为老版本经典学习模式！");
   });
 
   document.getElementById("btn-u3d-close-stage")?.addEventListener("click", () => {
