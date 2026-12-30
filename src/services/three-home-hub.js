@@ -41,15 +41,15 @@ function createHubLabel(line1, line2 = "", accent = "#CE849B", scaleW = 3.1) {
   ctx.stroke();
 
   ctx.fillStyle = "#34323D";
-  ctx.font = "900 38px 'PingFang SC', 'Hiragino Sans GB', system-ui, sans-serif";
+  ctx.font = "900 35px 'PingFang SC', 'Hiragino Sans GB', system-ui, sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText(line1, canvas.width / 2, line2 ? 62 : canvas.height / 2);
+  ctx.fillText(line1, canvas.width / 2, line2 ? 62 : canvas.height / 2, w - 44);
 
   if (line2) {
     ctx.fillStyle = "#767282";
-    ctx.font = "700 28px 'PingFang SC', 'Hiragino Sans GB', system-ui, sans-serif";
-    ctx.fillText(line2, canvas.width / 2, 114);
+    ctx.font = "700 26px 'PingFang SC', 'Hiragino Sans GB', system-ui, sans-serif";
+    ctx.fillText(line2, canvas.width / 2, 114, w - 44);
   }
 
   const tex = new THREE.CanvasTexture(canvas);
