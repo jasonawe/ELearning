@@ -1,5 +1,5 @@
 import { store } from "../../store/index.js";
-import { playSfx, speak, stopSpeaking } from "../../services/audio.js";
+import { isSpeaking, playSfx, speak, stopSpeaking } from "../../services/audio.js";
 import { renderSpeechScoreHtml, startSpeakCheck, stopActiveSpeech } from "../../services/speech-recorder.js";
 import { mountStage3dScene } from "../../services/three-stage-3d.js";
 import { escapeHtml, showToast } from "../../utils/dom.js";
@@ -540,7 +540,9 @@ function renderTheatre3d(panel, unit, { scope }) {
   scope.onCleanup(() => api.dispose());
 
   document.getElementById("s3d-th-prev")?.addEventListener("click", () => {
-    store.setUi({ theatre3dLineIdx: (lineIdx - 1 + lines.length) % lines.length }, "view");
+    const prevIdx = (lineIdx - 1 + lines.length) % lines.length;
+    store.setUi({ theatre3dLineIdx: prevIdx }, "view");
+    if (lines[prevIdx]) speak(lines[prevIdx].en, { avatar: lines[prevIdx].avatar, speaker: lines[prevIdx].speaker });
   });
   document.getElementById("s3d-th-next")?.addEventListener("click", () => {
     const nextIdx = (lineIdx + 1) % lines.length;
@@ -561,8 +563,18 @@ function renderTheatre3d(panel, unit, { scope }) {
     });
   });
 
-  document.getElementById("s3d-read-story")?.addEventListener("click", () => {
-    if (unit.reading?.text) speak(unit.reading.text);
+  const readStoryBtn = document.getElementById("s3d-read-story");
+  readStoryBtn?.addEventListener("click", () => {
+    if (!unit.reading?.text) return;
+    if (readStoryBtn.dataset.reading === "1" && isSpeaking()) {
+      stopSpeaking();
+      readStoryBtn.dataset.reading = "0";
+      readStoryBtn.textContent = "🔊 听全文";
+      return;
+    }
+    readStoryBtn.dataset.reading = "1";
+    readStoryBtn.textContent = "⏹ 停止朗读";
+    speak(unit.reading.text);
   });
 
   panel.querySelectorAll("[data-s3d-rq]").forEach((btn) => {

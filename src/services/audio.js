@@ -57,27 +57,29 @@ const NOVELTY_EXCLUDE =
 
 const ROLE_VOICE_PATTERNS = {
   female: [
+    /Google UK English Female/i,
+    /Google US English/i,
     /Serena|Martha|Kate|Sonia|Libby/i,
     /Karen/i,
-    /Samantha|Moira|Tessa|Fiona|Victoria|Aria|Jenny|Zira/i,
-    /Google UK English Female/i
+    /Samantha|Moira|Tessa|Fiona|Victoria|Aria|Jenny|Zira/i
   ],
   girl: [
+    /Google UK English Female/i,
+    /Google US English/i,
     /Karen/i,
     /Moira/i,
     /Serena|Martha|Kate|Libby/i,
-    /Samantha|Tessa|Fiona|Aria|Ana/i,
-    /Google UK English Female/i
+    /Samantha|Tessa|Fiona|Aria|Ana/i
   ],
   male: [
+    /Google UK English Male/i,
     /Daniel/i,
-    /Arthur|Oliver|Ryan|Guy|George|Alex|Aaron|David/i,
-    /Google UK English Male/i
+    /Arthur|Oliver|Ryan|Guy|George|Alex|Aaron|David/i
   ],
   boy: [
+    /Google UK English Male/i,
     /Daniel/i,
-    /Alex|Aaron|Oliver|Ryan/i,
-    /Google UK English Male/i
+    /Alex|Aaron|Oliver|Ryan/i
   ]
 };
 
@@ -110,7 +112,18 @@ function pickVoiceForRole(role = "female", { localOnly = false } = {}) {
   );
   if (!cleanEnVoices.length) return null;
 
-  // 优先选择系统本地离线音色（localService），避免 Chrome 远程 Google TTS 断流导致静默无声
+  // 优先匹配 Google 高品质英文音色（有 VPN 时最自然），其次本地离线音色
+  if (!localOnly) {
+    const googleEnVoices = cleanEnVoices.filter((v) => /Google/i.test(v.name));
+    if (googleEnVoices.length > 0) {
+      const gPicked = pickVoiceFromPool(googleEnVoices, role);
+      if (gPicked) {
+        voiceCache[cacheKey] = gPicked;
+        return gPicked;
+      }
+    }
+  }
+
   const localEnVoices = cleanEnVoices.filter((v) => v.localService);
   if (localEnVoices.length > 0) {
     const picked = pickVoiceFromPool(localEnVoices, role);
@@ -158,6 +171,13 @@ let activeUtterance = null;
 let activeAudioEl = null;
 let speakSeq = 0;
 let pendingSpeakTimer = null;
+
+export function isSpeaking() {
+  if (activeAudioEl && !activeAudioEl.paused && !activeAudioEl.ended) return true;
+  if (activeUtterance) return true;
+  if (typeof window !== "undefined" && "speechSynthesis" in window && window.speechSynthesis.speaking) return true;
+  return false;
+}
 
 export function stopSpeaking() {
   speakSeq++;
@@ -211,13 +231,21 @@ function splitIntoSpeechChunks(text) {
 function buildOnlineTtsUrls(chunk, isSlow) {
   const words = chunk.replace(/[.!?,;:'"]/g, "").trim().split(/\s+/).filter(Boolean);
   const spd = isSlow ? 2 : 3;
+  const googleUrl = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en-GB&q=${encodeURIComponent(chunk)}`;
   const baiduUrl = `https://fanyi.baidu.com/gettts?lan=uk&text=${encodeURIComponent(chunk)}&spd=${spd}&source=web`;
-  // 单词或短语优先使用有道真人英式词典发音，长句直接使用百度英式自然语音，互为热备
+  // 优先使用 Google Translate 英式自然语音（有 VPN 秒开、音质最佳）；自动热备有道真人词典与百度英式语音
   if (words.length <= 3 && chunk.length <= 32 && !/[.!?]/.test(chunk)) {
     const youdaoUrl = `https://dict.youdao.com/dictvoice?audio=${encodeURIComponent(chunk)}&type=1`;
-    return [youdaoUrl, baiduUrl];
+    return [
+      { url: googleUrl, rate: isSlow ? 0.8 : 1.0, timeoutMs: 2200 },
+      { url: youdaoUrl, rate: isSlow ? 0.8 : 1.0, timeoutMs: 2600 },
+      { url: baiduUrl, rate: 1.0, timeoutMs: 3000 }
+    ];
   }
-  return [baiduUrl];
+  return [
+    { url: googleUrl, rate: isSlow ? 0.82 : 1.0, timeoutMs: 2200 },
+    { url: baiduUrl, rate: 1.0, timeoutMs: 3000 }
+  ];
 }
 
 function speakWithBrowserSynth(chunks, startIdx, seq, profile, finalRate) {
@@ -311,26 +339,51 @@ export function speak(text, options = {}) {
       if (seq === speakSeq) activeAudioEl = null;
       return;
     }
-    const urls = buildOnlineTtsUrls(chunks[idx], isSlow);
-    if (urlIdx >= urls.length) {
+    const sources = buildOnlineTtsUrls(chunks[idx], isSlow);
+    if (urlIdx >= sources.length) {
       speakWithBrowserSynth(chunks, idx, seq, profile, finalRate);
       return;
     }
 
+    const srcObj = sources[urlIdx];
     const audio = new Audio();
     audio.preload = "auto";
-    audio.playbackRate = urlIdx === 0 && urls.length > 1 ? (isSlow ? 0.8 : 1.0) : 1.0;
-    audio.src = urls[urlIdx];
+    audio.referrerPolicy = "no-referrer";
+    audio.playbackRate = srcObj.rate;
+    audio.src = srcObj.url;
     activeAudioEl = audio;
 
     let handled = false;
+    let loadTimer = null;
+    const clearLoadTimer = () => {
+      if (loadTimer) {
+        clearTimeout(loadTimer);
+        loadTimer = null;
+      }
+    };
     const tryNextSource = () => {
+      clearLoadTimer();
       if (handled || seq !== speakSeq) return;
       handled = true;
+      try {
+        audio.onended = null;
+        audio.onerror = null;
+        audio.onplaying = null;
+        audio.pause();
+        audio.src = "";
+      } catch {
+        // ignore
+      }
       playOnlineChunk(idx, urlIdx + 1);
     };
 
+    loadTimer = setTimeout(tryNextSource, srcObj.timeoutMs || 2400);
+
+    audio.onplaying = () => {
+      clearLoadTimer();
+    };
     audio.onended = () => {
+      clearLoadTimer();
       if (seq !== speakSeq) return;
       if (activeAudioEl === audio) activeAudioEl = null;
       playOnlineChunk(idx + 1, 0);

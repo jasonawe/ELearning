@@ -1,6 +1,6 @@
 import { store } from "../../store/index.js";
 import { lookupStoryWord, normalizeWordToken, splitStorySentences } from "../../data/story-dictionary.js";
-import { playSfx, speak } from "../../services/audio.js";
+import { playSfx, speak, stopSpeaking } from "../../services/audio.js";
 import { startSpeakCheck, stopActiveSpeech } from "../../services/speech-recorder.js";
 import { escapeHtml, showToast } from "../../utils/dom.js";
 import { shuffle } from "../../utils/helpers.js";
@@ -252,7 +252,7 @@ export function renderStageTheatre(panel, unit, { scope, switchStage }) {
         clearTimeout(stepReadTimer);
         stepReadTimer = null;
       }
-      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      stopSpeaking();
       panel.querySelectorAll(".story-sent-card.is-reading").forEach((c) => c.classList.remove("is-reading"));
       if (stepBtn) stepBtn.textContent = "▶ 逐句伴读";
     };
