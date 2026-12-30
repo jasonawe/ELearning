@@ -358,6 +358,19 @@ export function createActions({ state, ui, persist, notify, now, today }) {
       return true;
     },
 
+    setHomeMode(mode) {
+      const next = mode === "classic" ? "classic" : "3d";
+      state.homeMode = next;
+      ui.page = "home";
+      persist();
+      notify("all");
+      return next;
+    },
+
+    toggleHomeMode() {
+      return this.setHomeMode(state.homeMode === "3d" ? "classic" : "3d");
+    },
+
     cycleTheme() {
       const idx = THEMES.findIndex((t) => t.id === state.theme);
       const next = THEMES[(idx + 1) % THEMES.length];

@@ -1,0 +1,231 @@
+import { BEAD_WORLD_SCENES } from "../data/bead-worlds.js";
+import { DAILY_GOAL } from "../data/progression.js";
+import { store } from "../store/index.js";
+import {
+  getCurrentBook,
+  getCurrentLevelInfo,
+  getDueReviewWords,
+  getUnitBoard,
+  getUnitStageStatus,
+  countIronedTotal
+} from "../store/selectors.js";
+import { playSfx } from "../services/audio.js";
+import { mountHomeHubScene } from "../services/three-home-hub.js";
+import { escapeHtml, showToast } from "../utils/dom.js";
+import { openBeadStudio } from "./bead-studio.js";
+import { openBeadWorld } from "./bead-world.js";
+
+export function renderHome3dWorld(
+  main,
+  scope,
+  { openUnit, openReviewModal, openPrizesModal, openMistakesModal, openGalleryModal, openBlindBoxModal }
+) {
+  const state = store.getState();
+  const book = getCurrentBook(state);
+  const { cur: lvl } = getCurrentLevelInfo(state);
+  const dueCount = getDueReviewWords(state).length;
+  const ironedCount = countIronedTotal(state);
+  const bbCount = state.blindBoxes || 0;
+
+  const hubUnits = book.units.map((u) => {
+    const doneWords = u.words.filter((w) => state.mastered[`${u.id}:${w.word}`]).length;
+    const totalWords = u.words.length;
+    const pct = Math.round((doneWords / Math.max(1, totalWords)) * 100);
+    const stageStatus = getUnitStageStatus(state, u);
+    const board = getUnitBoard(state, u.id);
+    return {
+      id: u.id,
+      number: u.number,
+      title: u.title,
+      zhTitle: u.zhTitle,
+      emoji: u.emoji,
+      color: u.color || "#CE849B",
+      doneWords,
+      totalWords,
+      pct,
+      doneStages: stageStatus.doneCount,
+      allCleared: stageStatus.allCleared,
+      ironed: !!board.ironed,
+      has3dScene: !!BEAD_WORLD_SCENES[u.id]
+    };
+  });
+
+  main.innerHTML = `
+    <section class="bw-shell bw-home-hub">
+      <div class="bw-canvas-host" id="bw-home-canvas"></div>
+
+      <!-- 顶部莫兰迪磨砂悬浮主栏 -->
+      <div class="bw-hud-top">
+        <div class="bw-hud-left">
+          <div class="bw-title-pill bw-brand-pill">
+            <span>🫧</span>
+            <b>拼豆英语工坊 · 3D 小岛</b>
+            <span class="bw-en-sub">${lvl.icon} Lv.${lvl.level} ${escapeHtml(lvl.title)}</span>
+          </div>
+          <span class="bw-stat-pill">🫧 <b>${state.beads}</b> · ✨ <b>${state.rareBeads}</b></span>
+          <span class="bw-stat-pill">🔥 连胜 <b>${state.streakDays}</b>天 (${Math.min(state.dailyBeads, DAILY_GOAL)}/${DAILY_GOAL})</span>
+          <select id="bw-home-book-select" class="bw-book-select" aria-label="切换教材版本">
+            <option value="shenzhen_2026_5a" ${state.bookId === "shenzhen_2026_5a" ? "selected" : ""}>📘 2026新版 五上</option>
+            <option value="shenzhen_old_5a" ${state.bookId === "shenzhen_old_5a" ? "selected" : ""}>📗 老版 五上对照</option>
+          </select>
+        </div>
+
+        <div class="bw-hud-right">
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-hub-review">⏰ 复习(${dueCount})</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-hub-mistakes">🎯 悬赏(${state.mistakes.length})</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-hub-gallery">🎨 作品(${ironedCount})</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-hub-prizes">🎟️ 奖品屋</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-hub-blindbox">🎁 盲盒(${bbCount})</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-hub-classic" title="切换回老版本经典卡片首页">📋 经典首页</button>
+        </div>
+      </div>
+
+      <!-- 左下角触控方向盘与提示 -->
+      <div class="bw-controls-dock">
+        <div class="bw-dpad" aria-label="方向控制">
+          <button type="button" class="bw-dpad-btn up" data-vkey="w">▲</button>
+          <button type="button" class="bw-dpad-btn left" data-vkey="a">◀</button>
+          <button type="button" class="bw-dpad-btn down" data-vkey="s">▼</button>
+          <button type="button" class="bw-dpad-btn right" data-vkey="d">▶</button>
+        </div>
+        <div class="bw-hint-text">
+          <div><b>点击任意单元传送门</b> 或 <b>WASD / 点地面</b> 漫步小岛</div>
+          <div>拖拽旋转视角 · 右上角可随时切回 <b>老版本经典首页</b></div>
+        </div>
+      </div>
+
+      <!-- 右下角快捷重置视角 -->
+      <div class="bw-hub-corner-tools">
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-hub-reset-cam">🧭 重置视角</button>
+      </div>
+
+      <!-- 底部传送门交互卡片 -->
+      <div class="bw-bottom-overlay" id="bw-hub-overlay"></div>
+    </section>
+  `;
+
+  const canvasHost = document.getElementById("bw-home-canvas");
+  const overlayEl = document.getElementById("bw-hub-overlay");
+  let activeCard = null;
+
+  const showUnitPortalCard = (u) => {
+    activeCard = u.id;
+    overlayEl.innerHTML = `
+      <div class="bw-dialog-card bw-unit-portal-card">
+        <div class="bw-dialog-head">
+          <div class="bw-dialog-speaker">
+            <span class="bw-avatar-orb">${u.emoji}</span>
+            <div>
+              <div class="bw-word-title">${escapeHtml(u.number)} · ${escapeHtml(u.title)}</div>
+              <div class="bw-word-zh">
+                ${escapeHtml(u.zhTitle)}
+                <span class="${u.allCleared ? "bw-done-pill" : "bw-new-pill"}">
+                  ${u.allCleared ? "✅ 1–5 关已通关 · 3D 拼豆台已解锁" : `已掌握 ${u.doneWords}/${u.totalWords} 词 · 闯关 ${u.doneStages}/5`}
+                </span>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="icon-btn" id="btn-hub-close-card" aria-label="关闭">✕</button>
+        </div>
+
+        <div class="bw-dialog-actions" style="margin-top:12px;">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-portal-enter-unit">▶️ 进入 ${escapeHtml(u.number)} 6 关闯关</button>
+          ${
+            u.has3dScene
+              ? `<button type="button" class="btn btn-secondary btn-sm" id="btn-portal-enter-world">🌍 进入本单元 3D 拼豆公园</button>`
+              : ""
+          }
+        </div>
+      </div>
+    `;
+
+    overlayEl.querySelector("#btn-portal-enter-unit")?.addEventListener("click", () => {
+      playSfx("pop");
+      openUnit(u.id);
+    });
+    overlayEl.querySelector("#btn-portal-enter-world")?.addEventListener("click", () => {
+      playSfx("pop");
+      openBeadWorld(u.id);
+    });
+    overlayEl.querySelector("#btn-hub-close-card")?.addEventListener("click", () => {
+      activeCard = null;
+      overlayEl.innerHTML = "";
+    });
+  };
+
+  const renderProximity = (portal) => {
+    if (activeCard) return;
+    if (!portal) {
+      overlayEl.innerHTML = "";
+      return;
+    }
+    let text = "";
+    if (portal.type === "unit") {
+      text = `${portal.unit.emoji} 按 E 或点我进入 ${portal.unit.number} · ${portal.unit.zhTitle}`;
+    } else if (portal.type === "world") {
+      text = `🌍 按 E 或点我进入 Unit 1「周末阳光拼豆公园」3D 探索`;
+    } else if (portal.type === "studio") {
+      text = `🫧 按 E 或点我打开「3D 拼豆创作工坊」`;
+    } else if (portal.type === "blindbox") {
+      text = `🎁 按 E 或点我拆开「拼豆幸运盲盒」`;
+    }
+    overlayEl.innerHTML = `<button type="button" class="bw-prox-btn" id="btn-hub-prox">✨ ${escapeHtml(text)}</button>`;
+    overlayEl.querySelector("#btn-hub-prox")?.addEventListener("click", () => hubApi.triggerNearest());
+  };
+
+  const handleSelectPortal = (portal) => {
+    if (!portal) return;
+    playSfx("pop");
+    if (portal.type === "unit") {
+      showUnitPortalCard(portal.unit);
+    } else if (portal.type === "world") {
+      openBeadWorld("sz26_u1");
+    } else if (portal.type === "studio") {
+      openBeadStudio({ mode: "3d", edit3d: true, returnPage: "home" });
+    } else if (portal.type === "blindbox") {
+      openBlindBoxModal();
+    }
+  };
+
+  const hubApi = mountHomeHubScene(canvasHost, {}, {
+    units: hubUnits,
+    blindBoxCount: bbCount,
+    onProximityChange: renderProximity,
+    onSelectPortal: handleSelectPortal
+  });
+  scope.onCleanup(() => hubApi.dispose());
+
+  // 顶部快捷事件
+  document.getElementById("bw-home-book-select")?.addEventListener("change", (e) => {
+    if (store.actions.setBook(e.target.value)) {
+      showToast(`已切换教材：${getCurrentBook(store.getState()).name}`);
+    }
+  });
+  document.getElementById("btn-hub-review")?.addEventListener("click", openReviewModal);
+  document.getElementById("btn-hub-mistakes")?.addEventListener("click", openMistakesModal);
+  document.getElementById("btn-hub-gallery")?.addEventListener("click", openGalleryModal);
+  document.getElementById("btn-hub-prizes")?.addEventListener("click", openPrizesModal);
+  document.getElementById("btn-hub-blindbox")?.addEventListener("click", () => openBlindBoxModal());
+  document.getElementById("btn-hub-classic")?.addEventListener("click", () => {
+    playSfx("pop");
+    store.actions.setHomeMode("classic");
+    showToast("📋 已切换至经典卡片首页（老版本），左侧可随时切回 3D 拼豆岛！");
+  });
+  document.getElementById("btn-hub-reset-cam")?.addEventListener("click", () => {
+    hubApi.resetCamera();
+    playSfx("pop");
+  });
+
+  main.querySelectorAll("[data-vkey]").forEach((btn) => {
+    const dir = btn.dataset.vkey;
+    const startMove = (e) => {
+      e.preventDefault();
+      hubApi.setVirtualKey(dir, true);
+    };
+    const endMove = () => hubApi.setVirtualKey(dir, false);
+    btn.addEventListener("pointerdown", startMove);
+    btn.addEventListener("pointerup", endMove);
+    btn.addEventListener("pointerleave", endMove);
+    btn.addEventListener("pointercancel", endMove);
+  });
+}

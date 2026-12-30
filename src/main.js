@@ -9,6 +9,7 @@ import { createScope } from "./utils/lifecycle.js";
 import { buildHashFromUi, parseHashToRoute } from "./utils/router.js";
 import { bindTopbarEvents, updateTopbar } from "./views/topbar.js";
 import { renderHome } from "./views/home.js";
+import { renderHome3dWorld } from "./views/home-3d-world.js";
 import { openUnit, renderUnit } from "./views/unit.js";
 import { openBeadStudio, renderBeadStudio } from "./views/bead-studio.js";
 import { openBeadWorld, renderBeadWorld } from "./views/bead-world.js";
@@ -132,14 +133,19 @@ function renderMain() {
 
   const ui = store.getUi();
   if (ui.page === "home") {
-    renderHome(main, currentViewScope, {
+    const homeProps = {
       openUnit,
       openReviewModal,
       openPrizesModal,
       openMistakesModal,
       openGalleryModal,
       openBlindBoxModal
-    });
+    };
+    if ((store.getState().homeMode || "3d") === "3d") {
+      renderHome3dWorld(main, currentViewScope, homeProps);
+    } else {
+      renderHome(main, currentViewScope, homeProps);
+    }
   } else if (ui.page === "bead-world") {
     renderBeadWorld(main, currentViewScope);
   } else if (ui.page === "bead-studio") {

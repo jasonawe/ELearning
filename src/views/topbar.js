@@ -45,11 +45,21 @@ export function updateTopbar() {
 
   const isStudio = ui.page === "bead-studio";
   const isWorld = ui.page === "bead-world";
-  const isCollapsed = !isStudio && !isWorld && ui.topbarCollapsed;
+  const isHome3d = ui.page === "home" && (state.homeMode || "3d") === "3d";
+  const isCollapsed = !isStudio && !isWorld && !isHome3d && ui.topbarCollapsed;
   document.body.classList.toggle("page-bead-studio", isStudio);
   document.body.classList.toggle("page-bead-world", isWorld);
+  document.body.classList.toggle("page-home-3d", isHome3d);
   document.body.classList.toggle("page-unit", ui.page === "unit");
   document.body.classList.toggle("topbar-collapsed", isCollapsed);
+
+  const hmIco = document.getElementById("home-mode-ico");
+  const hmLbl = document.getElementById("home-mode-lbl");
+  if (hmIco && hmLbl) {
+    const curIs3d = (state.homeMode || "3d") === "3d";
+    hmIco.textContent = curIs3d ? "📋" : "🏝️";
+    hmLbl.textContent = curIs3d ? "经典首页" : "3D首页";
+  }
 
   const collapseIco = document.getElementById("sidebar-collapse-ico");
   const collapseLbl = document.getElementById("sidebar-collapse-lbl");
@@ -100,6 +110,12 @@ export function bindTopbarEvents({
     const next = store.actions.cycleTheme();
     playSfx("pop");
     showToast(`已切换柔雾主题：${next.label}`);
+  });
+
+  document.getElementById("btn-home-mode")?.addEventListener("click", () => {
+    const next = store.actions.toggleHomeMode();
+    playSfx("pop");
+    showToast(next === "3d" ? "🏝️ 已切换到新版 3D 拼豆岛首页！" : "📋 已切换到老版本经典卡片首页！");
   });
 
   document.getElementById("btn-bead-world")?.addEventListener("click", () => {

@@ -8,6 +8,7 @@ export function defaultPersistedState(today = todayStr()) {
   return {
     schemaVersion: SCHEMA_VERSION,
     bookId: "shenzhen_2026_5a",
+    homeMode: "3d",
     theme: "sakura",
     beads: 12,
     rareBeads: 1,
@@ -114,6 +115,7 @@ export function migrateState(raw, today = todayStr()) {
 
   merged.schemaVersion = SCHEMA_VERSION;
   if (!BOOKS_DATA[merged.bookId]) merged.bookId = "shenzhen_2026_5a";
+  if (merged.homeMode !== "3d" && merged.homeMode !== "classic") merged.homeMode = "3d";
   if (!THEMES.some((t) => t.id === merged.theme)) merged.theme = "sakura";
   if (!Number.isFinite(merged.beads) || merged.beads < 0) merged.beads = base.beads;
   if (!Number.isFinite(merged.rareBeads) || merged.rareBeads < 0) merged.rareBeads = base.rareBeads;
