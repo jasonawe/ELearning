@@ -42,11 +42,22 @@ function classifyColorGroup(hex) {
   return "blue";
 }
 
+const WORKSHOP_SIZES = [
+  { size: 9, label: "9×9 迷你板" },
+  { size: 12, label: "12×12 标准小板" },
+  { size: 16, label: "16×16 进阶板" },
+  { size: 20, label: "20×20 中大板" },
+  { size: 24, label: "24×24 创作板" },
+  { size: 29, label: "29×29 标准大板" },
+  { size: 36, label: "36×36 超大双拼板" },
+  { size: 48, label: "48×48 巨幅创作板" }
+];
+
 export function renderFull3dWorkshop(main, scope, { onExit, onSwitchClassic }) {
   const state = store.getState();
   const ui = store.getUi();
 
-  const size = [9, 12, 16, 20, 24].includes(ui.studioSize) ? ui.studioSize : 12;
+  const size = WORKSHOP_SIZES.some((s) => s.size === ui.studioSize) ? ui.studioSize : 12;
   const curBgId = ui.studio3dBg || "cream";
   const curBg = STAGE_3D_BACKGROUNDS.find((b) => b.id === curBgId) || STAGE_3D_BACKGROUNDS[0];
   const curShape = BEAD_SHAPES.find((s) => s.id === (state.beadShape || "round")) || BEAD_SHAPES[0];
@@ -205,12 +216,11 @@ export function renderFull3dWorkshop(main, scope, { onExit, onSwitchClassic }) {
         <div class="ws3d-dock-divider"></div>
 
         <div class="ws3d-dock-group">
-          ${[9, 12, 16]
-            .map(
-              (sz) =>
-                `<button type="button" class="btn ${size === sz ? "btn-primary" : "btn-ghost"} btn-sm" data-ws-size="${sz}">${sz}×${sz}</button>`
-            )
-            .join("")}
+          <select id="select-ws3d-size" class="ws3d-size-select" aria-label="选择 3D 拼豆盘尺寸" title="切换 3D 拼豆盘尺寸（最大支持 48×48 巨幅板）">
+            ${WORKSHOP_SIZES.map(
+              (item) => `<option value="${item.size}" ${size === item.size ? "selected" : ""}>📐 ${item.label}</option>`
+            ).join("")}
+          </select>
         </div>
 
         <div class="ws3d-dock-divider"></div>
@@ -463,14 +473,12 @@ export function renderFull3dWorkshop(main, scope, { onExit, onSwitchClassic }) {
     playSfx("click");
     store.setUi({ workshopActiveLayer: Math.min(MAX_VOXEL_LAYERS - 1, activeLayer + 1) }, "view");
   });
-  main.querySelectorAll("[data-ws-size]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const nextSize = Number(btn.dataset.wsSize);
-      if (nextSize === size) return;
-      playSfx("pop");
-      store.setUi({ studioSize: nextSize }, "view");
-      showToast(`📐 已切换 3D 钉板尺寸为 ${nextSize}×${nextSize}`);
-    });
+  document.getElementById("select-ws3d-size")?.addEventListener("change", (e) => {
+    const nextSize = Number(e.target.value);
+    if (!nextSize || nextSize === size) return;
+    playSfx("pop");
+    store.setUi({ studioSize: nextSize }, "view");
+    showToast(`📐 已切换 3D 钉板尺寸为 ${nextSize}×${nextSize}！`);
   });
   document.getElementById("btn-ws3d-undo")?.addEventListener("click", () => {
     if (!undoStack.length) {

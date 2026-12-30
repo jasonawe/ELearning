@@ -108,7 +108,7 @@ function makeDeskSignSprite(text, accent = "#CE849B") {
  */
 export function mountBeadWorkshop3d(container, options = {}) {
   if (!container) return null;
-  const size = Math.max(6, Math.min(24, Number(options.size) || 12));
+  const size = Math.max(6, Math.min(48, Number(options.size) || 12));
   const bgId = options.bgId || "cream";
   const bgPreset = STAGE_3D_BACKGROUNDS.find((b) => b.id === bgId) || STAGE_3D_BACKGROUNDS[0];
   const theme = WORKSHOP_THEMES[bgPreset.id] || WORKSHOP_THEMES.cream;
@@ -131,8 +131,8 @@ export function mountBeadWorkshop3d(container, options = {}) {
 
   const scene = new THREE.Scene();
 
-  const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 180);
-  const camDist = Math.max(size * 1.45, 16);
+  const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, Math.max(260, size * 8));
+  const camDist = Math.max(size * 1.38, 16);
   camera.position.set(camDist * 0.65, camDist * 0.78, camDist * 0.92);
 
   let renderer;
@@ -156,7 +156,7 @@ export function mountBeadWorkshop3d(container, options = {}) {
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
   controls.minDistance = 6;
-  controls.maxDistance = Math.max(size * 3.4, 42);
+  controls.maxDistance = Math.max(size * 3.6, 48);
   controls.maxPolarAngle = Math.PI * 0.485;
   controls.target.set(0, 1.2, 0);
   controls.update();
@@ -335,8 +335,9 @@ export function mountBeadWorkshop3d(container, options = {}) {
   boardMesh.receiveShadow = true;
   workGroup.add(boardMesh);
 
-  // 钉板平面小塑料钉
-  const pinGeo = track(new THREE.CylinderGeometry(0.105, 0.125, 0.24, 10));
+  // 钉板平面小塑料钉（超大尺寸自动优化分段数保持 60fps 丝滑）
+  const pinSegments = size >= 29 ? 7 : 10;
+  const pinGeo = track(new THREE.CylinderGeometry(0.105, 0.125, 0.24, pinSegments));
   const pinMat = track(new THREE.MeshStandardMaterial({ color: theme.pin, roughness: 0.48 }));
   const pinInst = new THREE.InstancedMesh(pinGeo, pinMat, size * size);
   const tmpDummy = new THREE.Object3D();
@@ -372,7 +373,7 @@ export function mountBeadWorkshop3d(container, options = {}) {
       clearcoatRoughness: 0.15
     })
   );
-  const maxBeads = Math.min(size * size * MAX_VOXEL_LAYERS, 16000);
+  const maxBeads = Math.min(size * size * MAX_VOXEL_LAYERS, 24000);
   const beadInst = new THREE.InstancedMesh(beadGeo, beadMat, maxBeads);
   beadInst.castShadow = true;
   beadInst.receiveShadow = true;
