@@ -616,12 +616,78 @@ body.page-my-world .topbar {
   box-shadow: 0 8px 24px rgba(70, 58, 86, 0.14);
 }
 
-.u3d-fs-body.is-3d-body #mic-wave-host,
+.u3d-fs-body.is-3d-body #mic-wave-host {
+  position: absolute;
+  left: 50%;
+  bottom: 82px;
+  transform: translateX(-50%);
+  z-index: 16;
+  width: min(560px, calc(100vw - 32px));
+}
+
 .u3d-fs-body.is-3d-body .speech-score-card {
+  position: absolute;
+  top: 66px;
+  right: 18px;
+  z-index: 16;
+  width: min(370px, calc(100vw - 36px));
+  margin: 0 !important;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 10px 28px rgba(70, 58, 86, 0.16);
+}
+
+.speech-score-card {
   position: relative;
-  z-index: 15;
-  width: min(640px, calc(100vw - 32px));
-  margin: 62px auto 0;
+}
+
+.speech-score-compact {
+  padding: 12px 14px !important;
+}
+
+.score-compact-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.score-compact-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 900;
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+
+.score-compact-meta {
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: var(--muted);
+  background: #F5F1F8;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.score-compact-tip {
+  margin-top: 5px;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.score-close-btn {
+  width: 26px;
+  height: 26px;
+  font-size: 0.78rem;
+  flex-shrink: 0;
+}
+
+.score-close-abs {
+  position: absolute;
+  top: 10px;
+  right: 10px;
 }
 
 /* 经典单元页内嵌 3D 舞台仍保持优雅圆角容器 */

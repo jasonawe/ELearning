@@ -181,6 +181,9 @@ export function renderStageCards(panel, unit, { scope, switchStage }) {
     handleMic(e.currentTarget);
   });
 
+  document.getElementById("btn-score-close")?.addEventListener("click", () => {
+    store.setUi({ lastSpeechResult: null }, "view");
+  });
   const compareListenBtn = document.getElementById("btn-score-compare-listen");
   if (compareListenBtn) {
     compareListenBtn.addEventListener("click", () => speak(w.word));

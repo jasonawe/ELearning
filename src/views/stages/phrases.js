@@ -234,6 +234,9 @@ export function renderStagePhrases(panel, unit, { scope, switchStage }) {
   });
 
   if (speechScoreHtml && activeSpeechTarget) {
+    document.getElementById("btn-score-close")?.addEventListener("click", () => {
+      store.setUi({ lastSpeechResult: null }, "view");
+    });
     document.getElementById("btn-score-compare-listen")?.addEventListener("click", () => {
       speak(activeSpeechTarget);
     });

@@ -119,7 +119,10 @@ function renderCards3d(panel, unit, { scope }) {
     });
   });
 
-  // 评分卡片内回放/重读按钮
+  // 评分卡片内回放/重读/关闭按钮
+  document.getElementById("btn-score-close")?.addEventListener("click", () => {
+    store.setUi({ lastSpeechResult: null }, "view");
+  });
   document.getElementById("btn-score-compare-listen")?.addEventListener("click", () => speak(w.word));
   document.getElementById("btn-score-play-mine")?.addEventListener("click", () => {
     const url = store.getUi().lastSpeechResult?.audioUrl;
@@ -222,6 +225,9 @@ function renderPhrases3d(panel, unit, { scope }) {
     });
   });
 
+  document.getElementById("btn-score-close")?.addEventListener("click", () => {
+    store.setUi({ lastSpeechResult: null }, "view");
+  });
   document.getElementById("btn-score-compare-listen")?.addEventListener("click", () => speak(cur.en));
   document.getElementById("btn-score-play-mine")?.addEventListener("click", () => {
     const url = store.getUi().lastSpeechResult?.audioUrl;

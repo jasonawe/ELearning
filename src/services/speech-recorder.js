@@ -41,53 +41,27 @@ export function renderSpeechScoreHtml(targetText, lastResult = store.getUi().las
     };
     const reasonText =
       errReasonMap[res.speechError] ||
-      `浏览器语音识别未返回结果（原因：${escapeHtml(res.speechError || "未知")}），可回放对比标准音自查。`;
+      `语音识别未返回文字（${escapeHtml(res.speechError || "请重试")}），可回放对比标准音自查。`;
     return `
-      <div class="speech-score-card score-mid">
-        <div class="score-hero-row">
-          <div class="score-ring-wrap">
-            <svg class="score-ring-svg" viewBox="0 0 86 86">
-              <circle class="score-ring-bg" cx="43" cy="43" r="36"></circle>
-              <circle class="score-ring-fg" cx="43" cy="43" r="36"
-                      stroke="${res.rankColor}"
-                      stroke-dasharray="226.2"
-                      stroke-dashoffset="${(226.2 * (1 - res.loudness / 100)).toFixed(1)}"></circle>
-            </svg>
-            <div class="score-ring-center">
-              <span class="score-ring-num" style="font-size:1.35rem;">🎙️</span>
-              <span class="score-rank-tag" style="background:${res.rankColor}">原声自查</span>
-            </div>
+      <div class="speech-score-card speech-score-compact score-mid">
+        <div class="score-compact-head">
+          <div class="score-compact-title">
+            <span>🎙️ 已录原声</span>
+            <span class="score-compact-meta">🔊 ${res.loudness}% · ⏱️ ${secStr}s</span>
           </div>
-
-          <div style="flex:1;">
-            <div style="font-weight:900; font-size:1.02rem; margin-bottom:4px;">${res.stars} ${escapeHtml(res.comment)}</div>
-            <div style="font-size:0.8rem; color:var(--muted); font-weight:700; line-height:1.45;">
-              ⚠️ <b>本次未打分</b>：${reasonText}
-            </div>
-          </div>
+          <button type="button" class="icon-btn score-close-btn" id="btn-score-close" aria-label="关闭反馈" title="关闭">✕</button>
         </div>
-
-        <div class="sub-metrics-grid" style="grid-template-columns: repeat(2, 1fr);">
-          <div class="sub-metric-box">
-            <div class="sub-metric-head"><span>🔊 录音音量</span><span>${res.loudness}%</span></div>
-            <div class="sub-metric-bar"><div class="sub-metric-fill" style="width:${res.loudness}%; background:#CE849B;"></div></div>
-          </div>
-          <div class="sub-metric-box">
-            <div class="sub-metric-head"><span>⏱️ 录音时长</span><span>${secStr} 秒</span></div>
-            <div class="sub-metric-bar"><div class="sub-metric-fill" style="width:${Math.min(100, Math.round((res.spokenMs || 0) / 30))}%; background:#769EC4;"></div></div>
-          </div>
-        </div>
-
-        <div class="score-actions">
-          <div style="display:flex; flex-wrap:wrap; gap:8px;">
-            <button class="btn btn-secondary btn-sm" id="btn-score-compare-listen">🔊 听标准音</button>
+        <div class="score-compact-tip" title="${escapeHtml(reasonText)}">⚠️ 未打分：${reasonText}</div>
+        <div class="score-actions" style="margin-top:8px;">
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-score-compare-listen">🔊 标准音</button>
             ${
               res.audioUrl
-                ? `<button class="btn btn-warning btn-sm" id="btn-score-play-mine">🎧 听我刚才的录音</button>`
+                ? `<button type="button" class="btn btn-warning btn-sm" id="btn-score-play-mine">🎧 我的录音</button>`
                 : ""
             }
           </div>
-          <button class="btn btn-mic btn-sm" id="btn-score-retry">🎤 重新录制</button>
+          <button type="button" class="btn btn-mic btn-sm" id="btn-score-retry">🎤 重录</button>
         </div>
       </div>
     `;
@@ -105,6 +79,7 @@ export function renderSpeechScoreHtml(targetText, lastResult = store.getUi().las
 
   return `
     <div class="speech-score-card score-${res.level}">
+      <button type="button" class="icon-btn score-close-btn score-close-abs" id="btn-score-close" aria-label="关闭反馈" title="关闭">✕</button>
       <div class="score-hero-row">
         <div class="score-ring-wrap">
           <svg class="score-ring-svg" viewBox="0 0 86 86">
