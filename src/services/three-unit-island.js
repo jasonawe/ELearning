@@ -664,12 +664,12 @@ export function mountUnitIslandScene(container, unitConfig, options = {}) {
   ];
   const bubbleWords = (unitConfig.words || []).slice(0, 6);
   const bubbleSpots = [
-    { x: -6.8, y: 4.5, z: -5.2 },
-    { x: -3.2, y: 5.5, z: -6.8 },
-    { x: 3.2, y: 5.5, z: -6.8 },
-    { x: 6.8, y: 4.5, z: -5.2 },
-    { x: -7.2, y: 4.0, z: 0.6 },
-    { x: 7.2, y: 4.0, z: 0.6 }
+    { x: -7.6, y: 4.4, z: -4.2 },
+    { x: -5.5, y: 6.1, z: -7.2 },
+    { x: 5.5, y: 6.1, z: -7.2 },
+    { x: 7.6, y: 4.4, z: -4.2 },
+    { x: -7.6, y: 3.8, z: 1.2 },
+    { x: 7.6, y: 3.8, z: 1.2 }
   ];
   bubbleWords.forEach((wObj, idx) => {
     const sp = bubbleSpots[idx];
