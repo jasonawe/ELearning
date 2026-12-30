@@ -1,24 +1,18 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { store } from "../store/index.js";
+import { createBeadGeometryByShape } from "../utils/bead-geometry.js";
 
 function createVoxelBeadGeometry(outerR = 0.44, innerR = 0.16, height = 0.72) {
-  const shape = new THREE.Shape();
-  shape.absarc(0, 0, outerR, 0, Math.PI * 2, false);
-  const hole = new THREE.Path();
-  hole.absarc(0, 0, innerR, 0, Math.PI * 2, true);
-  shape.holes.push(hole);
-
-  const geo = new THREE.ExtrudeGeometry(shape, {
-    depth: height,
-    bevelEnabled: true,
+  const beadShape = store.getState().beadShape || "round";
+  return createBeadGeometryByShape(beadShape, {
+    outerR,
+    innerR,
+    height,
     bevelThickness: 0.06,
     bevelSize: 0.04,
-    bevelSegments: 2,
-    curveSegments: 14
+    upright: true
   });
-  geo.rotateX(-Math.PI / 2);
-  geo.translate(0, 0.06, 0);
-  return geo;
 }
 
 function createStationLabel(line1, line2 = "", accent = "#CE849B", scaleW = 3.0) {

@@ -236,4 +236,21 @@ describe("src/store 集中式状态管理", () => {
     expect(store.getState().blindBoxes).toBe(0);
     expect(store.actions.openBlindBox()).toEqual({ ok: false, reason: "empty" });
   });
+
+  it("拼豆造型支持切换圆豆/方豆/星豆/爱豆并持久化", () => {
+    const backend = createMemoryBackend();
+    const store = createStore({ storage: createStorage(backend), today: () => "2026-12-30" });
+    expect(store.getState().beadShape).toBe("round");
+
+    expect(store.actions.cycleBeadShape().id).toBe("square");
+    expect(store.actions.cycleBeadShape().id).toBe("star");
+    expect(store.actions.cycleBeadShape().id).toBe("heart");
+    expect(store.actions.cycleBeadShape().id).toBe("round");
+
+    expect(store.actions.setBeadShape("star").id).toBe("star");
+    expect(JSON.parse(backend.getItem(STORAGE_KEY)).beadShape).toBe("star");
+
+    // 非法造型回退为默认 round
+    expect(store.actions.setBeadShape("invalid").id).toBe("round");
+  });
 });

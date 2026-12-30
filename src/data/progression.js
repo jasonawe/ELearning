@@ -86,6 +86,13 @@ export const CHARM_STYLES = [
   { id: "cat", icon: "🐱", name: "萌系猫耳扣", color: "#A78BFA" }
 ];
 
+export const BEAD_SHAPES = [
+  { id: "round", icon: "⚪", name: "经典圆豆" },
+  { id: "square", icon: "🟦", name: "复古方豆" },
+  { id: "star", icon: "⭐", name: "梦幻星豆" },
+  { id: "heart", icon: "💖", name: "甜心爱豆" }
+];
+
 export const STAGE_3D_BACKGROUNDS = [
   {
     id: "aurora",

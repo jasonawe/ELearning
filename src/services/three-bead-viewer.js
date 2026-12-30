@@ -1,46 +1,20 @@
 // Three.js 物理级 3D 拼豆渲染引擎（PBR 清漆塑料材质 + InstancedMesh 60fps 实例化 + OrbitControls 惯性轨道）
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { store } from "../store/index.js";
+import { createBeadGeometryByShape } from "../utils/bead-geometry.js";
 import { getBeadInfo } from "../utils/image-to-bead.js";
 
-/**
- * 构建真实中空倒角拼豆几何体：
- * - 未熨烫：标准圆柱中空豆（外径 0.46，内孔 0.17）
- * - 已熨烫：热熔微圆角方豆（外轮廓融合，内孔收缩至 0.08）
- */
-function createPerlerBeadGeometry(isIroned) {
-  const shape = new THREE.Shape();
-  if (isIroned) {
-    const r = 0.485;
-    const cr = 0.21;
-    shape.moveTo(-r + cr, -r);
-    shape.lineTo(r - cr, -r);
-    shape.quadraticCurveTo(r, -r, r, -r + cr);
-    shape.lineTo(r, r - cr);
-    shape.quadraticCurveTo(r, r, r - cr, r);
-    shape.lineTo(-r + cr, r);
-    shape.quadraticCurveTo(-r, r, -r, r - cr);
-    shape.lineTo(-r, -r + cr);
-    shape.quadraticCurveTo(-r, -r, -r + cr, -r);
-  } else {
-    shape.absarc(0, 0, 0.46, 0, Math.PI * 2, false);
-  }
-
-  const hole = new THREE.Path();
-  hole.absarc(0, 0, isIroned ? 0.085 : 0.175, 0, Math.PI * 2, true);
-  shape.holes.push(hole);
-
-  const depth = isIroned ? 0.36 : 0.48;
-  const geom = new THREE.ExtrudeGeometry(shape, {
-    depth,
-    bevelEnabled: true,
+function createPerlerBeadGeometry(isIroned, beadShape = "round") {
+  return createBeadGeometryByShape(beadShape, {
+    outerR: 0.46,
+    innerR: 0.175,
+    height: isIroned ? 0.36 : 0.48,
     bevelThickness: isIroned ? 0.08 : 0.055,
     bevelSize: isIroned ? 0.05 : 0.04,
-    bevelSegments: 3,
-    curveSegments: isIroned ? 12 : 20
+    isIroned,
+    upright: false
   });
-  geom.center();
-  return geom;
 }
 
 function buildStarPath(outerR, innerR, points = 5, isHole = false) {
@@ -299,7 +273,8 @@ export function mountThreeBeadViewer(container, options = {}) {
   const halfRows = (rows - 1) / 2;
 
   // 1. 实例化渲染全部 3D 中空倒角拼豆（预分配最大容量，支持 3D 实时放豆/擦豆 0.2ms 刷新！）
-  const beadGeom = createPerlerBeadGeometry(isIroned);
+  const activeBeadShape = options.beadShape || store.getState().beadShape || "round";
+  const beadGeom = createPerlerBeadGeometry(isIroned, activeBeadShape);
   const beadMat = new THREE.MeshPhysicalMaterial({
     color: 0xffffff,
     roughness: isIroned ? 0.16 : 0.24,

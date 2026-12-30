@@ -1,8 +1,9 @@
 import { BEAD_PATTERNS } from "../data/patterns.js";
-import { CHARM_STYLES, STAGE_3D_BACKGROUNDS } from "../data/progression.js";
+import { BEAD_SHAPES, CHARM_STYLES, STAGE_3D_BACKGROUNDS } from "../data/progression.js";
 import { store } from "../store/index.js";
+import { playSfx } from "../services/audio.js";
 import { mountThreeBeadViewer } from "../services/three-bead-viewer.js";
-import { escapeHtml } from "../utils/dom.js";
+import { escapeHtml, showToast } from "../utils/dom.js";
 import { getBeadInfo } from "../utils/image-to-bead.js";
 
 let lastHero3dConfig = null;
@@ -167,11 +168,15 @@ export function build3dBoardHtml(placedMap, isIroned, titleText, options = {}) {
     ? `🧊 3D 交互拼豆 · 左键点钉放豆 · 右键擦豆 · 拖动旋转 · ${escapeHtml(titleText)}`
     : `🧊 3D 物理渲染 · 拖动旋转 · 滚轮缩放 · ${escapeHtml(titleText)}`;
 
+  const curShapeId = store.getState().beadShape || "round";
+  const curBeadShape = BEAD_SHAPES.find((s) => s.id === curShapeId) || BEAD_SHAPES[0];
+
   return `
     <div class="scene-3d-stage ${nightGlow ? "night-glow" : ""}" id="scene-3d-stage" style="background:${bgPreset.cssBg};">
       <div class="stage-3d-badge">${badgeHint}</div>
       <div class="three-mount-box three-mount-main" id="three-board-mount"></div>
       <div class="controls-3d-bar">
+        <button class="btn btn-ghost btn-sm" id="btn-3d-bead-shape" title="切换拼豆形状：圆豆 / 方豆 / 星豆 / 爱豆">${curBeadShape.icon} ${escapeHtml(curBeadShape.name)}</button>
         <button class="btn btn-ghost btn-sm" id="btn-3d-zoom-in">🔍 放大</button>
         <button class="btn btn-ghost btn-sm" id="btn-3d-zoom-out">🔎 缩小</button>
         <button class="btn btn-ghost btn-sm" id="btn-3d-spin">${lastBoard3dConfig.autoSpin ? "⏸️ 暂停旋转" : "🔄 自动旋转"}</button>
@@ -202,6 +207,11 @@ export function bind3dStageEvents(container, scope) {
     });
   }
 
+  container.querySelector("#btn-3d-bead-shape")?.addEventListener("click", () => {
+    playSfx("pop");
+    const next = store.actions.cycleBeadShape();
+    showToast(`${next.icon} 已切换拼豆造型：${next.name}！`);
+  });
   container.querySelector("#btn-3d-zoom-in")?.addEventListener("click", () => viewer.zoomBy(0.82));
   container.querySelector("#btn-3d-zoom-out")?.addEventListener("click", () => viewer.zoomBy(1.22));
 

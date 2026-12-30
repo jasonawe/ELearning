@@ -1,5 +1,5 @@
 import { BEAD_WORLD_SCENES } from "../data/bead-worlds.js";
-import { DAILY_GOAL } from "../data/progression.js";
+import { BEAD_SHAPES, DAILY_GOAL } from "../data/progression.js";
 import { store } from "../store/index.js";
 import {
   getCurrentBook,
@@ -22,6 +22,7 @@ export function renderHome3dWorld(main, scope, { openUnit }) {
   const { cur: lvl } = getCurrentLevelInfo(state);
   const bbCount = state.blindBoxes || 0;
   const todoBadge = bbCount + state.mistakes.length + getDueReviewWords(state).length;
+  const curBeadShape = BEAD_SHAPES.find((s) => s.id === (state.beadShape || "round")) || BEAD_SHAPES[0];
 
   const hubUnits = book.units.map((u) => {
     const doneWords = u.words.filter((w) => state.mastered[`${u.id}:${w.word}`]).length;
@@ -67,6 +68,9 @@ export function renderHome3dWorld(main, scope, { openUnit }) {
         </div>
 
         <div class="bw-hud-right">
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-hub-bead-shape" title="切换拼豆形状：经典圆豆 / 复古方豆 / 梦幻星豆 / 甜心爱豆">
+            ${curBeadShape.icon} ${escapeHtml(curBeadShape.name)}
+          </button>
           <button type="button" class="btn btn-primary btn-sm" id="btn-hub-myworld" title="传送至我的拼豆世界 3D（复习、错题罐、作品墙、奖品屋、盲盒）">
             🏡 我的世界 3D${todoBadge > 0 ? ` (${todoBadge})` : ""}
           </button>
@@ -216,6 +220,11 @@ export function renderHome3dWorld(main, scope, { openUnit }) {
     if (store.actions.setBook(e.target.value)) {
       showToast(`已切换教材：${getCurrentBook(store.getState()).name}`);
     }
+  });
+  document.getElementById("btn-hub-bead-shape")?.addEventListener("click", () => {
+    playSfx("pop");
+    const next = store.actions.cycleBeadShape();
+    showToast(`${next.icon} 已切换拼豆造型：${next.name}！`);
   });
   document.getElementById("btn-hub-myworld")?.addEventListener("click", teleportToMyWorld);
   document.getElementById("btn-hub-classic")?.addEventListener("click", () => {

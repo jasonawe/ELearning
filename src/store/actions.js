@@ -1,5 +1,5 @@
 import { BOOKS_DATA } from "../data/books/index.js";
-import { BLIND_BOX_REWARDS, DAILY_GOAL, DEFAULT_PRIZES, REVIEW_DAYS, THEMES } from "../data/progression.js";
+import { BEAD_SHAPES, BLIND_BOX_REWARDS, DAILY_GOAL, DEFAULT_PRIZES, REVIEW_DAYS, THEMES } from "../data/progression.js";
 import { countIronedTotal, getCurrentBook, getUnitBoard, getUnitStageStatus } from "./selectors.js";
 
 export function createActions({ state, ui, persist, notify, now, today }) {
@@ -381,6 +381,20 @@ export function createActions({ state, ui, persist, notify, now, today }) {
 
     toggleStageMode() {
       return this.setStageMode(state.stageMode === "3d" ? "classic" : "3d");
+    },
+
+    setBeadShape(shapeId) {
+      const found = BEAD_SHAPES.find((s) => s.id === shapeId) || BEAD_SHAPES[0];
+      state.beadShape = found.id;
+      persist();
+      notify("view");
+      return found;
+    },
+
+    cycleBeadShape() {
+      const idx = BEAD_SHAPES.findIndex((s) => s.id === (state.beadShape || "round"));
+      const next = BEAD_SHAPES[(idx + 1) % BEAD_SHAPES.length];
+      return this.setBeadShape(next.id);
     },
 
     cycleTheme() {

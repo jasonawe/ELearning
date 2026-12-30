@@ -1,28 +1,21 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { store } from "../store/index.js";
+import { createBeadGeometryByShape } from "../utils/bead-geometry.js";
 
 /**
- * 创建经典中空倒角拼豆体素几何体（用于 3D 拼豆小镇的地面、树木、小屋与角色）
+ * 创建经典中空倒角拼豆体素几何体（支持圆豆/方豆/星豆/爱豆）
  */
 function createVoxelBeadGeometry(outerR = 0.44, innerR = 0.16, height = 0.72) {
-  const shape = new THREE.Shape();
-  shape.absarc(0, 0, outerR, 0, Math.PI * 2, false);
-  const hole = new THREE.Path();
-  hole.absarc(0, 0, innerR, 0, Math.PI * 2, true);
-  shape.holes.push(hole);
-
-  const geo = new THREE.ExtrudeGeometry(shape, {
-    depth: height,
-    bevelEnabled: true,
+  const beadShape = store.getState().beadShape || "round";
+  return createBeadGeometryByShape(beadShape, {
+    outerR,
+    innerR,
+    height,
     bevelThickness: 0.06,
     bevelSize: 0.04,
-    bevelSegments: 2,
-    curveSegments: 14
+    upright: true
   });
-  // 让圆柱轴向朝 +Y（立在地面上）
-  geo.rotateX(-Math.PI / 2);
-  geo.translate(0, 0.06, 0);
-  return geo;
 }
 
 /**
