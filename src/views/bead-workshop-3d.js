@@ -12,6 +12,8 @@ import {
 } from "../utils/bead-voxel.js";
 import { FULL_PHOTO_PALETTE, getBeadInfo } from "../utils/image-to-bead.js";
 import { escapeHtml, showToast } from "../utils/dom.js";
+import { renderBgmButtonHtml } from "../services/bgm.js";
+import { renderFullscreenButtonHtml } from "../utils/fullscreen.js";
 
 const COLOR_GROUPS = [
   { id: "all", label: "全部72" },
@@ -151,6 +153,8 @@ export function renderFull3dWorkshop(main, scope, { onExit, onSwitchClassic }) {
           <button type="button" class="btn btn-secondary btn-sm" id="btn-ws3d-classic" title="切换回经典分栏工坊（含 2D 画板、照片转图纸、图鉴）">
             📋 经典工坊
           </button>
+          ${renderBgmButtonHtml()}
+          ${renderFullscreenButtonHtml()}
         </div>
       </header>
 

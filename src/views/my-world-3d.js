@@ -4,6 +4,8 @@ import { countIronedTotal, getCurrentLevelInfo, getDueReviewWords } from "../sto
 import { playSfx } from "../services/audio.js";
 import { mountMyWorldScene } from "../services/three-my-world.js";
 import { escapeHtml, playTeleportTransition, showToast } from "../utils/dom.js";
+import { renderBgmButtonHtml } from "../services/bgm.js";
+import { renderFullscreenButtonHtml } from "../utils/fullscreen.js";
 
 export function openMyWorld3d() {
   store.setUi({ page: "my-world" }, "view");
@@ -86,6 +88,8 @@ export function renderMyWorld3d(
           <button type="button" class="btn btn-ghost btn-sm" id="btn-mw-world-bg" title="切换 3D 场景背景主题">${curWorldBg.icon} ${escapeHtml(curWorldBg.name)}</button>
           <button type="button" class="btn btn-ghost btn-sm" id="btn-mw-bead-shape" title="切换拼豆形状：圆豆 / 方豆 / 星豆 / 爱豆">${curBeadShape.icon} ${escapeHtml(curBeadShape.name)}</button>
           <button type="button" class="btn btn-ghost btn-sm" id="btn-mw-reset-cam">🧭 重置视角</button>
+          ${renderBgmButtonHtml()}
+          ${renderFullscreenButtonHtml()}
         </div>
       </div>
 

@@ -4,6 +4,7 @@ import { BEAD_MISSIONS, CHARM_STYLES, STAGE_3D_BACKGROUNDS } from "../data/progr
 import { store } from "../store/index.js";
 import { countClearedUnits, getCurrentBook, getPatternUnlockInfo, getUnitBoard } from "../store/selectors.js";
 import { playSfx, speak } from "../services/audio.js";
+import { renderBgmButtonHtml } from "../services/bgm.js";
 import { burstBeadParticles } from "../services/fx-canvas.js";
 import {
   applyBeadStroke,
@@ -929,7 +930,8 @@ export function renderBeadStudio(main, scope) {
           }
           <span class="studio-bead-chip" id="studio-bead-chip" title="通过学英语闯关赚取的可用拼豆库存">🫧 <span id="studio-bead-num">${state.beads}</span> · ✨${state.rareBeads}</span>
           <button class="btn btn-primary btn-sm" id="btn-studio-enter-full3d" title="进入 100% 全屏沉浸式 3D 多层立体拼豆工坊">🧊 全 3D 立体工坊</button>
-          <button class="btn btn-ghost btn-sm" id="btn-studio-fullscreen">⛶ ${document.fullscreenElement ? "退出全屏" : "浏览器全屏"}</button>
+          ${renderBgmButtonHtml()}
+          <button class="btn btn-ghost btn-sm" id="btn-studio-fullscreen" data-fullscreen-toggle="1">${document.fullscreenElement ? "🗗 退出全屏" : "⛶ 全屏"}</button>
         </div>
       </header>
 
@@ -977,14 +979,6 @@ export function renderBeadStudio(main, scope) {
     playSfx("pop");
     store.setUi({ studioFull3d: true, studioMode: "3d", studio3dReadonly: false }, "view");
     showToast("🧊 已进入全 3D 沉浸式多层立体拼豆工坊！");
-  });
-
-  document.getElementById("btn-studio-fullscreen").addEventListener("click", () => {
-    if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen?.().catch(() => showToast("当前浏览器不支持原生全屏"));
-    } else {
-      document.exitFullscreen?.().catch(() => {});
-    }
   });
 
   const syncBeadCounters = (placedCountNow = null) => {

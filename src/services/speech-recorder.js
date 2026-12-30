@@ -1,6 +1,7 @@
 import { store } from "../store/index.js";
 import { escapeHtml, showToast } from "../utils/dom.js";
 import { getAudioCtx, playSfx } from "./audio.js";
+import { setBgmRecordingMute } from "./bgm.js";
 import { burstBeadParticles } from "./fx-canvas.js";
 import { computeSpeakDurationMs, evaluatePronunciation } from "./speech-scoring.js";
 
@@ -21,6 +22,7 @@ export function stopActiveSpeech() {
     activeMicCleanup();
     activeMicCleanup = null;
   }
+  setBgmRecordingMute(false);
 }
 
 export function renderSpeechScoreHtml(targetText, lastResult = store.getUi().lastSpeechResult) {
@@ -146,6 +148,7 @@ export function renderSpeechScoreHtml(targetText, lastResult = store.getUi().las
 
 export function startSpeakCheck(targetText, btnEl, onResult) {
   stopActiveSpeech();
+  setBgmRecordingMute(true);
 
   const origText = btnEl.textContent;
   btnEl.classList.add("listening");
@@ -275,6 +278,7 @@ export function startSpeakCheck(targetText, btnEl, onResult) {
 
     const spokenMs = Date.now() - startedAt;
     const audioUrl = await stopMediaAndGetUrl();
+    setBgmRecordingMute(false);
     const result = evaluatePronunciation(targetText, recAlternatives, peakVolume, spokenMs);
     result.audioUrl = audioUrl;
     if (result.offlineMode) {
@@ -305,6 +309,7 @@ export function startSpeakCheck(targetText, btnEl, onResult) {
 
   activeMicCleanup = () => {
     finished = true;
+    setBgmRecordingMute(false);
     if (rafId) cancelAnimationFrame(rafId);
     if (autoStopTimer) clearTimeout(autoStopTimer);
     if (countdownTimer) clearInterval(countdownTimer);

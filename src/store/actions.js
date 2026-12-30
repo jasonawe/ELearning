@@ -429,6 +429,20 @@ export function createActions({ state, ui, persist, notify, now, today }) {
       return state.slowSpeech;
     },
 
+    toggleBgm() {
+      state.bgmEnabled = !state.bgmEnabled;
+      persist();
+      notify("topbar");
+      return state.bgmEnabled;
+    },
+
+    setBgmEnabled(enabled) {
+      state.bgmEnabled = Boolean(enabled);
+      persist();
+      notify("topbar");
+      return state.bgmEnabled;
+    },
+
     recordMatchBest(unitId, seconds) {
       const prev = state.matchBest[unitId];
       if (!prev || seconds < prev) {

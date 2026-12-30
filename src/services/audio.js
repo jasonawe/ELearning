@@ -171,6 +171,21 @@ let activeUtterance = null;
 let activeAudioEl = null;
 let speakSeq = 0;
 let pendingSpeakTimer = null;
+let speakingListener = null;
+
+export function setSpeakingListener(fn) {
+  speakingListener = typeof fn === "function" ? fn : null;
+}
+
+function notifySpeaking(active) {
+  if (speakingListener) {
+    try {
+      speakingListener(Boolean(active));
+    } catch {
+      // ignore
+    }
+  }
+}
 
 export function isSpeaking() {
   if (activeAudioEl && !activeAudioEl.paused && !activeAudioEl.ended) return true;
@@ -204,6 +219,7 @@ export function stopSpeaking() {
       // ignore
     }
   }
+  notifySpeaking(false);
 }
 
 /**
@@ -289,6 +305,7 @@ function speakWithBrowserSynth(chunks, startIdx, seq, profile, finalRate) {
         speakChunkAt(idx + 1, useFallbackDefault);
       } else if (activeUtterance === utter) {
         activeUtterance = null;
+        notifySpeaking(false);
       }
     };
     utter.onerror = (ev) => {
@@ -297,6 +314,8 @@ function speakWithBrowserSynth(chunks, startIdx, seq, profile, finalRate) {
       const err = ev?.error || "";
       if (!useFallbackDefault && err !== "canceled" && err !== "interrupted" && seq === speakSeq) {
         speakChunkAt(idx, true);
+      } else if (seq === speakSeq) {
+        notifySpeaking(false);
       }
     };
     activeUtterance = utter;
@@ -320,6 +339,7 @@ export function speak(text, options = {}) {
 
   stopSpeaking();
   const seq = speakSeq;
+  notifySpeaking(true);
 
   const profile = inferVoiceProfile(options);
   const isSlow = typeof options.rate === "number" ? options.rate <= 0.78 : Boolean(store.getState().slowSpeech);
@@ -336,7 +356,10 @@ export function speak(text, options = {}) {
   // 在线优先播放真实英式 MP3 音频（彻底规避 macOS/Chrome speechSynthesis 静默卡死问题），失败自动无缝降级到系统语音
   const playOnlineChunk = (idx, urlIdx = 0) => {
     if (seq !== speakSeq || idx >= chunks.length) {
-      if (seq === speakSeq) activeAudioEl = null;
+      if (seq === speakSeq) {
+        activeAudioEl = null;
+        notifySpeaking(false);
+      }
       return;
     }
     const sources = buildOnlineTtsUrls(chunks[idx], isSlow);

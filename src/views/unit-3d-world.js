@@ -6,6 +6,8 @@ import { getCurrentUnit, getUnitBoard, getUnitStageStatus } from "../store/selec
 import { playSfx, speak } from "../services/audio.js";
 import { mountUnitIslandScene } from "../services/three-unit-island.js";
 import { escapeHtml, openModal, playTeleportTransition, showToast } from "../utils/dom.js";
+import { renderBgmButtonHtml } from "../services/bgm.js";
+import { renderFullscreenButtonHtml } from "../utils/fullscreen.js";
 import { getPatternRequiredCells } from "../utils/helpers.js";
 import { createScope } from "../utils/lifecycle.js";
 import { openBeadWorld } from "./bead-world.js";
@@ -145,6 +147,8 @@ export function renderUnit3dWorld(main, scope) {
                    </button>`
                 : ""
             }
+            ${renderBgmButtonHtml()}
+            ${renderFullscreenButtonHtml()}
           </div>
         </div>
         <div class="u3d-fs-body ${isStage3d ? "is-3d-body" : "stage-panel"}" id="u3d-stage-panel"></div>
@@ -212,6 +216,8 @@ export function renderUnit3dWorld(main, scope) {
           <button type="button" class="btn btn-ghost btn-sm" id="btn-u3d-print">🖨️ 默写纸</button>
           <button type="button" class="btn btn-ghost btn-sm" id="btn-u3d-reset-cam">🧭 重置视角</button>
           <button type="button" class="btn btn-secondary btn-sm" id="btn-u3d-classic" title="切换回老版本经典单元页">📋 经典单元页</button>
+          ${renderBgmButtonHtml()}
+          ${renderFullscreenButtonHtml()}
         </div>
       </div>
 

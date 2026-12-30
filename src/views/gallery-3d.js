@@ -8,6 +8,8 @@ import { mountGallery3dScene } from "../services/three-gallery-3d.js";
 import { exportBeadCardPng, importPatternToGrid } from "../utils/bead-canvas.js";
 import { getVoxelGridStats, parseBeadKey } from "../utils/bead-voxel.js";
 import { escapeHtml, showToast } from "../utils/dom.js";
+import { renderBgmButtonHtml } from "../services/bgm.js";
+import { renderFullscreenButtonHtml } from "../utils/fullscreen.js";
 import { openBeadStudio } from "./bead-studio.js";
 import { openClassicGalleryModal } from "./modals/gallery.js";
 
@@ -151,6 +153,8 @@ export function renderGallery3d(main, scope) {
           <button type="button" class="btn btn-secondary btn-sm" id="btn-gal3d-classic" title="打开经典 2D 列表弹窗">
             📋 经典列表
           </button>
+          ${renderBgmButtonHtml()}
+          ${renderFullscreenButtonHtml()}
         </div>
       </header>
 

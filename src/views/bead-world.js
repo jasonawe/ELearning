@@ -6,6 +6,8 @@ import { burstBeadParticles } from "../services/fx-canvas.js";
 import { startSpeakCheck, stopActiveSpeech } from "../services/speech-recorder.js";
 import { mountBeadWorldScene } from "../services/three-bead-world.js";
 import { escapeHtml, showToast } from "../utils/dom.js";
+import { renderBgmButtonHtml } from "../services/bgm.js";
+import { renderFullscreenButtonHtml } from "../utils/fullscreen.js";
 import { rewardBeads } from "./feedback.js";
 import { openBlindBoxModal } from "./modals/blindbox.js";
 
@@ -58,6 +60,8 @@ export function renderBeadWorld(main, scope) {
           <button type="button" class="btn btn-ghost btn-sm" id="btn-bw-world-bg" title="切换 3D 场景背景主题">${curWorldBg.icon} ${escapeHtml(curWorldBg.name)}</button>
           <button type="button" class="btn btn-ghost btn-sm" id="btn-bw-reset-cam">🧭 重置视角</button>
           <button type="button" class="btn btn-primary btn-sm" id="btn-bw-blindbox">🎁 盲盒 (${state.blindBoxes || 0})</button>
+          ${renderBgmButtonHtml()}
+          ${renderFullscreenButtonHtml()}
         </div>
       </div>
 

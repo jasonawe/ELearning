@@ -12,6 +12,8 @@ import {
 import { playSfx, speak } from "../services/audio.js";
 import { mountHomeHubScene } from "../services/three-home-hub.js";
 import { escapeHtml, playTeleportTransition, showToast } from "../utils/dom.js";
+import { renderBgmButtonHtml } from "../services/bgm.js";
+import { renderFullscreenButtonHtml } from "../utils/fullscreen.js";
 import { openBeadStudio } from "./bead-studio.js";
 import { openBeadWorld } from "./bead-world.js";
 import { openMyWorld3d } from "./my-world-3d.js";
@@ -75,6 +77,8 @@ export function renderHome3dWorld(main, scope, { openUnit }) {
             ${curBeadShape.icon} ${escapeHtml(curBeadShape.name)}
           </button>
           <button type="button" class="btn btn-secondary btn-sm" id="btn-hub-classic" title="切换回老版本经典卡片首页">📋 经典首页</button>
+          ${renderBgmButtonHtml()}
+          ${renderFullscreenButtonHtml()}
         </div>
       </div>
 

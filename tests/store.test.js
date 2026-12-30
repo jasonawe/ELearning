@@ -266,4 +266,16 @@ describe("src/store 集中式状态管理", () => {
 
     expect(store.actions.setWorldBg("nonexistent").id).toBe("galaxy");
   });
+
+  it("轻柔背景音乐开关默认开启并支持切换与持久化", () => {
+    const backend = createMemoryBackend();
+    const store = createStore({ storage: createStorage(backend), today: () => "2026-12-30" });
+    expect(store.getState().bgmEnabled).toBe(true);
+
+    expect(store.actions.toggleBgm()).toBe(false);
+    expect(JSON.parse(backend.getItem(STORAGE_KEY)).bgmEnabled).toBe(false);
+
+    expect(store.actions.setBgmEnabled(true)).toBe(true);
+    expect(JSON.parse(backend.getItem(STORAGE_KEY)).bgmEnabled).toBe(true);
+  });
 });

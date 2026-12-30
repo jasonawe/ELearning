@@ -20,6 +20,7 @@ export function defaultPersistedState(today = todayStr()) {
     unitBoxClaimed: {},
     xp: 0,
     slowSpeech: false,
+    bgmEnabled: true,
     mastered: {},
     wordReviews: {},
     dailyDate: today,
@@ -138,6 +139,7 @@ export function migrateState(raw, today = todayStr()) {
   if (!isPlainObject(merged.unitBoxClaimed)) merged.unitBoxClaimed = {};
   if (!Number.isFinite(merged.xp) || merged.xp < 0) merged.xp = 0;
   if (typeof merged.slowSpeech !== "boolean") merged.slowSpeech = false;
+  if (typeof merged.bgmEnabled !== "boolean") merged.bgmEnabled = true;
   if (!isPlainObject(merged.mastered)) merged.mastered = {};
   if (!isPlainObject(merged.wordReviews)) merged.wordReviews = {};
   if (!isPlainObject(merged.matchBest)) merged.matchBest = {};

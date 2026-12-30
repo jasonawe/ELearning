@@ -4,8 +4,10 @@ import { BEAD_PATTERNS } from "./data/patterns.js";
 import { store } from "./store/index.js";
 import { getCurrentBook, getCurrentUnit } from "./store/selectors.js";
 import { stopSpeaking } from "./services/audio.js";
+import { initBgmListener, syncAllBgmButtons } from "./services/bgm.js";
 import { initFxCanvas } from "./services/fx-canvas.js";
 import { bindModalCloseEvents, closeModal } from "./utils/dom.js";
+import { initFullscreenListener, syncAllFullscreenButtons } from "./utils/fullscreen.js";
 import { createScope } from "./utils/lifecycle.js";
 import { buildHashFromUi, parseHashToRoute } from "./utils/router.js";
 import { bindTopbarEvents, updateTopbar } from "./views/topbar.js";
@@ -186,9 +188,13 @@ function renderMain() {
       renderUnit(main, currentViewScope);
     }
   }
+  syncAllFullscreenButtons();
+  syncAllBgmButtons();
 }
 
 initFxCanvas();
+initFullscreenListener();
+initBgmListener();
 bindModalCloseEvents();
 bindTopbarEvents({
   openBlindBoxModal,
