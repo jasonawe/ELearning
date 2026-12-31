@@ -1082,7 +1082,32 @@ body.page-bead-studio .main-view {
     width: 100%;
     border-radius: 12px;
     padding: 7px 10px;
+    font-size: 0.8rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  body:not(.page-bead-studio) .sidebar-mini-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    width: 100%;
+  }
+
+  body:not(.page-bead-studio) .sidebar-mini-pair .pill-btn {
+    padding: 7px 6px;
+    gap: 4px;
     font-size: 0.78rem;
+    justify-content: center;
+    white-space: nowrap;
+  }
+
+  body:not(.page-bead-studio).topbar-collapsed .sidebar-mini-pair {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
   }
 
   body:not(.page-bead-studio).topbar-collapsed .book-select {
