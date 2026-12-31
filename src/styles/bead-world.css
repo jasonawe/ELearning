@@ -791,33 +791,87 @@ body.page-my-world .topbar {
   color: #2B6CB0;
 }
 
-/* ===== 3D 拼豆小镇自由建造模式底部操作坞 ===== */
-.bw-builder-dock {
+/* ===== 3D 拼豆小镇右侧可自动收纳建造抽屉 ===== */
+.bw-builder-drawer {
   position: absolute;
-  left: 50%;
-  bottom: 16px;
-  transform: translateX(-50%);
-  z-index: 14;
+  top: 72px;
+  right: 14px;
+  z-index: 16;
+  width: 262px;
+  max-height: calc(100vh - 96px);
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-end;
   gap: 8px;
-  max-width: calc(100vw - 28px);
-  padding: 10px 16px;
-  border-radius: 22px;
-  background: rgba(255, 252, 249, 0.92);
+  transition: width 0.22s ease, opacity 0.22s ease;
+}
+
+.bw-builder-drawer.hidden {
+  display: none;
+}
+
+.bw-builder-drawer.is-collapsed {
+  width: auto;
+}
+
+.bw-drawer-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bw-builder-drawer.is-collapsed #btn-bw-drawer-pin,
+.bw-builder-drawer.is-collapsed .bw-drawer-body {
+  display: none;
+}
+
+.bw-drawer-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(206, 132, 155, 0.38);
+  background: rgba(255, 252, 249, 0.94);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 20px rgba(45, 38, 64, 0.14);
+  color: #3B3448;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.bw-drawer-body {
+  width: 100%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 20px;
+  background: rgba(255, 252, 249, 0.9);
   backdrop-filter: blur(14px);
-  border: 1.5px solid rgba(206, 132, 155, 0.32);
+  border: 1.5px solid rgba(206, 132, 155, 0.3);
   box-shadow: 0 14px 34px rgba(45, 38, 64, 0.18);
 }
 
-.bw-builder-row,
+.bw-builder-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
 .bw-builder-tray {
   display: flex;
   align-items: center;
-  justify-content: center;
   flex-wrap: wrap;
   gap: 6px;
+  padding: 8px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.62);
+  max-height: 240px;
+  overflow-y: auto;
 }
 
 .bw-color-dot {
@@ -840,15 +894,16 @@ body.page-my-world .topbar {
 }
 
 .bw-builder-hint {
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   font-weight: 700;
   color: #6B647A;
-  text-align: center;
+  line-height: 1.45;
 }
 
 .bw-demolish-tip {
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 800;
   color: #B44564;
-  padding: 4px 10px;
+  padding: 4px 6px;
+  line-height: 1.45;
 }

@@ -126,21 +126,35 @@ export function renderBeadWorld(main, scope) {
         </div>
       </div>
 
-      <!-- 底部建造工具坞（建造模式专属） -->
-      <div class="bw-builder-dock hidden" id="bw-builder-dock">
-        <div class="bw-builder-row">
-          <button type="button" class="btn btn-primary btn-sm" data-bw-tool="block">🧱 砌拼豆 (1豆)</button>
-          <button type="button" class="btn btn-ghost btn-sm" data-bw-tool="prefab">🏠 摆建筑/家具</button>
-          <button type="button" class="btn btn-ghost btn-sm" data-bw-tool="artwork">🎨 摆我的3D作品</button>
-          <button type="button" class="btn btn-ghost btn-sm" data-bw-tool="demolish">🔨 拆除退豆</button>
-          <button type="button" class="btn btn-ghost btn-sm" id="btn-bw-rotate">🔄 旋转 90°</button>
-          <button type="button" class="btn btn-ghost btn-sm" id="btn-bw-clear-builds">🧹 清空退豆</button>
+      <!-- 右侧可自动收纳的建造工具抽屉（建造模式专属） -->
+      <aside class="bw-builder-drawer hidden" id="bw-builder-dock">
+        <div class="bw-drawer-head">
+          <button type="button" class="bw-drawer-tab" id="btn-bw-drawer-toggle" title="展开/收起建造工具栏">
+            <span>🏗️</span>
+            <span id="bw-drawer-tab-label">收起 ▸</span>
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-bw-drawer-pin" title="开启后点击画布建造或移开鼠标会自动收纳工具栏">
+            📌 自动收纳:开
+          </button>
         </div>
-        <div class="bw-builder-tray" id="bw-builder-tray"></div>
-        <div class="bw-builder-hint" id="bw-builder-hint">
-          💡 左键点击地面放方块，点已有方块顶部向上叠层；右键或「🔨 拆除退豆」全额退还拼豆，自动永久保存！
+
+        <div class="bw-drawer-body" id="bw-drawer-body">
+          <div class="bw-builder-row">
+            <button type="button" class="btn btn-primary btn-sm" data-bw-tool="block">🧱 砌拼豆(1豆)</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-bw-tool="prefab">🏠 摆建筑</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-bw-tool="artwork">🎨 3D作品</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-bw-tool="demolish">🔨 拆除</button>
+          </div>
+          <div class="bw-builder-row">
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-bw-rotate" style="flex:1;">🔄 旋转 90°</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-bw-clear-builds" style="flex:1;">🧹 清空退豆</button>
+          </div>
+          <div class="bw-builder-tray" id="bw-builder-tray"></div>
+          <div class="bw-builder-hint" id="bw-builder-hint">
+            💡 点地面放方块，点顶部叠层；移开鼠标或点画布自动收纳，悬停右侧标签随时展开！
+          </div>
         </div>
-      </div>
+      </aside>
 
       <!-- 底部近距离互动提示条 / 词汇卡片 / NPC 对话弹窗 -->
       <div class="bw-bottom-overlay" id="bw-bottom-overlay"></div>
@@ -467,12 +481,72 @@ export function renderBeadWorld(main, scope) {
 
   scope.onCleanup(() => worldApi.dispose());
 
-  // 建造工具托盘渲染
+  // 右侧建造抽屉自动收纳控制
   const builderDock = document.getElementById("bw-builder-dock");
   const exploreDock = document.getElementById("bw-explore-dock");
   const builderTray = document.getElementById("bw-builder-tray");
   const builderHint = document.getElementById("bw-builder-hint");
   const buildToggleBtn = document.getElementById("btn-bw-build-toggle");
+  const drawerToggleBtn = document.getElementById("btn-bw-drawer-toggle");
+  const drawerTabLabel = document.getElementById("bw-drawer-tab-label");
+  const drawerPinBtn = document.getElementById("btn-bw-drawer-pin");
+
+  let drawerCollapsed = false;
+  let drawerAutoCollapse = true;
+  let autoCollapseTimer = null;
+
+  const clearAutoCollapseTimer = () => {
+    if (autoCollapseTimer) {
+      clearTimeout(autoCollapseTimer);
+      autoCollapseTimer = null;
+    }
+  };
+
+  const setDrawerCollapsed = (collapsed) => {
+    drawerCollapsed = Boolean(collapsed);
+    builderDock?.classList.toggle("is-collapsed", drawerCollapsed);
+    if (drawerTabLabel) {
+      drawerTabLabel.textContent = drawerCollapsed ? "◀ 建造栏" : "收起 ▸";
+    }
+  };
+
+  const scheduleAutoCollapse = (delayMs = 1800) => {
+    clearAutoCollapseTimer();
+    if (!isBuildMode || !drawerAutoCollapse || drawerCollapsed) return;
+    autoCollapseTimer = scope.setTimeout(() => {
+      autoCollapseTimer = null;
+      if (isBuildMode && drawerAutoCollapse) setDrawerCollapsed(true);
+    }, delayMs);
+  };
+
+  builderDock?.addEventListener("pointerenter", () => {
+    clearAutoCollapseTimer();
+    if (isBuildMode && drawerCollapsed) {
+      setDrawerCollapsed(false);
+    }
+  });
+  builderDock?.addEventListener("pointerleave", () => {
+    scheduleAutoCollapse(1600);
+  });
+  canvasHost?.addEventListener("pointerdown", () => {
+    if (isBuildMode && drawerAutoCollapse && !drawerCollapsed) {
+      setDrawerCollapsed(true);
+    }
+  });
+  drawerToggleBtn?.addEventListener("click", () => {
+    clearAutoCollapseTimer();
+    playSfx("click");
+    setDrawerCollapsed(!drawerCollapsed);
+  });
+  drawerPinBtn?.addEventListener("click", () => {
+    drawerAutoCollapse = !drawerAutoCollapse;
+    clearAutoCollapseTimer();
+    playSfx("click");
+    drawerPinBtn.textContent = drawerAutoCollapse ? "📌 自动收纳:开" : "📌 已固定展开";
+    drawerPinBtn.classList.toggle("btn-warning", !drawerAutoCollapse);
+    drawerPinBtn.classList.toggle("btn-ghost", drawerAutoCollapse);
+    if (!drawerAutoCollapse) setDrawerCollapsed(false);
+  });
 
   const renderBuilderTray = () => {
     if (!builderTray) return;
@@ -584,12 +658,14 @@ export function renderBeadWorld(main, scope) {
     buildToggleBtn.classList.toggle("btn-primary", isBuildMode);
     buildToggleBtn.classList.toggle("btn-secondary", !isBuildMode);
     builderDock?.classList.toggle("hidden", !isBuildMode);
-    exploreDock?.classList.toggle("hidden", isBuildMode);
     if (isBuildMode) {
+      setDrawerCollapsed(false);
       activeDialog = null;
       overlayEl.innerHTML = "";
       renderBuilderTray();
-      showToast("🏗️ 已进入小镇建造模式！可以自由砌拼豆、摆建筑或放自己的 3D 作品～");
+      showToast("🏗️ 已进入建造模式！右侧建造栏支持点击画布/移开鼠标自动收纳，悬停即展开～");
+    } else {
+      clearAutoCollapseTimer();
     }
   });
   main.querySelectorAll("[data-bw-tool]").forEach((btn) => {
