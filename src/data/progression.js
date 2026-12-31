@@ -95,8 +95,10 @@ export const BEAD_SHAPES = [
 
 export const TOWN_EXPANSION_TIERS = [
   { level: 0, gridSize: 22, name: "阳光拼豆公园", costBeads: 0 },
-  { level: 1, gridSize: 32, name: "繁华拼豆小镇", costBeads: 15 },
-  { level: 2, gridSize: 42, name: "拼豆梦幻大都市", costBeads: 30 }
+  { level: 1, gridSize: 36, name: "繁华拼豆小镇", costBeads: 15 },
+  { level: 2, gridSize: 56, name: "拼豆梦幻大都市", costBeads: 25 },
+  { level: 3, gridSize: 84, name: "拼豆超级王国", costBeads: 40 },
+  { level: 4, gridSize: 126, name: "拼豆无界大世界", costBeads: 60 }
 ];
 
 export const TOWN_PREFAB_ITEMS = [

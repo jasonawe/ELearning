@@ -92,11 +92,14 @@ export function renderBeadWorld(main, scope) {
           <span class="bw-stat-pill" id="bw-stat-npcs">💬 对话 <b>${npcsDoneSet.size}/${totalNpcs}</b></span>
           ${
             nextTier
-              ? `<button type="button" class="btn btn-warning btn-sm" id="btn-bw-expand" title="消耗拼豆扩建小镇领地，解锁大片自由建造新地块">
+              ? `<button type="button" class="btn btn-warning btn-sm" id="btn-bw-expand" title="消耗拼豆扩建小镇领地（最大支持 126×126 无界大世界！）">
                    🗺️ 扩建→${nextTier.gridSize}×${nextTier.gridSize} (${nextTier.costBeads}豆)
                  </button>`
-              : `<span class="bw-stat-pill">🏆 42×42 大都市</span>`
+              : `<span class="bw-stat-pill">🏆 ${curTier.gridSize}×${curTier.gridSize} 无界大世界</span>`
           }
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-bw-camera-mode" title="切换第一视角 / 第三视角（快捷键 V），第一视角拖拽即可环顾四周！">
+            👁️ 第一视角
+          </button>
           <button type="button" class="btn btn-secondary btn-sm" id="btn-bw-build-toggle" title="切换自由建造模式：砌拼豆、摆小屋/樱花树/路灯、摆自己的 3D 作品雕塑">
             🏗️ 建造模式
           </button>
@@ -451,6 +454,14 @@ export function renderBeadWorld(main, scope) {
         updateHudCounts();
         showToast(res.refund > 0 ? `🔨 已拆除并退还 ${res.refund} 颗拼豆！` : "🔨 已收起该 3D 雕塑！");
       }
+    },
+    onCameraModeChange(mode) {
+      const camBtn = document.getElementById("btn-bw-camera-mode");
+      if (camBtn) {
+        camBtn.textContent = mode === "first" ? "🎥 第三视角" : "👁️ 第一视角";
+        camBtn.classList.toggle("btn-primary", mode === "first");
+        camBtn.classList.toggle("btn-ghost", mode !== "first");
+      }
     }
   });
 
@@ -554,6 +565,16 @@ export function renderBeadWorld(main, scope) {
     playSfx("iron");
     burstBeadParticles(48);
     showToast(`🎉 扩建成功！小镇升级为 ${res.tier.gridSize}×${res.tier.gridSize}「${res.tier.name}」，快去新地块盖房子吧！`);
+  });
+  document.getElementById("btn-bw-camera-mode")?.addEventListener("click", () => {
+    playSfx("pop");
+    const nextMode = worldApi.getCameraMode() === "first" ? "third" : "first";
+    worldApi.setCameraMode(nextMode);
+    showToast(
+      nextMode === "first"
+        ? "👁️ 已进入第一视角！拖拽画面环顾四周，WASD 沿视线漫步/飞行，按 V 随时切回"
+        : "🎥 已切换回第三视角全景跟随！"
+    );
   });
   buildToggleBtn?.addEventListener("click", () => {
     isBuildMode = !isBuildMode;
