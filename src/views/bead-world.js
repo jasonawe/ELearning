@@ -1,15 +1,18 @@
 import { getBeadWorldScene } from "../data/bead-worlds.js";
-import { STAGE_3D_BACKGROUNDS } from "../data/progression.js";
+import { BEAD_PALETTE } from "../data/palette.js";
+import { STAGE_3D_BACKGROUNDS, TOWN_EXPANSION_TIERS, TOWN_PREFAB_ITEMS } from "../data/progression.js";
 import { store } from "../store/index.js";
 import { playSfx, speak } from "../services/audio.js";
 import { burstBeadParticles } from "../services/fx-canvas.js";
 import { startSpeakCheck, stopActiveSpeech } from "../services/speech-recorder.js";
 import { mountBeadWorldScene } from "../services/three-bead-world.js";
+import { importPatternToGrid } from "../utils/bead-canvas.js";
 import { escapeHtml, showToast } from "../utils/dom.js";
 import { renderBgmButtonHtml } from "../services/bgm.js";
 import { renderFullscreenButtonHtml } from "../utils/fullscreen.js";
 import { bindPlayerActionPad, renderPlayerActionPadHtml } from "../utils/player-controller.js";
 import { rewardBeads } from "./feedback.js";
+import { collectGalleryExhibits } from "./gallery-3d.js";
 import { openBlindBoxModal } from "./modals/blindbox.js";
 
 export function openBeadWorld(sceneId = "sz26_u1") {
@@ -38,6 +41,34 @@ export function renderBeadWorld(main, scope) {
   const totalNpcs = sceneConfig.npcs.length;
   const curWorldBg = STAGE_3D_BACKGROUNDS.find((b) => b.id === (state.worldBg || "cream")) || STAGE_3D_BACKGROUNDS[0];
 
+  const expLevel = Number(prog.expansionLevel) || 0;
+  const curTier = TOWN_EXPANSION_TIERS[expLevel] || TOWN_EXPANSION_TIERS[0];
+  const nextTier = TOWN_EXPANSION_TIERS[expLevel + 1] || null;
+
+  const userExhibits = collectGalleryExhibits(state);
+  const placeableArtworks =
+    userExhibits.length > 0
+      ? userExhibits
+      : [
+          {
+            id: "demo_bunny",
+            title: "🐰 示例小兔雕塑",
+            placed: importPatternToGrid("bunny", 9),
+            size: 9
+          }
+        ];
+
+  const quickColors = Object.entries(BEAD_PALETTE)
+    .filter(([code]) => code !== ".")
+    .slice(0, 16);
+
+  let isBuildMode = false;
+  let buildTool = "block"; // "block" | "prefab" | "artwork" | "demolish"
+  let buildColor = "R";
+  let buildPrefabId = TOWN_PREFAB_ITEMS[0].id;
+  let buildArtworkIdx = 0;
+  let buildRotY = 0;
+
   scope.onCleanup(stopActiveSpeech);
 
   main.innerHTML = `
@@ -50,14 +81,25 @@ export function renderBeadWorld(main, scope) {
           <button type="button" class="btn btn-ghost btn-sm" id="btn-bw-back">← 返回首页</button>
           <div class="bw-title-pill">
             <span>${sceneConfig.emoji}</span>
-            <b>${sceneConfig.number} · ${escapeHtml(sceneConfig.zhTitle)}</b>
+            <b>${escapeHtml(curTier.name)} (${curTier.gridSize}×${curTier.gridSize})</b>
             <span class="bw-en-sub">${escapeHtml(sceneConfig.title)}</span>
           </div>
+          <span class="bw-stat-pill" id="bw-stat-beads">🫧 <b>${state.beads}</b> 豆</span>
         </div>
 
         <div class="bw-hud-right">
           <span class="bw-stat-pill" id="bw-stat-words">✨ 词汇 <b>${collectedSet.size}/${totalWords}</b></span>
           <span class="bw-stat-pill" id="bw-stat-npcs">💬 对话 <b>${npcsDoneSet.size}/${totalNpcs}</b></span>
+          ${
+            nextTier
+              ? `<button type="button" class="btn btn-warning btn-sm" id="btn-bw-expand" title="消耗拼豆扩建小镇领地，解锁大片自由建造新地块">
+                   🗺️ 扩建→${nextTier.gridSize}×${nextTier.gridSize} (${nextTier.costBeads}豆)
+                 </button>`
+              : `<span class="bw-stat-pill">🏆 42×42 大都市</span>`
+          }
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-bw-build-toggle" title="切换自由建造模式：砌拼豆、摆小屋/樱花树/路灯、摆自己的 3D 作品雕塑">
+            🏗️ 建造模式
+          </button>
           <button type="button" class="btn btn-ghost btn-sm" id="btn-bw-world-bg" title="切换 3D 场景背景主题">${curWorldBg.icon} ${escapeHtml(curWorldBg.name)}</button>
           <button type="button" class="btn btn-ghost btn-sm" id="btn-bw-reset-cam">🧭 重置视角</button>
           <button type="button" class="btn btn-primary btn-sm" id="btn-bw-blindbox">🎁 盲盒 (${state.blindBoxes || 0})</button>
@@ -66,8 +108,8 @@ export function renderBeadWorld(main, scope) {
         </div>
       </div>
 
-      <!-- 左下角操作提示 + 触控/鼠标方向盘 -->
-      <div class="bw-controls-dock">
+      <!-- 左下角操作提示 + 触控/鼠标方向盘（探索模式） -->
+      <div class="bw-controls-dock" id="bw-explore-dock">
         <div class="bw-dpad" aria-label="方向控制">
           <button type="button" class="bw-dpad-btn up" data-vkey="w">▲</button>
           <button type="button" class="bw-dpad-btn left" data-vkey="a">◀</button>
@@ -76,8 +118,24 @@ export function renderBeadWorld(main, scope) {
         </div>
         ${renderPlayerActionPadHtml()}
         <div class="bw-hint-text">
-          <div><b>WASD / 点地面</b> 走动 · <b>空格</b> 二段跳 · <b>F</b> 自由飞行越池塘</div>
+          <div><b>WASD / 点地面</b> 走动 · <b>空格</b> 二段跳 · <b>F</b> 自由飞行 · 点右上角 <b>🏗️ 建造模式</b> 盖房子！</div>
           <div><b>Shift</b> 冲刺 · <b>1/2/3</b> 炫舞 · <b>点发光词汇/NPC</b> 互动</div>
+        </div>
+      </div>
+
+      <!-- 底部建造工具坞（建造模式专属） -->
+      <div class="bw-builder-dock hidden" id="bw-builder-dock">
+        <div class="bw-builder-row">
+          <button type="button" class="btn btn-primary btn-sm" data-bw-tool="block">🧱 砌拼豆 (1豆)</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-bw-tool="prefab">🏠 摆建筑/家具</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-bw-tool="artwork">🎨 摆我的3D作品</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-bw-tool="demolish">🔨 拆除退豆</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-bw-rotate">🔄 旋转 90°</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-bw-clear-builds">🧹 清空退豆</button>
+        </div>
+        <div class="bw-builder-tray" id="bw-builder-tray"></div>
+        <div class="bw-builder-hint" id="bw-builder-hint">
+          💡 左键点击地面放方块，点已有方块顶部向上叠层；右键或「🔨 拆除退豆」全额退还拼豆，自动永久保存！
         </div>
       </div>
 
@@ -98,9 +156,11 @@ export function renderBeadWorld(main, scope) {
     const wEl = document.getElementById("bw-stat-words");
     const nEl = document.getElementById("bw-stat-npcs");
     const bbEl = document.getElementById("btn-bw-blindbox");
+    const beadsEl = document.getElementById("bw-stat-beads");
     if (wEl) wEl.innerHTML = `✨ 词汇 <b>${wCount}/${totalWords}</b>`;
     if (nEl) nEl.innerHTML = `💬 对话 <b>${nCount}/${totalNpcs}</b>`;
     if (bbEl) bbEl.textContent = `🎁 盲盒 (${curState.blindBoxes || 0})`;
+    if (beadsEl) beadsEl.innerHTML = `🫧 <b>${curState.beads}</b> 豆`;
   };
 
   const renderProximityBar = (target) => {
@@ -292,6 +352,9 @@ export function renderBeadWorld(main, scope) {
   const worldApi = mountBeadWorldScene(canvasHost, sceneConfig, {
     collectedIds: collectedSet,
     completedNpcIds: npcsDoneSet,
+    gridSize: curTier.gridSize,
+    customBlocks: prog.customBlocks || {},
+    placedProps: prog.placedProps || [],
     onProximityChange: renderProximityBar,
     onCollect(item) {
       speak(item.word);
@@ -319,14 +382,216 @@ export function renderBeadWorld(main, scope) {
       playSfx("pop");
       speak(npc.steps[0].npcEn, { avatar: npc.avatar, speaker: npc.name });
       showNpcDialogue(npc, 0, null);
+    },
+    onBuildBlock(gx, gz, y, mode) {
+      const key = `${gx},${gz},${y}`;
+      if (mode === "erase") {
+        const res = store.actions.removeTownBlock(sceneConfig.id, key);
+        if (res.ok) {
+          playSfx("click");
+          worldApi.syncCustomBlocks(store.getState().worldProgress?.[sceneConfig.id]?.customBlocks || {});
+          updateHudCounts();
+        }
+      } else {
+        const res = store.actions.placeTownBlock(sceneConfig.id, key, buildColor);
+        if (!res.ok) {
+          playSfx("wrong");
+          showToast("库存拼豆用完啦！快去学英语或拆除旧方块赚豆吧～");
+          return;
+        }
+        playSfx("pop");
+        worldApi.syncCustomBlocks(store.getState().worldProgress?.[sceneConfig.id]?.customBlocks || {});
+        updateHudCounts();
+      }
+    },
+    onBuildProp(gx, gz, rotY) {
+      if (buildTool === "artwork") {
+        const art = placeableArtworks[buildArtworkIdx] || placeableArtworks[0];
+        if (!art) return;
+        const res = store.actions.placeTownProp(sceneConfig.id, {
+          type: "artwork",
+          gx,
+          gz,
+          rotY,
+          artworkTitle: art.title,
+          artworkGrid: art.placed,
+          artworkSize: art.size
+        });
+        if (res.ok) {
+          playSfx("correct");
+          burstBeadParticles(14);
+          worldApi.syncPlacedProps(store.getState().worldProgress?.[sceneConfig.id]?.placedProps || []);
+          updateHudCounts();
+          showToast(`🎨 已在小镇摆放 3D 雕塑「${art.title}」！`);
+        }
+      } else {
+        const def = TOWN_PREFAB_ITEMS.find((p) => p.id === buildPrefabId) || TOWN_PREFAB_ITEMS[0];
+        const res = store.actions.placeTownProp(sceneConfig.id, {
+          type: def.id,
+          gx,
+          gz,
+          rotY
+        });
+        if (!res.ok) {
+          playSfx("wrong");
+          showToast(`摆放「${def.name}」需要 ${def.cost} 颗拼豆，当前库存 ${store.getState().beads} 颗哦～`);
+          return;
+        }
+        playSfx("pop");
+        worldApi.syncPlacedProps(store.getState().worldProgress?.[sceneConfig.id]?.placedProps || []);
+        updateHudCounts();
+        showToast(`${def.icon} 已建造「${def.name}」！（- ${def.cost} 豆）`);
+      }
+    },
+    onRemoveProp(propId) {
+      const res = store.actions.removeTownProp(sceneConfig.id, propId);
+      if (res.ok) {
+        playSfx("click");
+        worldApi.syncPlacedProps(store.getState().worldProgress?.[sceneConfig.id]?.placedProps || []);
+        updateHudCounts();
+        showToast(res.refund > 0 ? `🔨 已拆除并退还 ${res.refund} 颗拼豆！` : "🔨 已收起该 3D 雕塑！");
+      }
     }
   });
 
   scope.onCleanup(() => worldApi.dispose());
 
-  // 顶部与虚拟方向键绑定
+  // 建造工具托盘渲染
+  const builderDock = document.getElementById("bw-builder-dock");
+  const exploreDock = document.getElementById("bw-explore-dock");
+  const builderTray = document.getElementById("bw-builder-tray");
+  const builderHint = document.getElementById("bw-builder-hint");
+  const buildToggleBtn = document.getElementById("btn-bw-build-toggle");
+
+  const renderBuilderTray = () => {
+    if (!builderTray) return;
+    main.querySelectorAll("[data-bw-tool]").forEach((btn) => {
+      const active = btn.dataset.bwTool === buildTool;
+      btn.classList.toggle("btn-primary", active);
+      btn.classList.toggle("btn-ghost", !active);
+    });
+
+    if (buildTool === "block") {
+      builderTray.innerHTML = quickColors
+        .map(
+          ([code, info]) => `
+          <button type="button"
+                  class="bw-color-dot ${buildColor === code ? "active" : ""}"
+                  style="background:${info.hex};"
+                  data-bw-color="${code}"
+                  title="${escapeHtml(info.name)} (${escapeHtml(info.en || "")})"></button>
+        `
+        )
+        .join("");
+      if (builderHint) {
+        builderHint.textContent = "💡 砌拼豆：点地面放第 1 层，点已有方块顶部向上叠盖房屋/城墙，右键秒拆退豆！";
+      }
+      builderTray.querySelectorAll("[data-bw-color]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          buildColor = btn.dataset.bwColor;
+          worldApi.setBuildState({ colorCode: buildColor });
+          playSfx("click");
+          renderBuilderTray();
+        });
+      });
+    } else if (buildTool === "prefab") {
+      builderTray.innerHTML = TOWN_PREFAB_ITEMS.map(
+        (p) => `
+        <button type="button" class="btn ${buildPrefabId === p.id ? "btn-warning" : "btn-ghost"} btn-sm" data-bw-prefab="${p.id}">
+          ${p.icon} ${escapeHtml(p.name)} (${p.cost}豆)
+        </button>
+      `
+      ).join("");
+      if (builderHint) {
+        builderHint.textContent = "💡 摆建筑：选中下方建筑/家具后点击任意地面即可放置，点「🔄 旋转 90°」可调整朝向！";
+      }
+      builderTray.querySelectorAll("[data-bw-prefab]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          buildPrefabId = btn.dataset.bwPrefab;
+          playSfx("click");
+          renderBuilderTray();
+        });
+      });
+    } else if (buildTool === "artwork") {
+      builderTray.innerHTML = placeableArtworks
+        .map(
+          (art, idx) => `
+        <button type="button" class="btn ${buildArtworkIdx === idx ? "btn-warning" : "btn-ghost"} btn-sm" data-bw-art="${idx}">
+          ${escapeHtml(art.title)}
+        </button>
+      `
+        )
+        .join("");
+      if (builderHint) {
+        builderHint.textContent = "💡 摆我的 3D 作品（免费）：选中你在工坊/单元熨烫的作品，点击小镇广场即可立起专属 3D 雕塑！";
+      }
+      builderTray.querySelectorAll("[data-bw-art]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          buildArtworkIdx = Number(btn.dataset.bwArt);
+          playSfx("click");
+          renderBuilderTray();
+        });
+      });
+    } else {
+      builderTray.innerHTML = `<span class="bw-demolish-tip">🔨 直接点击自己砌的拼豆方块或摆放的建筑/雕塑即可拆除并 100% 退还拼豆</span>`;
+      if (builderHint) builderHint.textContent = "💡 公园原本的草地、NPC 与英语词汇点受保护不会被误拆哦～";
+    }
+  };
+
+  // 顶部与建造按钮绑定
   document.getElementById("btn-bw-back")?.addEventListener("click", () => {
     store.setUi({ page: "home" }, "view");
+  });
+  document.getElementById("btn-bw-expand")?.addEventListener("click", () => {
+    const res = store.actions.expandTown(sceneConfig.id);
+    if (!res.ok) {
+      if (res.reason === "no_beads") {
+        playSfx("wrong");
+        showToast(`扩建至 ${nextTier.gridSize}×${nextTier.gridSize} 需要 ${res.needed} 颗拼豆，当前 ${res.beads} 颗，去学英语攒豆吧！`);
+      }
+      return;
+    }
+    playSfx("iron");
+    burstBeadParticles(48);
+    showToast(`🎉 扩建成功！小镇升级为 ${res.tier.gridSize}×${res.tier.gridSize}「${res.tier.name}」，快去新地块盖房子吧！`);
+  });
+  buildToggleBtn?.addEventListener("click", () => {
+    isBuildMode = !isBuildMode;
+    playSfx("pop");
+    worldApi.setBuildState({ mode: isBuildMode ? "build" : "explore", tool: buildTool, colorCode: buildColor, rotY: buildRotY });
+    buildToggleBtn.textContent = isBuildMode ? "🚶 返回探索" : "🏗️ 建造模式";
+    buildToggleBtn.classList.toggle("btn-primary", isBuildMode);
+    buildToggleBtn.classList.toggle("btn-secondary", !isBuildMode);
+    builderDock?.classList.toggle("hidden", !isBuildMode);
+    exploreDock?.classList.toggle("hidden", isBuildMode);
+    if (isBuildMode) {
+      activeDialog = null;
+      overlayEl.innerHTML = "";
+      renderBuilderTray();
+      showToast("🏗️ 已进入小镇建造模式！可以自由砌拼豆、摆建筑或放自己的 3D 作品～");
+    }
+  });
+  main.querySelectorAll("[data-bw-tool]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      buildTool = btn.dataset.bwTool;
+      worldApi.setBuildState({ tool: buildTool });
+      playSfx("click");
+      renderBuilderTray();
+    });
+  });
+  document.getElementById("btn-bw-rotate")?.addEventListener("click", () => {
+    buildRotY = (buildRotY + Math.PI / 2) % (Math.PI * 2);
+    worldApi.setBuildState({ rotY: buildRotY });
+    playSfx("click");
+    showToast(`🔄 摆放朝向已旋转至 ${Math.round((buildRotY * 180) / Math.PI)}°`);
+  });
+  document.getElementById("btn-bw-clear-builds")?.addEventListener("click", () => {
+    const res = store.actions.clearTownBuilds(sceneConfig.id);
+    worldApi.syncCustomBlocks({});
+    worldApi.syncPlacedProps([]);
+    updateHudCounts();
+    playSfx("pop");
+    showToast(res.refunded > 0 ? `🧹 已清空自建内容并全额退还 ${res.refunded} 颗拼豆！` : "🧹 小镇目前没有自建内容哦～");
   });
   document.getElementById("btn-bw-world-bg")?.addEventListener("click", () => {
     playSfx("pop");

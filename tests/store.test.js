@@ -290,4 +290,38 @@ describe("src/store 集中式状态管理", () => {
     expect(afterOn).toBe(initial);
     expect(isBgmEnabled()).toBe(initial);
   });
+
+  it("3D 拼豆小镇支持扩建、多层砌拼豆、摆建筑/作品雕塑与全额退豆拆除", () => {
+    const backend = createMemoryBackend();
+    const store = createStore({ storage: createStorage(backend), today: () => "2026-12-31" });
+    // 初始 12 豆，扩建至 32×32 需要 15 豆 -> 拦截
+    expect(store.actions.expandTown("sz26_u1").ok).toBe(false);
+
+    // 补齐拼豆并扩建至 Level 1 (32×32)
+    store.actions.addBeads(20, 0, true);
+    const exp1 = store.actions.expandTown("sz26_u1");
+    expect(exp1.ok).toBe(true);
+    expect(exp1.tier.gridSize).toBe(32);
+    expect(store.getState().worldProgress.sz26_u1.expansionLevel).toBe(1);
+
+    // 砌拼豆消耗 1 豆，拆除退还 1 豆
+    const beforeBlock = store.getState().beads;
+    expect(store.actions.placeTownBlock("sz26_u1", "2,3,0", "R").ok).toBe(true);
+    expect(store.getState().beads).toBe(beforeBlock - 1);
+    expect(store.actions.removeTownBlock("sz26_u1", "2,3,0").ok).toBe(true);
+    expect(store.getState().beads).toBe(beforeBlock);
+
+    // 摆拼豆小屋消耗 5 豆，摆个人 3D 作品雕塑免费，清空全额退豆
+    const p1 = store.actions.placeTownProp("sz26_u1", { type: "house", gx: 5, gz: 5, rotY: 0 });
+    expect(p1.ok).toBe(true);
+    expect(store.getState().beads).toBe(beforeBlock - 5);
+
+    const p2 = store.actions.placeTownProp("sz26_u1", { type: "artwork", gx: -5, gz: 5, rotY: 0, artworkTitle: "小兔" });
+    expect(p2.ok).toBe(true);
+    expect(store.getState().beads).toBe(beforeBlock - 5);
+
+    const cleared = store.actions.clearTownBuilds("sz26_u1");
+    expect(cleared.refunded).toBe(5);
+    expect(store.getState().beads).toBe(beforeBlock);
+  });
 });

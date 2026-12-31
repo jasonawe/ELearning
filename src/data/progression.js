@@ -93,6 +93,23 @@ export const BEAD_SHAPES = [
   { id: "heart", icon: "💖", name: "甜心爱豆" }
 ];
 
+export const TOWN_EXPANSION_TIERS = [
+  { level: 0, gridSize: 22, name: "阳光拼豆公园", costBeads: 0 },
+  { level: 1, gridSize: 32, name: "繁华拼豆小镇", costBeads: 15 },
+  { level: 2, gridSize: 42, name: "拼豆梦幻大都市", costBeads: 30 }
+];
+
+export const TOWN_PREFAB_ITEMS = [
+  { id: "house", icon: "🏠", name: "拼豆小屋", cost: 5 },
+  { id: "sakura_tree", icon: "🌸", name: "樱花拼豆树", cost: 3 },
+  { id: "mint_tree", icon: "🌲", name: "薄荷松树", cost: 3 },
+  { id: "lamp", icon: "💡", name: "暖光路灯", cost: 2 },
+  { id: "bench", icon: "🪑", name: "公园长椅", cost: 2 },
+  { id: "flowerbed", icon: "🌷", name: "彩虹花坛", cost: 2 },
+  { id: "fountain", icon: "⛲", name: "迷你喷泉", cost: 4 },
+  { id: "arch", icon: "🌈", name: "彩虹拱门", cost: 4 }
+];
+
 export const STAGE_3D_BACKGROUNDS = [
   {
     id: "galaxy",

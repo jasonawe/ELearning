@@ -2,7 +2,9 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { store } from "../store/index.js";
 import { createBeadGeometryByShape } from "../utils/bead-geometry.js";
+import { getBeadInfo } from "../utils/image-to-bead.js";
 import { createPlayerController } from "../utils/player-controller.js";
+import { buildTownArtworkMesh, buildTownPrefabMesh } from "../utils/three-town-props.js";
 import { applyWorldBgTheme } from "../utils/three-world-backdrops.js";
 import {
   buildBeadAvatar as buildBeadCharacter,
@@ -70,18 +72,27 @@ export function mountBeadWorldScene(container, sceneConfig, options = {}) {
   const {
     collectedIds = new Set(),
     completedNpcIds = new Set(),
+    gridSize: optGridSize = 0,
+    customBlocks = {},
+    placedProps = [],
     onProximityChange = () => {},
     onCollect = () => {},
-    onTalkNpc = () => {}
+    onTalkNpc = () => {},
+    onBuildBlock = () => {},
+    onBuildProp = () => {},
+    onRemoveProp = () => {}
   } = options;
+
+  const gridSize = Number(optGridSize) || sceneConfig.gridSize || 22;
+  const half = Math.floor(gridSize / 2);
 
   const width = Math.max(320, container.clientWidth || 900);
   const height = Math.max(360, container.clientHeight || 560);
 
   const scene = new THREE.Scene();
 
-  const camera = new THREE.PerspectiveCamera(48, width / height, 0.1, 260);
-  camera.position.set(0, 7.2, 15.5);
+  const camera = new THREE.PerspectiveCamera(48, width / height, 0.1, Math.max(280, gridSize * 8));
+  camera.position.set(0, Math.max(7.2, half * 0.72), Math.max(15.5, half * 1.35));
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
   renderer.setSize(width, height);
@@ -99,8 +110,8 @@ export function mountBeadWorldScene(container, sceneConfig, options = {}) {
     renderer,
     container,
     bgId: store.getState().worldBg || "cream",
-    clearRadius: 20,
-    undersideRadius: 12.2,
+    clearRadius: half + 10,
+    undersideRadius: half + 1.4,
     undersideTopY: -0.05,
     disposables: worldBgDisposables
   });
@@ -110,7 +121,7 @@ export function mountBeadWorldScene(container, sceneConfig, options = {}) {
   controls.dampingFactor = 0.08;
   controls.enablePan = false;
   controls.minDistance = 5.5;
-  controls.maxDistance = 18;
+  controls.maxDistance = Math.max(22, half * 2.1);
   controls.maxPolarAngle = worldBgCtrl.preset.id === "skycastle" ? Math.PI * 0.76 : Math.PI * 0.44;
   controls.minPolarAngle = 0.28;
 
@@ -123,8 +134,8 @@ export function mountBeadWorldScene(container, sceneConfig, options = {}) {
   sunLight.castShadow = true;
   sunLight.shadow.mapSize.set(1024, 1024);
   sunLight.shadow.camera.near = 2;
-  sunLight.shadow.camera.far = 55;
-  const d = 16;
+  sunLight.shadow.camera.far = Math.max(65, gridSize * 2.4);
+  const d = half + 5;
   sunLight.shadow.camera.left = -d;
   sunLight.shadow.camera.right = d;
   sunLight.shadow.camera.top = d;
@@ -133,7 +144,6 @@ export function mountBeadWorldScene(container, sceneConfig, options = {}) {
 
   // ========= 1. 拼豆体素世界建筑与地形（InstancedMesh 高性能渲染） =========
   const beadInstances = []; // { x, y, z, color, scaleY }
-  const half = Math.floor((sceneConfig.gridSize || 22) / 2);
 
   const pushBead = (x, y, z, color, scaleY = 1) => {
     beadInstances.push({ x, y, z, color, scaleY });
@@ -168,6 +178,20 @@ export function mountBeadWorldScene(container, sceneConfig, options = {}) {
       if (gx >= -8 && gx <= -3 && gz >= -8 && gz <= -4) {
         col = (gx + gz) % 2 === 0 ? "#EADED0" : "#E2D3C2";
         sy = 0.5;
+      }
+
+      // 扩建外环新城区域（22×22 之外的新地块：十字林荫大道 + 莫兰迪建造草坪广场）
+      if (Math.abs(gx) > 11 || Math.abs(gz) > 11) {
+        if (Math.abs(gx) <= 1 || Math.abs(gz) <= 1) {
+          col = (gx + gz) % 2 === 0 ? "#EFE4D4" : "#E7D9C6";
+          sy = 0.5;
+        } else if (Math.abs(gx) >= half - 1 || Math.abs(gz) >= half - 1) {
+          col = (gx + gz) % 2 === 0 ? "#D9E4EC" : "#CFDDE8";
+          sy = 0.48;
+        } else {
+          col = (gx + gz) % 2 === 0 ? "#C4DFCA" : "#CEE6D3";
+          sy = 0.46;
+        }
       }
 
       pushBead(gx, -0.32, gz, col, sy);
@@ -264,6 +288,121 @@ export function mountBeadWorldScene(container, sceneConfig, options = {}) {
   destRing.position.y = 0.12;
   destRing.visible = false;
   scene.add(destRing);
+
+  // ========= 1.6 玩家自由建造层（多层拼豆方块 + 预制建筑家具 + 个人 3D 作品雕塑） =========
+  const BLOCK_STEP = 0.84;
+  const MAX_CUSTOM_LAYERS = 12;
+  const customBlockMat = new THREE.MeshPhysicalMaterial({
+    color: 0xffffff,
+    roughness: 0.28,
+    metalness: 0.04,
+    clearcoat: 0.65
+  });
+  const customBlockInst = new THREE.InstancedMesh(voxelGeo, customBlockMat, 4000);
+  customBlockInst.castShadow = true;
+  customBlockInst.receiveShadow = true;
+  customBlockInst.count = 0;
+  scene.add(customBlockInst);
+
+  let customBlockCoords = []; // [{ gx, gz, y, key }]
+  let customBlocksRef = customBlocks || {};
+
+  const syncCustomBlocks = (blocksObj) => {
+    customBlocksRef = blocksObj || {};
+    customBlockCoords = [];
+    let count = 0;
+    for (const [key, code] of Object.entries(customBlocksRef)) {
+      if (!code || code === "." || count >= 4000) continue;
+      const parts = key.split(",").map(Number);
+      if (parts.length !== 3 || parts.some((n) => !Number.isInteger(n))) continue;
+      const [gx, gz, y] = parts;
+      if (Math.abs(gx) > half || Math.abs(gz) > half || y < 0 || y >= MAX_CUSTOM_LAYERS) continue;
+      const info = getBeadInfo(code);
+      if (!info) continue;
+      dummy.position.set(gx, 0.06 + y * BLOCK_STEP, gz);
+      dummy.scale.set(1, 1, 1);
+      dummy.rotation.set(0, 0, 0);
+      dummy.updateMatrix();
+      customBlockInst.setMatrixAt(count, dummy.matrix);
+      colorTmp.set(info.hex);
+      customBlockInst.setColorAt(count, colorTmp);
+      customBlockCoords.push({ gx, gz, y, key });
+      count++;
+    }
+    customBlockInst.count = count;
+    customBlockInst.instanceMatrix.needsUpdate = true;
+    if (customBlockInst.instanceColor) customBlockInst.instanceColor.needsUpdate = true;
+    customBlockInst.computeBoundingSphere();
+  };
+  syncCustomBlocks(customBlocksRef);
+
+  const placedPropsGroup = new THREE.Group();
+  scene.add(placedPropsGroup);
+  let propHitBoxes = [];
+  const activeBeadShape = store.getState().beadShape || "round";
+
+  const syncPlacedProps = (propsArr) => {
+    while (placedPropsGroup.children.length > 0) {
+      const child = placedPropsGroup.children[0];
+      placedPropsGroup.remove(child);
+      disposeSceneResources(child, []);
+    }
+    propHitBoxes = [];
+    (propsArr || []).forEach((prop) => {
+      const wrapper = new THREE.Group();
+      wrapper.position.set(prop.gx, 0.06, prop.gz);
+      wrapper.rotation.y = Number(prop.rotY) || 0;
+      const mesh =
+        prop.type === "artwork"
+          ? buildTownArtworkMesh(prop, activeBeadShape)
+          : buildTownPrefabMesh(prop.type);
+      wrapper.add(mesh);
+
+      const hitBox = new THREE.Mesh(
+        new THREE.BoxGeometry(2.1, 2.6, 2.1),
+        new THREE.MeshBasicMaterial({ visible: false })
+      );
+      hitBox.position.y = 1.3;
+      hitBox.userData = { propId: prop.id };
+      wrapper.add(hitBox);
+      propHitBoxes.push(hitBox);
+
+      placedPropsGroup.add(wrapper);
+    });
+  };
+  syncPlacedProps(placedProps);
+
+  // 建造模式悬浮幽灵预览（方块幽灵豆 / 摆放光环 / 拆除红框）
+  let buildMode = "explore"; // "explore" | "build"
+  let buildTool = "block"; // "block" | "prefab" | "artwork" | "demolish"
+  let buildColorCode = "R";
+  let buildRotY = 0;
+
+  const ghostBeadMat = new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color(getBeadInfo(buildColorCode)?.hex || "#FF6B9D"),
+    transparent: true,
+    opacity: 0.58,
+    depthWrite: false
+  });
+  const ghostBeadMesh = new THREE.Mesh(voxelGeo, ghostBeadMat);
+  ghostBeadMesh.visible = false;
+  scene.add(ghostBeadMesh);
+
+  const buildRingMesh = new THREE.Mesh(
+    new THREE.RingGeometry(0.62, 0.95, 28),
+    new THREE.MeshBasicMaterial({ color: "#67E8F9", side: THREE.DoubleSide, transparent: true, opacity: 0.8 })
+  );
+  buildRingMesh.rotation.x = -Math.PI / 2;
+  buildRingMesh.position.y = 0.14;
+  buildRingMesh.visible = false;
+  scene.add(buildRingMesh);
+
+  const demolishBoxMesh = new THREE.Mesh(
+    new THREE.BoxGeometry(1.06, BLOCK_STEP + 0.08, 1.06),
+    new THREE.MeshBasicMaterial({ color: 0xff4d6d, transparent: true, opacity: 0.38, depthWrite: false })
+  );
+  demolishBoxMesh.visible = false;
+  scene.add(demolishBoxMesh);
 
   // 天空漂浮 3D 拼豆小风筝（Unit 1 标志！）
   const kiteGroup = new THREE.Group();
@@ -420,16 +559,130 @@ export function mountBeadWorldScene(container, sceneConfig, options = {}) {
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("keyup", onKeyUp);
 
+  const computeBuildHit = (clientX, clientY, forceDemolish = false) => {
+    const rect = renderer.domElement.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return null;
+    pointerNdc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+    pointerNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(pointerNdc, camera);
+
+    const isDemolish = forceDemolish || buildTool === "demolish";
+
+    // 1. 拆除模式优先检测预制建筑/作品雕塑，再检测自定义拼豆方块
+    if (isDemolish) {
+      if (propHitBoxes.length > 0) {
+        const pHit = raycaster.intersectObjects(propHitBoxes, false)[0];
+        if (pHit && pHit.object.userData.propId) {
+          const wp = pHit.object.parent.position;
+          return { kind: "remove_prop", propId: pHit.object.userData.propId, x: wp.x, y: 1.1, z: wp.z };
+        }
+      }
+      if (customBlockInst.count > 0) {
+        const bHit = raycaster.intersectObject(customBlockInst, false)[0];
+        if (bHit && customBlockCoords[bHit.instanceId]) {
+          const c = customBlockCoords[bHit.instanceId];
+          return { kind: "remove_block", gx: c.gx, gz: c.gz, y: c.y };
+        }
+      }
+      return null;
+    }
+
+    // 2. 自由砌拼豆模式：点已有方块顶部/侧面可多层堆叠，否则落在地面 y=0
+    if (buildTool === "block") {
+      if (customBlockInst.count > 0) {
+        const bHit = raycaster.intersectObject(customBlockInst, false)[0];
+        if (bHit && customBlockCoords[bHit.instanceId]) {
+          const c = customBlockCoords[bHit.instanceId];
+          const n = bHit.face?.normal || new THREE.Vector3(0, 1, 0);
+          let ngx = c.gx;
+          let ngz = c.gz;
+          let ny = c.y;
+          if (n.y > 0.35) ny += 1;
+          else if (Math.abs(n.x) >= Math.abs(n.z)) ngx += n.x > 0 ? 1 : -1;
+          else ngz += n.z > 0 ? 1 : -1;
+          if (Math.abs(ngx) <= half && Math.abs(ngz) <= half && ny >= 0 && ny < MAX_CUSTOM_LAYERS) {
+            while (ny < MAX_CUSTOM_LAYERS && customBlocksRef[`${ngx},${ngz},${ny}`]) ny++;
+            if (ny < MAX_CUSTOM_LAYERS) return { kind: "place_block", gx: ngx, gz: ngz, y: ny };
+          }
+        }
+      }
+      const gHit = raycaster.intersectObject(groundPlane, false)[0];
+      if (gHit) {
+        const gx = Math.max(-half, Math.min(half, Math.round(gHit.point.x)));
+        const gz = Math.max(-half, Math.min(half, Math.round(gHit.point.z)));
+        let y = 0;
+        while (y < MAX_CUSTOM_LAYERS && customBlocksRef[`${gx},${gz},${y}`]) y++;
+        if (y < MAX_CUSTOM_LAYERS) return { kind: "place_block", gx, gz, y };
+      }
+      return null;
+    }
+
+    // 3. 摆建筑/家具 或 摆我的 3D 作品雕塑：落在地面网格点上
+    const gHit = raycaster.intersectObject(groundPlane, false)[0];
+    if (gHit) {
+      const gx = Math.max(-half + 1, Math.min(half - 1, Math.round(gHit.point.x)));
+      const gz = Math.max(-half + 1, Math.min(half - 1, Math.round(gHit.point.z)));
+      return { kind: "place_prop", gx, gz };
+    }
+    return null;
+  };
+
+  const hideBuildPreviews = () => {
+    ghostBeadMesh.visible = false;
+    buildRingMesh.visible = false;
+    demolishBoxMesh.visible = false;
+  };
+
+  const onPointerMove = (e) => {
+    if (buildMode !== "build") {
+      hideBuildPreviews();
+      return;
+    }
+    const hit = computeBuildHit(e.clientX, e.clientY, false);
+    hideBuildPreviews();
+    if (!hit) return;
+    if (hit.kind === "place_block") {
+      ghostBeadMesh.visible = true;
+      ghostBeadMesh.position.set(hit.gx, 0.06 + hit.y * BLOCK_STEP, hit.gz);
+    } else if (hit.kind === "place_prop") {
+      buildRingMesh.visible = true;
+      buildRingMesh.position.set(hit.gx, 0.14, hit.gz);
+    } else if (hit.kind === "remove_block") {
+      demolishBoxMesh.visible = true;
+      demolishBoxMesh.scale.set(1, 1, 1);
+      demolishBoxMesh.position.set(hit.gx, 0.06 + hit.y * BLOCK_STEP + BLOCK_STEP / 2, hit.gz);
+    } else if (hit.kind === "remove_prop") {
+      demolishBoxMesh.visible = true;
+      demolishBoxMesh.scale.set(2.0, 2.5, 2.0);
+      demolishBoxMesh.position.set(hit.x, hit.y, hit.z);
+    }
+  };
+
   const onPointerDown = (e) => {
-    if (e.button !== 0) return;
-    pointerDownPos = { x: e.clientX, y: e.clientY };
+    if (e.button !== 0 && e.button !== 2) return;
+    pointerDownPos = { x: e.clientX, y: e.clientY, button: e.button };
   };
 
   const onPointerUp = (e) => {
-    if (e.button !== 0 || !pointerDownPos) return;
+    if (!pointerDownPos) return;
     const moved = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+    const btn = pointerDownPos.button;
     pointerDownPos = null;
-    if (moved > 7) return; // 拖拽旋转视角不触发行走
+    if (moved > 7) return; // 拖拽旋转视角不触发行走或建造
+
+    // 建造模式：左键建造/拆除，右键快捷拆除
+    if (buildMode === "build") {
+      const hit = computeBuildHit(e.clientX, e.clientY, btn === 2);
+      if (!hit) return;
+      if (hit.kind === "place_block") onBuildBlock(hit.gx, hit.gz, hit.y, "place");
+      else if (hit.kind === "remove_block") onBuildBlock(hit.gx, hit.gz, hit.y, "erase");
+      else if (hit.kind === "place_prop") onBuildProp(hit.gx, hit.gz, buildRotY);
+      else if (hit.kind === "remove_prop") onRemoveProp(hit.propId);
+      onPointerMove(e);
+      return;
+    }
+
+    if (btn !== 0) return;
 
     const rect = renderer.domElement.getBoundingClientRect();
     pointerNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
@@ -465,8 +718,14 @@ export function mountBeadWorldScene(container, sceneConfig, options = {}) {
     }
   };
 
+  const onContextMenu = (e) => {
+    if (buildMode === "build") e.preventDefault();
+  };
+
+  renderer.domElement.addEventListener("pointermove", onPointerMove);
   renderer.domElement.addEventListener("pointerdown", onPointerDown);
   renderer.domElement.addEventListener("pointerup", onPointerUp);
+  renderer.domElement.addEventListener("contextmenu", onContextMenu);
 
   function triggerInteract(target) {
     if (!target) return;
@@ -685,14 +944,31 @@ export function mountBeadWorldScene(container, sceneConfig, options = {}) {
       entry.grp.add(nextLabel.sprite);
       entry.label = nextLabel;
     },
+    setBuildState({ mode, tool, colorCode, rotY } = {}) {
+      if (mode) {
+        buildMode = mode;
+        if (buildMode !== "build") hideBuildPreviews();
+      }
+      if (tool) buildTool = tool;
+      if (colorCode) {
+        buildColorCode = colorCode;
+        const info = getBeadInfo(colorCode);
+        if (info) ghostBeadMat.color.set(info.hex);
+      }
+      if (typeof rotY === "number") buildRotY = rotY;
+    },
+    syncCustomBlocks,
+    syncPlacedProps,
     dispose() {
       disposed = true;
       cancelAnimationFrame(rafId);
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
       window.removeEventListener("resize", onResize);
+      renderer.domElement.removeEventListener("pointermove", onPointerMove);
       renderer.domElement.removeEventListener("pointerdown", onPointerDown);
       renderer.domElement.removeEventListener("pointerup", onPointerUp);
+      renderer.domElement.removeEventListener("contextmenu", onContextMenu);
       controls.dispose();
       disposeSceneResources(scene, worldBgDisposables);
       renderer.dispose();

@@ -1,5 +1,15 @@
 import { BOOKS_DATA } from "../data/books/index.js";
-import { BEAD_SHAPES, BLIND_BOX_REWARDS, DAILY_GOAL, DEFAULT_PRIZES, REVIEW_DAYS, STAGE_3D_BACKGROUNDS, THEMES } from "../data/progression.js";
+import {
+  BEAD_SHAPES,
+  BLIND_BOX_REWARDS,
+  DAILY_GOAL,
+  DEFAULT_PRIZES,
+  REVIEW_DAYS,
+  STAGE_3D_BACKGROUNDS,
+  THEMES,
+  TOWN_EXPANSION_TIERS,
+  TOWN_PREFAB_ITEMS
+} from "../data/progression.js";
 import { countIronedTotal, getCurrentBook, getUnitBoard, getUnitStageStatus } from "./selectors.js";
 
 export function createActions({ state, ui, persist, notify, now, today }) {
@@ -187,6 +197,112 @@ export function createActions({ state, ui, persist, notify, now, today }) {
       }
       persist();
       return { newlyDone, sceneJustCleared };
+    },
+
+    expandTown(sceneId) {
+      if (!state.worldProgress || typeof state.worldProgress !== "object") {
+        state.worldProgress = {};
+      }
+      if (!state.worldProgress[sceneId]) {
+        state.worldProgress[sceneId] = { collected: {}, npcsDone: {}, boxClaimed: false };
+      }
+      const prog = state.worldProgress[sceneId];
+      const curLevel = Number(prog.expansionLevel) || 0;
+      const nextTier = TOWN_EXPANSION_TIERS.find((t) => t.level === curLevel + 1);
+      if (!nextTier) return { ok: false, reason: "max_level" };
+      if (state.beads < nextTier.costBeads) {
+        return { ok: false, reason: "no_beads", needed: nextTier.costBeads, beads: state.beads };
+      }
+      state.beads -= nextTier.costBeads;
+      prog.expansionLevel = nextTier.level;
+      persist();
+      notify("topbar");
+      notify("view");
+      return { ok: true, tier: nextTier, beads: state.beads };
+    },
+
+    placeTownBlock(sceneId, key, colorCode) {
+      if (!state.worldProgress || typeof state.worldProgress !== "object") state.worldProgress = {};
+      if (!state.worldProgress[sceneId]) state.worldProgress[sceneId] = { collected: {}, npcsDone: {}, boxClaimed: false };
+      const prog = state.worldProgress[sceneId];
+      if (!prog.customBlocks || typeof prog.customBlocks !== "object") prog.customBlocks = {};
+
+      const existed = Boolean(prog.customBlocks[key]);
+      if (existed && prog.customBlocks[key] === colorCode) return { ok: true, changed: false, beads: state.beads };
+      if (!existed) {
+        if (state.beads < 1) return { ok: false, reason: "no_beads", needed: 1, beads: state.beads };
+        state.beads -= 1;
+      }
+      prog.customBlocks[key] = colorCode;
+      persist();
+      notify("topbar");
+      return { ok: true, changed: true, beads: state.beads };
+    },
+
+    removeTownBlock(sceneId, key) {
+      const prog = state.worldProgress?.[sceneId];
+      if (!prog?.customBlocks?.[key]) return { ok: false };
+      delete prog.customBlocks[key];
+      state.beads += 1;
+      persist();
+      notify("topbar");
+      return { ok: true, beads: state.beads };
+    },
+
+    placeTownProp(sceneId, prop) {
+      if (!state.worldProgress || typeof state.worldProgress !== "object") state.worldProgress = {};
+      if (!state.worldProgress[sceneId]) state.worldProgress[sceneId] = { collected: {}, npcsDone: {}, boxClaimed: false };
+      const prog = state.worldProgress[sceneId];
+      if (!Array.isArray(prog.placedProps)) prog.placedProps = [];
+
+      const prefabDef = TOWN_PREFAB_ITEMS.find((p) => p.id === prop.type);
+      const cost = prop.type === "artwork" ? 0 : prefabDef ? prefabDef.cost : 2;
+      if (cost > 0 && state.beads < cost) {
+        return { ok: false, reason: "no_beads", needed: cost, beads: state.beads };
+      }
+      state.beads -= cost;
+      const entry = {
+        id: `prop_${now()}_${Math.floor(Math.random() * 1000)}`,
+        type: prop.type,
+        gx: prop.gx,
+        gz: prop.gz,
+        rotY: Number(prop.rotY) || 0,
+        cost,
+        artworkTitle: prop.artworkTitle || "",
+        artworkGrid: prop.artworkGrid || null,
+        artworkSize: prop.artworkSize || 9
+      };
+      prog.placedProps.push(entry);
+      persist();
+      notify("topbar");
+      return { ok: true, prop: entry, beads: state.beads };
+    },
+
+    removeTownProp(sceneId, propId) {
+      const prog = state.worldProgress?.[sceneId];
+      if (!Array.isArray(prog?.placedProps)) return { ok: false };
+      const idx = prog.placedProps.findIndex((p) => p.id === propId);
+      if (idx < 0) return { ok: false };
+      const [removed] = prog.placedProps.splice(idx, 1);
+      const refund = Number(removed.cost) || 0;
+      state.beads += refund;
+      persist();
+      notify("topbar");
+      return { ok: true, refund, beads: state.beads };
+    },
+
+    clearTownBuilds(sceneId) {
+      const prog = state.worldProgress?.[sceneId];
+      if (!prog) return { ok: true, refunded: 0 };
+      const blockCount = Object.keys(prog.customBlocks || {}).length;
+      const propRefund = (prog.placedProps || []).reduce((sum, p) => sum + (Number(p.cost) || 0), 0);
+      const totalRefund = blockCount + propRefund;
+      prog.customBlocks = {};
+      prog.placedProps = [];
+      state.beads += totalRefund;
+      persist();
+      notify("topbar");
+      return { ok: true, refunded: totalRefund, beads: state.beads };
     },
 
     markWordMastered(unitId, word) {
