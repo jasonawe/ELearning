@@ -297,16 +297,17 @@ describe("src/store 集中式状态管理", () => {
     // 初始 12 豆，扩建至 32×32 需要 15 豆 -> 拦截
     expect(store.actions.expandTown("sz26_u1").ok).toBe(false);
 
-    // 补齐拼豆并连续扩建至 Level 1 (36×36) -> Level 4 (126×126 无界大世界)
-    store.actions.addBeads(200, 0, true);
+    // 补齐拼豆并连续扩建至 Level 1 (36×36) -> Level 5 (300×300 无界大世界)
+    store.actions.addBeads(300, 0, true);
     const exp1 = store.actions.expandTown("sz26_u1");
     expect(exp1.ok).toBe(true);
     expect(exp1.tier.gridSize).toBe(36);
-    expect(store.actions.expandTown("sz26_u1").tier.gridSize).toBe(56);
-    expect(store.actions.expandTown("sz26_u1").tier.gridSize).toBe(84);
-    const exp4 = store.actions.expandTown("sz26_u1");
-    expect(exp4.ok).toBe(true);
-    expect(exp4.tier.gridSize).toBe(126);
+    expect(store.actions.expandTown("sz26_u1").tier.gridSize).toBe(64);
+    expect(store.actions.expandTown("sz26_u1").tier.gridSize).toBe(120);
+    expect(store.actions.expandTown("sz26_u1").tier.gridSize).toBe(200);
+    const exp5 = store.actions.expandTown("sz26_u1");
+    expect(exp5.ok).toBe(true);
+    expect(exp5.tier.gridSize).toBe(300);
     expect(store.actions.expandTown("sz26_u1").reason).toBe("max_level");
 
     // 砌拼豆消耗 1 豆，拆除退还 1 豆

@@ -92,8 +92,8 @@ export function mountBeadWorldScene(container, sceneConfig, options = {}) {
 
   const scene = new THREE.Scene();
 
-  const camera = new THREE.PerspectiveCamera(48, width / height, 0.1, Math.max(420, gridSize * 5.2));
-  camera.position.set(0, Math.max(7.2, Math.min(26, half * 0.72)), Math.max(15.5, Math.min(48, half * 1.35)));
+  const camera = new THREE.PerspectiveCamera(48, width / height, 0.1, Math.max(520, gridSize * 4.6));
+  camera.position.set(0, Math.max(7.2, Math.min(28, half * 0.72)), Math.max(15.5, Math.min(52, half * 1.35)));
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
   renderer.setSize(width, height);
@@ -122,7 +122,7 @@ export function mountBeadWorldScene(container, sceneConfig, options = {}) {
   controls.dampingFactor = 0.08;
   controls.enablePan = false;
   controls.minDistance = 5.5;
-  controls.maxDistance = Math.max(24, Math.min(110, half * 2.0));
+  controls.maxDistance = Math.max(24, Math.min(185, half * 1.4));
   controls.maxPolarAngle = worldBgCtrl.preset.id === "skycastle" ? Math.PI * 0.76 : Math.PI * 0.44;
   controls.minPolarAngle = 0.28;
 
@@ -135,8 +135,8 @@ export function mountBeadWorldScene(container, sceneConfig, options = {}) {
   sunLight.castShadow = true;
   sunLight.shadow.mapSize.set(1024, 1024);
   sunLight.shadow.camera.near = 2;
-  sunLight.shadow.camera.far = Math.max(65, gridSize * 2.4);
-  const d = half + 5;
+  sunLight.shadow.camera.far = Math.max(80, Math.min(160, gridSize * 1.8));
+  const d = Math.min(48, half + 5);
   sunLight.shadow.camera.left = -d;
   sunLight.shadow.camera.right = d;
   sunLight.shadow.camera.top = d;
@@ -227,6 +227,7 @@ export function mountBeadWorldScene(container, sceneConfig, options = {}) {
     groundTex.wrapS = THREE.RepeatWrapping;
     groundTex.wrapT = THREE.RepeatWrapping;
     groundTex.repeat.set(gridSize / 2, gridSize / 2);
+    groundTex.anisotropy = Math.min(8, renderer.capabilities?.getMaxAnisotropy?.() || 4);
 
     const megaFloor = new THREE.Mesh(
       new THREE.BoxGeometry(gridSize + 1, 0.42, gridSize + 1),
@@ -360,7 +361,7 @@ export function mountBeadWorldScene(container, sceneConfig, options = {}) {
     metalness: 0.04,
     clearcoat: 0.65
   });
-  const customBlockInst = new THREE.InstancedMesh(voxelGeo, customBlockMat, 8000);
+  const customBlockInst = new THREE.InstancedMesh(voxelGeo, customBlockMat, 12000);
   customBlockInst.castShadow = true;
   customBlockInst.receiveShadow = true;
   customBlockInst.count = 0;
@@ -374,7 +375,7 @@ export function mountBeadWorldScene(container, sceneConfig, options = {}) {
     customBlockCoords = [];
     let count = 0;
     for (const [key, code] of Object.entries(customBlocksRef)) {
-      if (!code || code === "." || count >= 8000) continue;
+      if (!code || code === "." || count >= 12000) continue;
       const parts = key.split(",").map(Number);
       if (parts.length !== 3 || parts.some((n) => !Number.isInteger(n))) continue;
       const [gx, gz, y] = parts;
